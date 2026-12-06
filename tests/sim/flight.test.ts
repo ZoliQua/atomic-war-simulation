@@ -22,7 +22,7 @@ describe('flight', () => {
     }
   });
   it('mulberry32(42) first value is pinned', () => {
-    expect(mulberry32(42)()).toBeCloseTo(PIN, 10);
+    expect(mulberry32(42)()).toBeCloseTo(0.6011037519201636, 10);
   });
   it('positionAt', () => {
     const w: Warhead = { id: 'x', actor: 'a', carrier: 'icbm', from: [0, 0], to: [10, 0], launchT: 10, detT: 30, yieldKt: 1, burst: 'air', path: [[0, 0], [5, 0], [10, 0]] };
