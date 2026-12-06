@@ -1,0 +1,8 @@
+[
+{"n":{"en":"Tokyo","de":"Tokio","hu":"Tokió"},"lng":139.69,"lat":35.69,"pop":35000000,"rank":10},
+{"n":{"en":"Budapest","de":"Budapest","hu":"Budapest"},"lng":19.04,"lat":47.5,"pop":1700000,"rank":8},
+{"n":{"en":"Vienna","de":"Wien","hu":"Bécs"},"lng":16.37,"lat":48.2,"pop":1900000,"rank":8},
+{"n":{"en":"Szeged","de":"","hu":"Szeged"},"lng":20.15,"lat":46.25,"pop":170000,"rank":5},
+{"n":{"en":"Tiny","de":"Tiny","hu":"Tiny"},"lng":0,"lat":0,"pop":5000,"rank":1},
+{"n":{"en":"Mid","de":"Mid","hu":"Mid"},"lng":1,"lat":1,"pop":300000,"rank":4}
+]
