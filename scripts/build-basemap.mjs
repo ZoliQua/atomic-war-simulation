@@ -6,7 +6,7 @@ import { RAW_DIR } from './fetch-basemap.mjs';
 
 const OUT = 'public/data/basemap';
 // Brief default is 40%; urban/roads/coast are tuned lower to keep the total < 25 MB.
-const simplifyCmd = (pct) => `-simplify ${pct}% keep-shapes`;
+const simplifyCmd = (pct) => ['-simplify', `${pct}%`, 'keep-shapes'];
 
 const countryProps = (p) => ({
   iso: p.ISO_A3 && p.ISO_A3 !== '-99' ? p.ISO_A3 : p.ADM0_A3,
@@ -29,7 +29,8 @@ const JOBS = [
 ];
 
 async function simplify(inFile, outFile, pct) {
-  const cmd = `-i ${inFile} ${pct ? simplifyCmd(pct) : ''} -o ${outFile} format=geojson precision=0.0001`;
+  // Array form: paths are passed verbatim, no shell-style splitting.
+  const cmd = ['-i', inFile, ...(pct ? simplifyCmd(pct) : []), '-o', outFile, 'format=geojson', 'precision=0.0001'];
   await mapshaper.runCommands(cmd);
 }
 

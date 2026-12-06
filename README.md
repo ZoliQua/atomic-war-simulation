@@ -37,7 +37,7 @@ npm run dev
 ## Data and attribution
 
 - Natural Earth: public domain.
-- GHSL GHS-POP, European Commission JRC: CC BY 4.0.
+- GHSL GHS-POP R2023A (epoch 2025, 30 arc-second), European Commission JRC: CC BY 4.0. `npm run data` downloads ~480 MB and writes ~65 MB of gzipped 5° tiles to `public/data/pop/` (gitignored); needs the system `unzip`.
 - Arsenal sizes: rounded public estimates (Federation of American Scientists, 2025).
 
 ## Contributing

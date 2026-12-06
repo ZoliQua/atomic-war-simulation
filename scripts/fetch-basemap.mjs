@@ -1,7 +1,8 @@
 // Downloads Natural Earth GeoJSON layers into data-raw/ (skipped when present).
 import { existsSync } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { downloadFile } from './lib/download.mjs';
 
 const BASE = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson';
 export const RAW_DIR = 'data-raw/naturalearth';
@@ -27,8 +28,6 @@ export async function fetchBasemap() {
       continue;
     }
     console.log(`download ${layer}`);
-    const res = await fetch(`${BASE}/${layer}.geojson`);
-    if (!res.ok) throw new Error(`${layer}: HTTP ${res.status}`);
-    await writeFile(dest, Buffer.from(await res.arrayBuffer()));
+    await downloadFile(`${BASE}/${layer}.geojson`, dest);
   }
 }
