@@ -37,7 +37,7 @@ npm run dev
 ## Adatok és források
 
 - Natural Earth: közkincs.
-- GHSL GHS-POP, Európai Bizottság, Közös Kutatóközpont (JRC): CC BY 4.0.
+- GHSL GHS-POP R2023A (2025-ös időszak, 30 ívmásodperc), Európai Bizottság, Közös Kutatóközpont (JRC): CC BY 4.0. Az `npm run data` kb. 480 MB-ot tölt le, és kb. 65 MB gzip-elt 5°-os csempét ír a `public/data/pop/` mappába (gitignore-olt); a rendszer `unzip` programját igényli.
 - Arzenálméretek: kerekített nyilvános becslések (Federation of American Scientists, 2025).
 
 ## Közreműködés

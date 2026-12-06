@@ -37,7 +37,7 @@ npm run dev
 ## Daten und Quellen
 
 - Natural Earth: gemeinfrei.
-- GHSL GHS-POP, Gemeinsame Forschungsstelle der Europäischen Kommission: CC BY 4.0.
+- GHSL GHS-POP R2023A (Epoche 2025, 30 Bogensekunden), Gemeinsame Forschungsstelle der Europäischen Kommission: CC BY 4.0. `npm run data` lädt ca. 480 MB herunter und schreibt ca. 65 MB gzip-komprimierte 5°-Kacheln nach `public/data/pop/` (per gitignore ausgeschlossen); benötigt das System-Programm `unzip`.
 - Arsenalgrößen: gerundete öffentliche Schätzungen (Federation of American Scientists, 2025).
 
 ## Mitwirken
