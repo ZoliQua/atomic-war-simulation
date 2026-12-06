@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import { CameraDirector } from '../../src/render/camera';
+import type { DeckHandle, FlyToOptions } from '../../src/render/deck';
+import type { ScenarioEvent } from '../../src/sim/types';
+
+function fakeDeck() {
+  const flights: FlyToOptions[] = [];
+  let interact: (() => void) | null = null;
+  const deck = {
+    flyTo: (o: FlyToOptions) => flights.push(o),
+    onUserInteract: (cb: () => void) => {
+      interact = cb;
+      return () => {};
+    },
+  } as unknown as DeckHandle;
+  return { deck, flights, userMoves: () => interact?.() };
+}
+
+const meta: ScenarioEvent[] = [
+  { kind: 'defcon', t: 0, level: 3 },
+  { kind: 'camera', t: 100, center: [10, 50], zoom: 4, durationSec: 3 },
+  { kind: 'camera', t: 50, center: [0, 0], zoom: 2, durationSec: 2 },
+];
+
+describe('CameraDirector', () => {
+  it('flies to a camera event when forward playback crosses it', () => {
+    const { deck, flights } = fakeDeck();
+    const cam = new CameraDirector(deck, meta);
+    cam.update(0);
+    cam.update(40);
+    expect(flights).toEqual([]);
+    cam.update(51);
+    expect(flights).toEqual([{ center: [0, 0], zoom: 2, durationSec: 2 }]);
+    cam.update(52);
+    expect(flights).toHaveLength(1);
+    cam.update(101);
+    expect(flights[1]).toEqual({ center: [10, 50], zoom: 4, durationSec: 3 });
+  });
+
+  it('jumps without animation on a seek (backwards or a large forward jump)', () => {
+    const { deck, flights } = fakeDeck();
+    const cam = new CameraDirector(deck, meta);
+    cam.update(0);
+    cam.update(5000);
+    expect(flights).toEqual([{ center: [10, 50], zoom: 4, durationSec: 0 }]);
+    cam.update(60);
+    expect(flights[1]).toEqual({ center: [0, 0], zoom: 2, durationSec: 0 });
+  });
+
+  it('stops after the user interacts and picks up again on resume()', () => {
+    const { deck, flights, userMoves } = fakeDeck();
+    const cam = new CameraDirector(deck, meta);
+    cam.update(0);
+    userMoves();
+    expect(cam.userTookOver).toBe(true);
+    cam.update(60);
+    cam.update(120);
+    expect(flights).toEqual([]);
+    cam.resume();
+    expect(cam.userTookOver).toBe(false);
+    expect(flights).toEqual([{ center: [10, 50], zoom: 4, durationSec: 3 }]);
+  });
+});

@@ -19,7 +19,7 @@ export interface DeckHandle {
   setLayers(layers: Layer[]): void;
   getViewState(): MapViewState;
   flyTo(o: FlyToOptions): void;
-  /** Fires on user-initiated view changes (drag, pan, wheel/keyboard zoom), never on `flyTo`. Returns an unsubscribe. */
+  /** Fires on user-initiated view changes (drag, pan, wheel/keyboard zoom), also during a `flyTo`, never because of one. Returns an unsubscribe. */
   onUserInteract(cb: () => void): () => void;
   onClick(cb: (info: PickingInfo) => void): () => void;
   /** Fires on every view change (user or programmatic). Returns an unsubscribe. */
@@ -45,7 +45,6 @@ function subscribe<T>(set: Set<T>, cb: T): () => void {
 
 export function createDeck(container: HTMLElement, options: CreateDeckOptions = {}): DeckHandle {
   let viewState: MapViewState = { ...INITIAL_VIEW_STATE };
-  let flying = false;
   const userListeners = new Set<() => void>();
   const clickListeners = new Set<(info: PickingInfo) => void>();
   const viewListeners = new Set<(vs: MapViewState) => void>();
@@ -80,10 +79,11 @@ export function createDeck(container: HTMLElement, options: CreateDeckOptions = 
         pitch: next.pitch ?? 0,
         bearing: next.bearing ?? 0,
       };
+      // Gesture flags are only set by controller input (a programmatic flyTo reports just `inTransition`),
+      // so a drag/zoom DURING a flyTo is reported too; that first gesture also cancels the flight.
       const userGesture =
         interactionState.isDragging || interactionState.isPanning || interactionState.isZooming || interactionState.isRotating;
-      if (userGesture && !(flying && interactionState.inTransition)) {
-        flying = false;
+      if (userGesture) {
         for (const cb of [...userListeners]) cb();
       }
       for (const cb of [...viewListeners]) cb(viewState);
@@ -102,24 +102,28 @@ export function createDeck(container: HTMLElement, options: CreateDeckOptions = 
       return { ...viewState };
     },
     flyTo({ center, zoom, durationSec }) {
-      flying = true;
-      const end = () => {
-        flying = false;
+      const target = {
+        ...viewState,
+        longitude: center[0],
+        latitude: center[1],
+        zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom)),
       };
-      deck.setProps({
-        initialViewState: {
-          ...viewState,
-          longitude: center[0],
-          latitude: center[1],
-          zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom)),
-          minZoom: MIN_ZOOM,
-          maxZoom: MAX_ZOOM,
-          transitionDuration: durationSec * 1000,
-          transitionInterpolator: new FlyToInterpolator(),
-          onTransitionEnd: end,
-          onTransitionInterrupt: end,
-        },
-      });
+      if (durationSec > 0) {
+        deck.setProps({
+          initialViewState: {
+            ...target,
+            minZoom: MIN_ZOOM,
+            maxZoom: MAX_ZOOM,
+            transitionDuration: durationSec * 1000,
+            transitionInterpolator: new FlyToInterpolator(),
+          },
+        });
+        return;
+      }
+      // Instant jump: deck does not emit onViewStateChange for an initialViewState reset, so notify here.
+      viewState = target;
+      deck.setProps({ initialViewState: { ...target, minZoom: MIN_ZOOM, maxZoom: MAX_ZOOM } });
+      for (const cb of [...viewListeners]) cb(viewState);
     },
     onUserInteract: (cb) => subscribe(userListeners, cb),
     onClick: (cb) => subscribe(clickListeners, cb),
