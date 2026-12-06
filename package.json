@@ -1,0 +1,24 @@
+{
+  "name": "atomic-war-simulation",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cinematic, data-driven nuclear war simulation in the browser: fictional but realistic scenarios on a high-detail world map, with real population data and physics-based blast, thermal, radiation and fallout effects. English, German, Hungarian.",
+  "keywords": [
+    "nuclear-war",
+    "simulation",
+    "nuclear-effects",
+    "data-visualization",
+    "world-map",
+    "deck-gl",
+    "webgl",
+    "geospatial",
+    "population-data",
+    "ghsl",
+    "natural-earth",
+    "typescript",
+    "vite",
+    "i18n"
+  ],
+  "license": "MIT",
+  "type": "module"
+}
