@@ -21,7 +21,7 @@ import { createEventLog } from './eventLog';
 import { createMethodology } from './methodology';
 import { createScenarioPanel, DEFAULT_LAYERS, type LayerToggles } from './scenarioPanel';
 import { createArsenalPanel, createStatsPanel } from './statsPanel';
-import { createSplash, shouldShowSplash } from './splash';
+import { createPlaybackGate, createSplash, shouldShowSplash } from './splash';
 import { createTimelineBar } from './timelineBar';
 import { createTopBar, type Quality } from './topBar';
 
@@ -76,7 +76,13 @@ export function startApp(root: HTMLElement): AppHandle {
   let quality: Quality = readQuality();
   const audio = createAudio(readAudioPref());
   const methodology = createMethodology();
-  const splash = createSplash({ onOpenMethodology: () => methodology.open() });
+  let cur: Loaded | null = null;
+  const gate = createPlaybackGate(() => cur?.player ?? null);
+  const splash = createSplash({
+    onOpenMethodology: () => methodology.open(),
+    onOpen: () => gate.hold(),
+    onClose: () => gate.release(),
+  });
 
   // ---- layout (spec §8.5): top bar / left panel · map · right panel / timeline
   root.classList.add('shell');
@@ -227,7 +233,6 @@ export function startApp(root: HTMLElement): AppHandle {
     });
 
   // ---- frame loop: renders only when the player emitted (step/seek/play/speed) or something else changed
-  let cur: Loaded | null = null;
   let run: CasualtyRun | null = null;
   let loadToken = 0;
   let dirty = false;
@@ -361,7 +366,7 @@ export function startApp(root: HTMLElement): AppHandle {
     setOverlay(null);
     timeline.setEnabled(true);
     dirty = true;
-    player.play();
+    gate.requestPlay();
   }
 
   return {

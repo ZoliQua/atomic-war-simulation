@@ -94,7 +94,7 @@ export const hu: Dict = {
     psi1: '1 psi túlnyomás',
     thermal: 'Harmadfokú égési sérülés',
     rad500: '500 rem kezdeti sugárzás',
-    impact: 'Ez a robbanás (járulékos)',
+    impact: 'Ez a robbanás (többlet)',
     deaths: 'Becsült halálos áldozatok',
     injured: 'Becsült sebesültek',
     affected: 'Érintettek',
@@ -153,7 +153,7 @@ export const hu: Dict = {
     },
     limits: {
       h: 'Ismert közelítések',
-      p1: 'A részletező ablakban a robbanásonkénti áldozatszám járulékos: akit korábbi robbanások már érintettek, azt nem számoljuk újra, ezért ugyanazon a helyen megismételt csapásnál nagyjából nulla is megjelenhet. A számlálók összesített értékét ez nem érinti.',
+      p1: 'A részletező ablakban a robbanásonkénti szám csak a többletet mutatja: azokat, akiket korábbi robbanások már érintettek, nem számoljuk újra, ezért ugyanazon a helyen megismételt csapásnál nagyjából nulla is megjelenhet. A számlálók összesített értékét ez nem érinti.',
       p2: 'Ugyanazon a robbanási ponton, azonos robbanóerővel és széllel megismételt felszíni robbanásokat egyetlen csapadékcsóvaként rajzoljuk meg. Az áldozatszámokat ez nem érinti.',
       p3: 'A csapadékot csak 48 órán át követjük, és dózissávjai egyszerűsített ellipszisek, időfüggő dózisintegrál nélkül. A későbbi sugárhalál nem szerepel a számokban.',
     },

@@ -19,6 +19,50 @@ export function markSplashSeen(storage: Pick<Storage, 'setItem'> | undefined = g
   }
 }
 
+/** Minimal player surface the gate needs. */
+export interface Pausable {
+  playing: boolean;
+  play(): void;
+  pause(): void;
+}
+
+/**
+ * Pauses playback while an overlay is open and restores the previous state on release:
+ * playback resumes only if it was playing when the overlay opened.
+ */
+export function createPlaybackGate(getPlayer: () => Pausable | null): {
+  hold(): void;
+  release(): void;
+  /** Start playback now, or when the gate is released if it is held. */
+  requestPlay(): void;
+  readonly held: boolean;
+} {
+  let held = false;
+  let wasPlaying = false;
+  return {
+    hold() {
+      if (held) return;
+      held = true;
+      const p = getPlayer();
+      wasPlaying = !!p?.playing;
+      if (wasPlaying) p!.pause();
+    },
+    release() {
+      if (!held) return;
+      held = false;
+      if (wasPlaying) getPlayer()?.play();
+      wasPlaying = false;
+    },
+    requestPlay() {
+      if (held) wasPlaying = true;
+      else getPlayer()?.play();
+    },
+    get held() {
+      return held;
+    },
+  };
+}
+
 export interface Splash {
   readonly el: HTMLElement;
   open(): void;
@@ -27,26 +71,26 @@ export interface Splash {
   relabel(): void;
 }
 
-export function createSplash(opts: { onOpenMethodology(): void; onClose?(): void }): Splash {
-  const title = h('h1', 'sp-title');
-  const sub = h('p', 'sp-sub');
-  const heading = h('h2', 'sp-heading');
-  const body = h('p', 'sp-body');
-  const sources = h('p', 'sp-sources');
+export function createSplash(opts: { onOpenMethodology(): void; onOpen?(): void; onClose?(): void }): Splash {
+  const title = h('h1', 'splash-title');
+  const sub = h('p', 'splash-sub');
+  const heading = h('h2', 'splash-heading');
+  const body = h('p', 'splash-body');
+  const sources = h('p', 'splash-sources');
   const langButtons = new Map<Locale, HTMLButtonElement>();
-  const lang = h('div', 'sp-lang', { role: 'group' });
+  const lang = h('div', 'splash-lang', { role: 'group' });
   for (const l of LOCALES) {
-    const b = h('button', 'sp-lang-btn', { type: 'button', lang: l }, [l.toUpperCase()]);
+    const b = h('button', 'splash-lang-btn', { type: 'button', lang: l }, [l.toUpperCase()]);
     b.addEventListener('click', () => {
       if (getLocale() !== l) setLocale(l);
     });
     langButtons.set(l, b);
     lang.append(b);
   }
-  const method = h('button', 'sp-link', { type: 'button' });
-  const enter = h('button', 'sp-enter', { type: 'button' });
-  const box = h('div', 'sp-box', { role: 'dialog', 'aria-modal': 'true' }, [
-    title, sub, lang, heading, body, sources, h('div', 'sp-actions', {}, [method, enter]),
+  const method = h('button', 'splash-link', { type: 'button' });
+  const enter = h('button', 'splash-enter', { type: 'button' });
+  const box = h('div', 'splash-box', { role: 'dialog', 'aria-modal': 'true' }, [
+    title, sub, lang, heading, body, sources, h('div', 'splash-actions', {}, [method, enter]),
   ]);
   const el = h('div', 'splash', {}, [box]);
   el.hidden = true;
@@ -93,6 +137,7 @@ export function createSplash(opts: { onOpenMethodology(): void; onClose?(): void
       el.hidden = false;
       relabel();
       enter.focus();
+      opts.onOpen?.();
     },
     close,
     get isOpen() {

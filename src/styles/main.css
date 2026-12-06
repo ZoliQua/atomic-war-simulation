@@ -1067,19 +1067,19 @@ button:focus-visible,
   display: none;
 }
 
-.sp-box,
+.splash-box,
 .md-box {
   background: var(--panel);
   border: 1px solid var(--line-strong);
   color: var(--text);
 }
 
-.sp-box {
+.splash-box {
   width: min(640px, calc(100vw - 48px));
   padding: 36px 40px;
 }
 
-.sp-title {
+.splash-title {
   margin: 0 0 6px;
   font-weight: 500;
   font-size: 22px;
@@ -1087,14 +1087,14 @@ button:focus-visible,
   text-transform: uppercase;
 }
 
-.sp-sub {
+.splash-sub {
   margin: 0 0 22px;
   font-size: 12px;
   letter-spacing: 0.08em;
   color: var(--text-dim);
 }
 
-.sp-lang {
+.splash-lang {
   display: flex;
   gap: 14px;
   margin-bottom: 26px;
@@ -1102,22 +1102,22 @@ button:focus-visible,
   letter-spacing: 0.1em;
 }
 
-.sp-lang-btn {
+.splash-lang-btn {
   color: var(--text-dim);
   padding: 4px 2px;
   border-bottom: 1px solid transparent;
 }
 
-.sp-lang-btn:hover {
+.splash-lang-btn:hover {
   color: var(--text);
 }
 
-.sp-lang-btn.is-active {
+.splash-lang-btn.is-active {
   color: var(--cyan);
   border-bottom-color: var(--cyan);
 }
 
-.sp-heading {
+.splash-heading {
   margin: 0 0 12px;
   font-weight: 500;
   font-size: 15px;
@@ -1125,26 +1125,26 @@ button:focus-visible,
   color: var(--amber);
 }
 
-.sp-body {
+.splash-body {
   margin: 0 0 14px;
   font-size: 13px;
   line-height: 1.7;
 }
 
-.sp-sources {
+.splash-sources {
   margin: 0 0 28px;
   font-size: 11px;
   line-height: 1.6;
   color: var(--text-faint);
 }
 
-.sp-actions {
+.splash-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.sp-link,
+.splash-link,
 .md-close,
 .tb-info {
   color: var(--text-dim);
@@ -1153,13 +1153,13 @@ button:focus-visible,
   text-transform: uppercase;
 }
 
-.sp-link:hover,
+.splash-link:hover,
 .md-close:hover,
 .tb-info:hover {
   color: var(--text);
 }
 
-.sp-enter {
+.splash-enter {
   padding: 9px 26px;
   border: 1px solid var(--line-strong);
   color: var(--cyan);
@@ -1168,7 +1168,7 @@ button:focus-visible,
   text-transform: uppercase;
 }
 
-.sp-enter:hover {
+.splash-enter:hover {
   background: rgba(64, 200, 255, 0.1);
 }
 

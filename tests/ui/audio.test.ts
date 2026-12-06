@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AUDIO_KEY, createThrottle, isPlaybackStep, readAudioPref, writeAudioPref, MAX_THUMPS_PER_SEC } from '../../src/ui/audio';
-import { markSplashSeen, shouldShowSplash } from '../../src/ui/splash';
+import { createPlaybackGate, markSplashSeen, shouldShowSplash } from '../../src/ui/splash';
 
 describe('createThrottle', () => {
   it('allows at most 4 events in any one-second window', () => {
@@ -45,5 +45,34 @@ describe('splash first visit', () => {
     markSplashSeen();
     expect(localStorage.getItem('aws.seenSplash')).toBe('1');
     expect(shouldShowSplash()).toBe(false);
+  });
+});
+
+describe('createPlaybackGate', () => {
+  const mk = (playing: boolean) => ({ playing, play() { this.playing = true; }, pause() { this.playing = false; } });
+  it('pauses while held and resumes only if it was playing', () => {
+    const p = mk(true);
+    const g = createPlaybackGate(() => p);
+    g.hold();
+    expect(p.playing).toBe(false);
+    g.hold(); // idempotent: does not overwrite the remembered state
+    g.release();
+    expect(p.playing).toBe(true);
+    const q = mk(false);
+    const g2 = createPlaybackGate(() => q);
+    g2.hold();
+    g2.release();
+    expect(q.playing).toBe(false);
+  });
+  it('defers a play request made while held', () => {
+    const p = mk(false);
+    const g = createPlaybackGate(() => p);
+    g.hold();
+    g.requestPlay();
+    expect(p.playing).toBe(false);
+    g.release();
+    expect(p.playing).toBe(true);
+    g.requestPlay();
+    expect(p.playing).toBe(true);
   });
 });

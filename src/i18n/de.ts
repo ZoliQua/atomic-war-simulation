@@ -94,7 +94,7 @@ export const de: Dict = {
     psi1: '1 psi Überdruck',
     thermal: 'Verbrennungen 3. Grades',
     rad500: '500 rem Anfangsstrahlung',
-    impact: 'Diese Detonation (zusätzlich)',
+    impact: 'Diese Detonation (zusätzliche Opfer)',
     deaths: 'Geschätzte Todesopfer',
     injured: 'Geschätzte Verletzte',
     affected: 'Betroffene',
@@ -153,7 +153,7 @@ export const de: Dict = {
     },
     limits: {
       h: 'Bekannte Näherungen',
-      p1: 'Die Opferzahlen je Detonation im Detailfenster sind Grenzwerte: Menschen, die schon durch frühere Detonationen betroffen sind, werden nicht erneut gezählt, sodass ein wiederholter Schlag auf denselben Ort etwa null anzeigen kann. Die Summen in den Zählern sind davon nicht betroffen.',
+      p1: 'Das Detailfenster zeigt je Detonation nur die zusätzlichen (marginalen) Opfer: Menschen, die schon durch frühere Detonationen betroffen sind, werden nicht erneut gezählt, sodass ein wiederholter Schlag auf denselben Ort etwa null anzeigen kann. Die Summen in den Zählern sind davon nicht betroffen.',
       p2: 'Wiederholte Bodenexplosionen am selben Nullpunkt mit gleicher Sprengkraft und gleichem Wind werden als eine einzige Niederschlagswolke gezeichnet. Die Opferzahlen bleiben davon unberührt.',
       p3: 'Der Niederschlag wird nur über 48 Stunden verfolgt, und seine Dosiszonen sind vereinfachte Ellipsen ohne zeitabhängiges Dosisintegral. Spätere Strahlentote sind nicht enthalten.',
     },
