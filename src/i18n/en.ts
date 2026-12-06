@@ -4,6 +4,7 @@ export const en = {
     subtitle: 'A documentary simulation of nuclear exchange',
     loading: 'Loading data',
     error: 'Something went wrong while loading the simulation.',
+    computing: 'Estimating casualties from population data… {pct}',
   },
   topbar: {
     scenario: 'Scenario',
@@ -11,6 +12,10 @@ export const en = {
     methodology: 'Methodology',
     quality: 'Quality',
     sound: 'Sound',
+    defcon: 'DEFCON {n}',
+    clock: 'Scenario clock (UTC)',
+    on: 'On',
+    off: 'Off',
   },
   timeline: {
     play: 'Play',
@@ -18,6 +23,9 @@ export const en = {
     restart: 'Restart',
     speed: 'Speed',
     elapsed: 'Elapsed time',
+    scrubber: 'Timeline position',
+    density: 'Detonation density',
+    hint: 'Space: play/pause · ←/→: ±1 min · Shift: ±10 min',
   },
   panel: {
     scenarios: 'Scenarios',

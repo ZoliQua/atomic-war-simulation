@@ -96,6 +96,11 @@ export function fmtCompact(n: number): string {
   }).format(n);
 }
 
+/** Calendar date of a UTC timestamp (ms), formatted per locale, e.g. `Mar 14, 2030`. */
+export function fmtUtcDate(ms: number): string {
+  return new Intl.DateTimeFormat(intlTag[current], { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(ms);
+}
+
 /** Seconds -> `T+HH:MM:SS`. */
 export function fmtDuration(sec: number): string {
   const s = Math.max(0, Math.floor(sec));

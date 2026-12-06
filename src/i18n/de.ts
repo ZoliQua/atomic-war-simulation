@@ -6,6 +6,7 @@ export const de: Dict = {
     subtitle: 'Eine dokumentarische Simulation eines Nuklearkriegs',
     loading: 'Daten werden geladen',
     error: 'Beim Laden der Simulation ist ein Fehler aufgetreten.',
+    computing: 'Opferzahlen werden aus Bevölkerungsdaten geschätzt… {pct}',
   },
   topbar: {
     scenario: 'Szenario',
@@ -13,6 +14,10 @@ export const de: Dict = {
     methodology: 'Methodik',
     quality: 'Qualität',
     sound: 'Ton',
+    defcon: 'DEFCON {n}',
+    clock: 'Szenariouhr (UTC)',
+    on: 'Ein',
+    off: 'Aus',
   },
   timeline: {
     play: 'Abspielen',
@@ -20,6 +25,9 @@ export const de: Dict = {
     restart: 'Neu starten',
     speed: 'Geschwindigkeit',
     elapsed: 'Verstrichene Zeit',
+    scrubber: 'Position auf der Zeitleiste',
+    density: 'Dichte der Detonationen',
+    hint: 'Leertaste: Abspielen/Pause · ←/→: ±1 Min. · Umschalt: ±10 Min.',
   },
   panel: {
     scenarios: 'Szenarien',

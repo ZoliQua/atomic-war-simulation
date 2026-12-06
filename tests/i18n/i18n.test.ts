@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
-import { t, loc, setLocale, getLocale, onLocaleChange, fmtNumber, fmtCompact, fmtDuration, missingKeys } from '../../src/i18n';
+import { t, loc, setLocale, getLocale, onLocaleChange, fmtNumber, fmtCompact, fmtDuration, fmtUtcDate, missingKeys } from '../../src/i18n';
 import { en } from '../../src/i18n/en';
 import { de } from '../../src/i18n/de';
 import { hu } from '../../src/i18n/hu';
@@ -44,5 +44,15 @@ describe('i18n', () => {
     setLocale('en');
     expect(fmtCompact(34_100_000)).toBe('34.1M');
     expect(fmtCompact(2_500_000_000)).toBe('2.5B');
+  });
+  it('formats a UTC date per locale', () => {
+    const ms = Date.UTC(2030, 2, 14, 23, 59);
+    setLocale('en');
+    expect(fmtUtcDate(ms)).toBe('Mar 14, 2030');
+    setLocale('de');
+    expect(fmtUtcDate(ms)).toBe('14. März 2030');
+    setLocale('hu');
+    expect(fmtUtcDate(ms)).toBe('2030. márc. 14.');
+    setLocale('en');
   });
 });

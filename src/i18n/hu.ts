@@ -6,6 +6,7 @@ export const hu: Dict = {
     subtitle: 'Dokumentarista szimuláció egy nukleáris csapásváltásról',
     loading: 'Adatok betöltése',
     error: 'A szimuláció betöltése közben hiba történt.',
+    computing: 'Áldozatbecslés a népességi adatok alapján… {pct}',
   },
   topbar: {
     scenario: 'Forgatókönyv',
@@ -13,6 +14,10 @@ export const hu: Dict = {
     methodology: 'Módszertan',
     quality: 'Minőség',
     sound: 'Hang',
+    defcon: 'DEFCON {n}',
+    clock: 'Forgatókönyv-óra (UTC)',
+    on: 'Be',
+    off: 'Ki',
   },
   timeline: {
     play: 'Lejátszás',
@@ -20,6 +25,9 @@ export const hu: Dict = {
     restart: 'Újraindítás',
     speed: 'Sebesség',
     elapsed: 'Eltelt idő',
+    scrubber: 'Pozíció az idővonalon',
+    density: 'Detonációk sűrűsége',
+    hint: 'Szóköz: lejátszás/szünet · ←/→: ±1 perc · Shift: ±10 perc',
   },
   panel: {
     scenarios: 'Forgatókönyvek',
