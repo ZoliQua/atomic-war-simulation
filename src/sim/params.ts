@@ -3,7 +3,7 @@
 /**
  * Overpressure reference table at 1 kt: [psi, air-burst km, surface-burst km].
  * Source: Glasstone & Dolan, The Effects of Nuclear Weapons (1977), Ch. 3 "Air Blast
- * Phenomena" (air-burst and surface-burst overpressure-range curves, approximate), scaled to 1 kt by W^(1/3).
+ * Phenomena in Air and Surface Bursts" (air-burst and surface-burst overpressure-range curves, approximate), scaled to 1 kt by W^(1/3).
  */
 export const PSI_TABLE: ReadonlyArray<readonly [psi: number, airKm: number, surfaceKm: number]> = [
   [200, 0.1, 0.09],
@@ -90,3 +90,26 @@ export function interpLogAnchors(x: number, anchors: Anchors): number {
   const [x1, y1] = anchors[i + 1]!;
   return y0 + ((y1 - y0) * (Math.log(x) - Math.log(x0))) / (Math.log(x1) - Math.log(x0));
 }
+
+/**
+ * Fallout plume model. A simplified, illustrative model: NOT a WSEG-10 or HPAC calculation.
+ * Surface bursts only; one uniform wind; three nested elliptical dose bands.
+ */
+export const FALLOUT_WIND_KMH = 24;
+/** Band reference lengths (km) at 1 Mt; length scales as (Y/1000)^FALLOUT_LENGTH_EXPONENT. */
+export const FALLOUT_LENGTH_1MT_KM = { lethal: 90, severe: 160, light: 300 } as const;
+export const FALLOUT_LENGTH_EXPONENT = 0.45;
+/** Band width as a fraction of band length. */
+export const FALLOUT_WIDTH_RATIO = 0.12;
+/** Ellipse starts this fraction of its length upwind of ground zero. */
+export const FALLOUT_UPWIND_OFFSET = 0.05;
+/** Casualty fractions applied to survivors inside each band (illustrative). */
+export const FALLOUT_BAND_PROB = {
+  lethal: { death: 0.5, injury: 0.3 },
+  severe: { death: 0.05, injury: 0.3 },
+  light: { death: 0, injury: 0.05 },
+} as const;
+/** Plume growth/casualty horizon in hours. */
+export const FALLOUT_HORIZON_H = 48;
+/** Vertices per plume polygon. */
+export const FALLOUT_POLYGON_VERTICES = 48;
