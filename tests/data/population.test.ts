@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { gzipSync } from 'node:zlib';
-import { haversineKm } from '../../src/sim/geo';
+import { cellAreaKm2, haversineKm } from '../../src/sim/geo';
 import {
+  CELL_DEG,
   cellCenter,
   cellIndex,
+  localDensity,
   fetchTileProvider,
   memoryTileProvider,
   tileKeyFor,
@@ -73,5 +75,18 @@ describe('providers', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe('localDensity', () => {
+  it('is the ground-zero cell population per km² of the cell', async () => {
+    const t = tileWithOne(27, 39, 19.04, 47.5, 1000);
+    const d = await localDensity(memoryTileProvider([t]), [19.04, 47.5]);
+    const lat = cellCenter(t, cellIndex(t, 19.04, 47.5))[1];
+    expect(d).toBeCloseTo(1000 / cellAreaKm2(lat, CELL_DEG), 6);
+    expect(d).toBeGreaterThan(1000 / 0.6);
+  });
+  it('is zero where no tile exists (unpopulated)', async () => {
+    expect(await localDensity(memoryTileProvider([]), [-30, 0])).toBe(0);
   });
 });

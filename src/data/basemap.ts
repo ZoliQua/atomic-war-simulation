@@ -1,5 +1,6 @@
 import type { FeatureCollection } from 'geojson';
 import type { Locale, LocalizedText } from '../i18n';
+import { haversineKm, type LngLat } from '../sim/geo';
 
 export interface City {
   n: LocalizedText;
@@ -56,4 +57,21 @@ export function citiesForZoom(cities: City[], zoom: number): City[] {
 
 export function cityName(c: City, locale: Locale): string {
   return c.n[locale] || c.n.en;
+}
+
+/** Closest city to `at` by great-circle distance (km), or null when there are no cities. Linear scan: call sparingly. */
+export function nearestCity(cities: readonly City[], at: LngLat): { city: City; km: number } | null {
+  let best: City | null = null;
+  let bestKm = Infinity;
+  const p: LngLat = [0, 0];
+  for (const c of cities) {
+    p[0] = c.lng;
+    p[1] = c.lat;
+    const km = haversineKm(at, p);
+    if (km < bestKm) {
+      bestKm = km;
+      best = c;
+    }
+  }
+  return best ? { city: best, km: bestKm } : null;
 }

@@ -21,15 +21,21 @@ export class CameraDirector {
   private readonly events: CameraEvent[];
   private lastT: number | null = null;
   private applied: CameraEvent | null = null;
+  private readonly offInteract: () => void;
 
   constructor(
     private readonly deck: DeckHandle,
     meta: ScenarioEvent[],
   ) {
     this.events = meta.filter((e): e is CameraEvent => e.kind === 'camera').sort((a, b) => a.t - b.t);
-    deck.onUserInteract(() => {
+    this.offInteract = deck.onUserInteract(() => {
       this.userTookOver = true;
     });
+  }
+
+  /** Unsubscribes from the map's user-interaction events; call before replacing this director. */
+  dispose(): void {
+    this.offInteract();
   }
 
   update(t: number): void {

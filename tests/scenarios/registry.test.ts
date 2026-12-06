@@ -1,0 +1,60 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it } from 'vitest';
+import { filterScenarios, loadFilter, saveFilter, visibleList } from '../../src/scenarios';
+import { makeScenario } from '../fixtures/scenario';
+
+const fic2047 = makeScenario({ id: 'fic-2047', type: 'fictional', year: 2047 });
+const real2030 = makeScenario({ id: 'real-2030', type: 'real', year: 2030 });
+const fic2040 = makeScenario({ id: 'fic-2040', type: 'fictional', year: 2040 });
+const real2026 = makeScenario({ id: 'real-2026', type: 'real', year: 2026 });
+const real2028 = makeScenario({ id: 'real-2028', type: 'real', year: 2028 });
+const all = [fic2047, real2030, fic2040, real2026, real2028];
+const ids = (l: { id: string }[]) => l.map((s) => s.id);
+
+describe('filterScenarios', () => {
+  it('real: only real scenarios, by year', () => {
+    expect(ids(filterScenarios(all, 'real'))).toEqual(['real-2026', 'real-2028', 'real-2030']);
+  });
+  it('mixed: real first, then fictional, each by year', () => {
+    expect(ids(filterScenarios(all, 'mixed'))).toEqual(['real-2026', 'real-2028', 'real-2030', 'fic-2040', 'fic-2047']);
+  });
+  it('does not mutate the input', () => {
+    const copy = [...all];
+    filterScenarios(all, 'mixed');
+    expect(all).toEqual(copy);
+  });
+});
+
+describe('visibleList', () => {
+  it('keeps a loaded fictional scenario loaded but hides it under the real filter', () => {
+    const v = visibleList(all, 'real', 'fic-2040');
+    expect(ids(v.list)).toEqual(['real-2026', 'real-2028', 'real-2030']);
+    expect(v.loadedHidden).toBe(true);
+  });
+  it('shows the loaded scenario under mixed', () => {
+    const v = visibleList(all, 'mixed', 'fic-2040');
+    expect(v.list).toContain(fic2040);
+    expect(v.loadedHidden).toBe(false);
+  });
+  it('a visible or absent loaded id is never hidden', () => {
+    expect(visibleList(all, 'real', 'real-2028').loadedHidden).toBe(false);
+    expect(visibleList(all, 'real', null).loadedHidden).toBe(false);
+    expect(visibleList(all, 'real', 'no-such-id').loadedHidden).toBe(false);
+  });
+});
+
+describe('filter persistence', () => {
+  beforeEach(() => localStorage.clear());
+  it('defaults to mixed', () => {
+    expect(loadFilter()).toBe('mixed');
+  });
+  it('round-trips through localStorage aws.filter', () => {
+    saveFilter('real');
+    expect(localStorage.getItem('aws.filter')).toBe('real');
+    expect(loadFilter()).toBe('real');
+  });
+  it('ignores garbage', () => {
+    localStorage.setItem('aws.filter', 'bogus');
+    expect(loadFilter()).toBe('mixed');
+  });
+});

@@ -85,15 +85,24 @@ export function missingKeys(a: unknown, b: unknown, prefix = ''): string[] {
   return out;
 }
 
+const plainFmt = new Map<Locale, Intl.NumberFormat>();
+const compactFmt = new Map<Locale, Intl.NumberFormat>();
+
+/** Locale-formatted number. Without `opts` the formatter is cached per locale (cheap for per-frame counters). */
 export function fmtNumber(n: number, opts?: Intl.NumberFormatOptions): string {
-  return new Intl.NumberFormat(intlTag[current], opts).format(n);
+  if (opts) return new Intl.NumberFormat(intlTag[current], opts).format(n);
+  let f = plainFmt.get(current);
+  if (!f) plainFmt.set(current, (f = new Intl.NumberFormat(intlTag[current])));
+  return f.format(n);
 }
 
 export function fmtCompact(n: number): string {
-  return new Intl.NumberFormat(intlTag[current], {
-    notation: 'compact',
-    maximumFractionDigits: 1,
-  }).format(n);
+  let f = compactFmt.get(current);
+  if (!f) {
+    f = new Intl.NumberFormat(intlTag[current], { notation: 'compact', maximumFractionDigits: 1 });
+    compactFmt.set(current, f);
+  }
+  return f.format(n);
 }
 
 /** Calendar date of a UTC timestamp (ms), formatted per locale, e.g. `Mar 14, 2030`. */

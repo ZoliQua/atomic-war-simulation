@@ -1,5 +1,5 @@
 import { COORDINATE_SYSTEM, type Layer, type Position as DeckPosition } from '@deck.gl/core';
-import { BitmapLayer, GeoJsonLayer, PathLayer, ScatterplotLayer, TextLayer } from '@deck.gl/layers';
+import { BitmapLayer, GeoJsonLayer, PathLayer, ScatterplotLayer, SolidPolygonLayer, TextLayer } from '@deck.gl/layers';
 import type { Feature, GeoJSON, Geometry, Position } from 'geojson';
 import { citiesForZoom, cityName, type Basemap, type City } from '../data/basemap';
 import type { Locale } from '../i18n';
@@ -202,6 +202,10 @@ const GRATICULE: Path[] = (() => {
   return lines;
 })();
 
+/** Web Mercator's latitude limit: the ocean quad covers the whole projected world. */
+const MERC_LAT = 85.0511;
+const OCEAN_QUAD: Path[] = [[[-180, -MERC_LAT], [180, -MERC_LAT], [180, MERC_LAT], [-180, MERC_LAT]]];
+
 const densityUrl = (): string => `${import.meta.env.BASE_URL}data/pop/density.png`;
 
 export interface BasemapOptions {
@@ -235,6 +239,16 @@ export function buildBasemapLayers(b: Basemap, cities: City[], opts: BasemapOpti
   const labelCities = placedCities(cities, zoom, locale);
 
   const layers: Layer[] = [
+    // Opaque ocean under everything. Without it the canvas stays transparent there, faint basemap lines leave
+    // pixels with tiny alpha, and the additive sim glow over them is un-premultiplied by the compositor into
+    // bright fragments (the dashed "graticule" artefacts near Greenland).
+    new SolidPolygonLayer<Path>({
+      id: 'ocean',
+      data: OCEAN_QUAD,
+      getPolygon: (p) => p,
+      getFillColor: BASEMAP_COLORS.ocean,
+      pickable: false,
+    }),
     new PathLayer<Path>({
       id: 'graticule',
       data: GRATICULE,

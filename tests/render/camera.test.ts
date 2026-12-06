@@ -5,15 +5,15 @@ import type { ScenarioEvent } from '../../src/sim/types';
 
 function fakeDeck() {
   const flights: FlyToOptions[] = [];
-  let interact: (() => void) | null = null;
+  const listeners = new Set<() => void>();
   const deck = {
     flyTo: (o: FlyToOptions) => flights.push(o),
     onUserInteract: (cb: () => void) => {
-      interact = cb;
-      return () => {};
+      listeners.add(cb);
+      return () => listeners.delete(cb);
     },
   } as unknown as DeckHandle;
-  return { deck, flights, userMoves: () => interact?.() };
+  return { deck, flights, listeners, userMoves: () => listeners.forEach((cb) => cb()) };
 }
 
 const meta: ScenarioEvent[] = [
@@ -59,5 +59,15 @@ describe('CameraDirector', () => {
     cam.resume();
     expect(cam.userTookOver).toBe(false);
     expect(flights).toEqual([{ center: [10, 50], zoom: 4, durationSec: 3 }]);
+  });
+
+  it('dispose() removes its user-interaction listener', () => {
+    const { deck, listeners, userMoves } = fakeDeck();
+    const cam = new CameraDirector(deck, meta);
+    expect(listeners.size).toBe(1);
+    cam.dispose();
+    expect(listeners.size).toBe(0);
+    userMoves();
+    expect(cam.userTookOver).toBe(false);
   });
 });

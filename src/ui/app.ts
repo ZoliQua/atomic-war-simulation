@@ -1,5 +1,6 @@
 import type { Layer } from '@deck.gl/core';
 import { loadBasemap, loadCities, type Basemap, type City } from '../data/basemap';
+import { fetchTileProvider, localDensity, type PopTileProvider } from '../data/population';
 import { fmtNumber, getLocale, onLocaleChange, t } from '../i18n';
 import { Player } from '../player';
 import { basemapLodKey, buildBasemapLayers, loadMapFonts } from '../render/basemapLayers';
@@ -7,12 +8,17 @@ import { CameraDirector } from '../render/camera';
 import { createDeck } from '../render/deck';
 import { createFx, detonationFx } from '../render/fx';
 import { buildSimLayers, newDetonationYieldKt, resetSimLayerCaches, type SimLayerOptions } from '../render/simLayers';
-import { getScenario } from '../scenarios';
+import { getScenario, SCENARIOS } from '../scenarios';
 import { expandScenario } from '../sim/expand';
 import { computeState } from '../sim/timeline';
 import type { CasualtyResult, ExpandedScenario, Scenario } from '../sim/types';
 import { runCasualtiesInWorker, type CasualtyRun } from '../workers/casualtyClient';
+import { createCaptions } from './captions';
+import { createDetailPopup, nearestCopy, pickDetonation, PICK_PX } from './detailPopup';
 import { h } from './dom';
+import { createEventLog } from './eventLog';
+import { createScenarioPanel, DEFAULT_LAYERS, type LayerToggles } from './scenarioPanel';
+import { createArsenalPanel, createStatsPanel } from './statsPanel';
 import { createTimelineBar } from './timelineBar';
 import { createTopBar, type Quality } from './topBar';
 
@@ -32,8 +38,6 @@ export function bindLocaleRerender(player: Pick<Player, 't'>, render: (t: number
 
 /** Largest forward step of one playback frame (600× speed × 1 s step cap); bigger jumps are seeks and get no screen flash. */
 const MAX_FRAME_STEP_SEC = 600;
-// Layer toggles arrive with the side panels (Task 15); until then everything is shown.
-const SHOW: SimLayerOptions['show'] = { trajectories: true, rings: true, fallout: true };
 
 interface Loaded {
   scenario: Scenario;
@@ -66,21 +70,81 @@ export function startApp(root: HTMLElement): AppHandle {
       audio = on;
     },
   });
-  const left = h('aside', 'panel panel-left');
-  const right = h('aside', 'panel panel-right');
+  // ---- side panels (left: scenarios, parties, layers · right: live counters, event log)
+  const layers: LayerToggles = { ...DEFAULT_LAYERS };
+  const show: SimLayerOptions['show'] = { trajectories: layers.trajectories, rings: layers.rings, fallout: layers.fallout };
+  const stats = createStatsPanel();
+  const arsenal = createArsenalPanel();
+  const eventLog = createEventLog();
+  const captions = createCaptions();
+  const scenarioPanel = createScenarioPanel({
+    scenarios: SCENARIOS,
+    onSelect: (id) => {
+      loadScenario(id).catch((err: unknown) => console.error(err));
+    },
+    layers,
+    onLayers: (next) => {
+      const baseChanged = next.labels !== layers.labels || next.density !== layers.density;
+      Object.assign(layers, next);
+      show.trajectories = next.trajectories;
+      show.rings = next.rings;
+      show.fallout = next.fallout;
+      // Re-render the current frame only: toggling never seeks or resets the player.
+      if (baseChanged && rebuildBase(true)) pushLayers();
+      dirty = true;
+    },
+    partiesEl: arsenal.el,
+  });
+  const left = h('aside', 'panel panel-left', {}, [scenarioPanel.el]);
+  const right = h('aside', 'panel panel-right', {}, [stats.el, eventLog.el]);
   const mapEl = h('div', 'map');
   const ovText = h('div', 'ov-text');
   const ovFill = h('div', 'ov-fill');
   const overlay = h('div', 'overlay', { role: 'status', 'aria-live': 'polite' }, [
     h('div', 'ov-box', {}, [ovText, h('div', 'ov-bar', {}, [ovFill])]),
   ]);
-  const stage = h('main', 'stage', {}, [mapEl, overlay]);
+  const popupHost = h('div', 'popup-host');
+  const stage = h('main', 'stage', {}, [mapEl, captions.el, popupHost, overlay]);
   const timeline = createTimelineBar();
   root.append(topBar.el, left, stage, right, timeline.el);
 
   const map = createDeck(mapEl);
   const fx = createFx(root, mapEl);
   fx.setScanlines(quality === 'high');
+
+  // ---- detonation detail popup (click a ground zero)
+  let population: Promise<PopTileProvider> | null = null;
+  const projectInView = (at: [number, number]): [number, number] | null => {
+    const vp = map.deck.getViewports()[0];
+    if (!vp) return null;
+    const p = vp.project([nearestCopy(at[0], map.getViewState().longitude), at[1]]);
+    return [p[0]!, p[1]!];
+  };
+  const popup = createDetailPopup({
+    project: projectInView,
+    density: async (at) => {
+      population ??= fetchTileProvider(`${import.meta.env.BASE_URL}data/pop/`);
+      try {
+        return await localDensity(await population, at);
+      } catch (err) {
+        population = null; // retry on the next popup
+        throw err;
+      }
+    },
+    cities: () => cities,
+  });
+  popupHost.append(popup.el);
+  map.onClick((info) => {
+    if (!cur || !info.coordinate || !info.viewport) return;
+    const vp = info.viewport;
+    const s = computeState(cur.x, cur.casualties, cur.player.t);
+    const i = pickDetonation(s.detonated, info.coordinate[0]!, (p) => vp.project(p) as [number, number], info.x, info.y, PICK_PX);
+    if (i < 0) {
+      popup.close();
+      return;
+    }
+    popup.open({ index: i, warhead: s.detonated[i]!, scenario: cur.scenario, startMs: Date.parse(cur.scenario.startUtc) }, cur.player.t, cur.casualties);
+  });
 
   // ---- overlay
   let overlayState: OverlayState = { kind: 'loading' };
@@ -114,16 +178,18 @@ export function startApp(root: HTMLElement): AppHandle {
     const key = basemapLodKey(zoom);
     if (!force && key === lodKey) return false;
     lodKey = key;
-    base = buildBasemapLayers(basemap, cities, { zoom, locale: getLocale(), showLabels: true, showDensity: false });
+    base = buildBasemapLayers(basemap, cities, { zoom, locale: getLocale(), showLabels: layers.labels, showDensity: layers.density });
     return true;
   };
   map.onViewStateChange(() => {
     if (rebuildBase(false)) pushLayers();
+    popup.reposition();
   });
   Promise.all([loadBasemap(), loadCities(), loadMapFonts()])
     .then(([b, c]) => {
       basemap = b;
       cities = c;
+      eventLog.setCities(c);
       rebuildBase(true);
       pushLayers();
       if (overlayState?.kind === 'loading') setOverlay(null);
@@ -148,10 +214,15 @@ export function startApp(root: HTMLElement): AppHandle {
     const s = computeState(cur.x, cur.casualties, tNow);
     topBar.update(s, cur.scenario);
     timeline.update();
+    stats.update(s, cur.casualties !== null, performance.now());
+    arsenal.update(s);
+    eventLog.update(s);
+    captions.update(s);
+    popup.update(tNow, cur.casualties);
     cur.camera.update(tNow);
     if (cur.player.playing && tNow - prevT <= MAX_FRAME_STEP_SEC) detonationFx(fx, newDetonationYieldKt(s, prevT), quality);
     prevT = tNow;
-    sim = buildSimLayers(s, { quality, show: SHOW, actorColors: cur.actorColors, windOverrideDeg: cur.scenario.windOverrideDeg });
+    sim = buildSimLayers(s, { quality, show, actorColors: cur.actorColors, windOverrideDeg: cur.scenario.windOverrideDeg });
     pushLayers();
     if (perf) perf.sample(performance.now() - t0, s.inFlight.length);
   }
@@ -168,6 +239,7 @@ export function startApp(root: HTMLElement): AppHandle {
         renderAt(cur.player.t);
       }
     }
+    stats.tick(now);
     perf?.frame(now);
     raf = requestAnimationFrame(frame);
   };
@@ -179,6 +251,12 @@ export function startApp(root: HTMLElement): AppHandle {
     document.title = t('app.title');
     topBar.relabel();
     timeline.relabel();
+    scenarioPanel.relabel();
+    arsenal.relabel();
+    stats.relabel();
+    eventLog.relabel();
+    captions.relabel();
+    popup.relabel();
     paintOverlay();
     if (rebuildBase(true)) pushLayers();
   });
@@ -195,6 +273,7 @@ export function startApp(root: HTMLElement): AppHandle {
     resetSimLayerCaches();
     const x = expandScenario(scenario);
     const player = new Player(scenario.durationSec);
+    const camera = new CameraDirector(map, x.meta);
     const offPlayer = player.on(() => {
       dirty = true;
     });
@@ -204,13 +283,20 @@ export function startApp(root: HTMLElement): AppHandle {
       x,
       casualties: null,
       player,
-      camera: new CameraDirector(map, x.meta),
+      camera,
       actorColors: Object.fromEntries(scenario.actors.map((a) => [a.id, a.color])),
       unbind: () => {
         offPlayer();
         offLocale();
+        camera.dispose();
       },
     };
+    popup.close();
+    captions.reset();
+    stats.reset();
+    arsenal.setScenario(scenario);
+    eventLog.setScenario(Date.parse(scenario.startUtc));
+    scenarioPanel.setLoaded(scenario.id);
     prevT = 0;
     timeline.setScenario(player, scenario.durationSec, x.warheads.map((w) => w.detT));
     timeline.setEnabled(false);
@@ -247,6 +333,7 @@ export function startApp(root: HTMLElement): AppHandle {
       cur?.unbind();
       offChrome();
       timeline.destroy();
+      popup.destroy();
       fx.destroy();
       map.destroy();
       root.replaceChildren();

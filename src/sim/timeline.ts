@@ -1,6 +1,6 @@
 import { fmtYield, tAll, type LocalizedText } from '../i18n';
 import { positionAt } from './flight';
-import type { CasualtyResult, ExpandedScenario, LogEntry, SimState, Warhead } from './types';
+import type { CasualtyResult, DetonationImpact, ExpandedScenario, LogEntry, SimState, Warhead } from './types';
 
 const RECENT_SEC = 60;
 const FALLOUT_HOURS = 48;
@@ -33,12 +33,17 @@ function upperBound(a: ArrayLike<number>, v: number): number {
   return lo;
 }
 
-function detonationLog(w: Warhead, actorName: LocalizedText | undefined): LogEntry {
-  const name: LocalizedText =
-    w.targetName ?? (actorName ? actorName : { en: `${w.to[1].toFixed(2)}, ${w.to[0].toFixed(2)}`, de: '', hu: '' });
+/** Neutral `lat, lng` fallback for an unnamed target; the UI replaces it with a place name when it can. */
+function coordName(at: [number, number]): LocalizedText {
+  const s = `${at[1].toFixed(2)}, ${at[0].toFixed(2)}`;
+  return { en: s, de: s, hu: s };
+}
+
+function detonationLog(w: Warhead): LogEntry {
+  const name = w.targetName ?? coordName(w.to);
   const safe: LocalizedText = { en: name.en, de: name.de || name.en, hu: name.hu || name.en };
   const y = { en: fmtYield(w.yieldKt, 'en'), de: fmtYield(w.yieldKt, 'de'), hu: fmtYield(w.yieldKt, 'hu') };
-  return { t: w.detT, text: tAll('log.detonation', { name: safe, yield: y }), severity: 'critical' };
+  return { t: w.detT, text: tAll('log.detonation', { name: safe, yield: y }), severity: 'critical', warhead: w };
 }
 
 function build(x: ExpandedScenario, c: CasualtyResult | null): Pre {
@@ -55,8 +60,7 @@ function build(x: ExpandedScenario, c: CasualtyResult | null): Pre {
     fd[i + 1] = fd[i]! + (imp?.falloutDeathsByHour[FALLOUT_HOURS] ?? 0);
     fi[i + 1] = fi[i]! + (imp?.falloutInjuredByHour[FALLOUT_HOURS] ?? 0);
   }
-  const actorNames = new Map(x.scenario.actors.map((a) => [a.id, a.name]));
-  const entries: LogEntry[] = x.warheads.map((w) => detonationLog(w, actorNames.get(w.actor)));
+  const entries: LogEntry[] = x.warheads.map(detonationLog);
   for (const e of x.meta) if (e.kind === 'log') entries.push({ t: e.t, text: e.text, severity: e.severity });
   // Array.prototype.sort is stable.
   entries.sort((a, b) => a.t - b.t);
@@ -96,6 +100,16 @@ function falloutAt(arr: Float32Array, hours: number): number {
   const i = Math.min(FALLOUT_HOURS - 1, Math.floor(h));
   const k = h - i;
   return arr[i]! + (arr[i + 1]! - arr[i]!) * k;
+}
+
+/** One detonation's casualties `ageSec` after it: prompt numbers plus the fallout accrued by then (0..48 h). */
+export function impactAt(imp: DetonationImpact, ageSec: number): { deaths: number; injured: number; affected: number } {
+  const hours = ageSec / 3600;
+  return {
+    deaths: imp.deaths + falloutAt(imp.falloutDeathsByHour, hours),
+    injured: imp.injured + falloutAt(imp.falloutInjuredByHour, hours),
+    affected: imp.affected,
+  };
 }
 
 /**

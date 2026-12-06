@@ -85,6 +85,8 @@ export interface LogEntry {
   t: number;
   text: LocalizedText;
   severity: 'info' | 'warn' | 'critical';
+  /** Set on detonation entries, so the UI can name an unnamed target (e.g. nearest city) instead of `text`'s coordinates. */
+  warhead?: Warhead;
 }
 
 export interface SimState {

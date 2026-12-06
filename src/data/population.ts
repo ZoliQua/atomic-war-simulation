@@ -1,4 +1,4 @@
-import type { LngLat } from '../sim/geo';
+import { cellAreaKm2, type LngLat } from '../sim/geo';
 
 /** Cell size in degrees (GHSL 30 arc-seconds). */
 export const CELL_DEG = 1 / 120;
@@ -84,6 +84,16 @@ export function memoryTileProvider(tiles: PopTile[]): PopTileProvider {
     has: (key) => map.has(key),
     get: async (key) => map.get(key) ?? null,
   };
+}
+
+/** People per km² in the ~1 km GHSL cell containing `at`; 0 where no tile exists (no population). */
+export async function localDensity(provider: PopTileProvider, at: LngLat): Promise<number> {
+  const key = tileKeyFor(at[0], at[1]);
+  if (!provider.has(key)) return 0;
+  const tile = await provider.get(key);
+  if (!tile) return 0;
+  const idx = cellIndex(tile, at[0], at[1]);
+  return tile.data[idx]! / cellAreaKm2(cellCenter(tile, idx)[1], CELL_DEG);
 }
 
 interface PopIndex {

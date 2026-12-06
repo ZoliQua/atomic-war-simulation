@@ -3,6 +3,7 @@ import type { FeatureCollection } from 'geojson';
 import fixture from '../fixtures/cities.json';
 import type { Basemap, City } from '../../src/data/basemap';
 import {
+  BASEMAP_COLORS,
   basemapLodKey,
   basemapVisibility,
   buildBasemapLayers,
@@ -90,6 +91,7 @@ describe('buildBasemapLayers', () => {
     const city = byId(8);
     expect([...world.keys()]).toEqual([...city.keys()]);
     expect([...world.keys()]).toEqual([
+      'ocean',
       'graticule',
       'land-50',
       'land-10',
@@ -113,6 +115,12 @@ describe('buildBasemapLayers', () => {
     expect(city.get('borders-10')!.props.visible).toBe(true);
     expect(city.get('urban')!.props.visible).toBe(true);
     expect(city.get('roads')!.props.visible).toBe(true);
+  });
+
+  it('starts with an opaque ocean so additive sim layers never land on a translucent canvas pixel', () => {
+    const ocean = byId(2).get('ocean')!;
+    expect((ocean.props as unknown as { getFillColor: number[] }).getFillColor).toEqual(BASEMAP_COLORS.ocean);
+    expect(BASEMAP_COLORS.ocean[3]).toBe(255);
   });
 
   it('adds the density layer only when enabled', () => {

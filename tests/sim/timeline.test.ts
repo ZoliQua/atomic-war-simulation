@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { expandScenario } from '../../src/sim/expand';
-import { computeState } from '../../src/sim/timeline';
+import { computeState, impactAt } from '../../src/sim/timeline';
 import type { SimState } from '../../src/sim/types';
 import { makeScenario } from '../fixtures/scenario';
 import { fakeCasualties } from '../fixtures/casualties';
@@ -80,5 +80,52 @@ describe('computeState', () => {
     expect(computeState(x, c, 1e9).stats.deaths).toBeCloseTo(x.warheads.reduce((a, v) => a + v.yieldKt * 10 + v.yieldKt * 12, 0), 0);
     expect(computeState(x, null, 1e9).stats).toMatchObject({ deaths: 0, injured: 0, affected: 0 });
     expect(computeState(x, null, 1e9).stats.detonations).toBe(x.warheads.length);
+  });
+});
+
+describe('detonation log entries', () => {
+  const sc = makeScenario({
+    actors: [{ id: 'a', name: nm('Eastbloc'), color: [255, 0, 0], countries: [], warheads: 10 }],
+    events: [
+      { kind: 'launch', t: 0, actor: 'a', carrier: 'icbm', from: [37, 55], to: { at: [-101.3, 48.4] }, yieldKt: 300, burst: 'air' },
+      { kind: 'launch', t: 5, actor: 'a', carrier: 'icbm', from: [37, 55], to: { at: [-77, 38.9], name: nm('DC') }, yieldKt: 300, burst: 'air' },
+    ],
+  });
+  const x = expandScenario(sc);
+  const log = computeState(x, null, 1e9).log;
+
+  it('carry their warhead so the UI can name the place', () => {
+    expect(log).toHaveLength(2);
+    for (const e of log) expect(x.warheads).toContain(e.warhead);
+  });
+
+  it('never fall back to the actor name for an unnamed target; coordinates instead', () => {
+    const unnamed = log.find((e) => !e.warhead!.targetName)!;
+    for (const l of ['en', 'de', 'hu'] as const) {
+      expect(unnamed.text[l]).not.toContain('Eastbloc');
+      expect(unnamed.text[l]).toContain('48.40');
+      expect(unnamed.text[l]).toContain('101.30');
+    }
+    expect(log.find((e) => e.warhead!.targetName)!.text.en).toContain('DC');
+  });
+
+  it('scenario log events carry no warhead', () => {
+    const y = expandScenario(makeScenario({ events: [{ kind: 'log', t: 1, text: nm('x'), severity: 'info' }] }));
+    expect(computeState(y, null, 10).log[0]!.warhead).toBeUndefined();
+  });
+});
+
+describe('impactAt', () => {
+  const x = expandScenario(fixtureScenario);
+  const c = fakeCasualties(x);
+  it('adds fallout accrued by the given age to the prompt numbers (clamped to 0..48 h)', () => {
+    const imp = c.impacts[0]!;
+    const y = x.warheads[0]!.yieldKt;
+    expect(impactAt(imp, 0)).toEqual({ deaths: imp.deaths, injured: imp.injured, affected: imp.affected });
+    const half = impactAt(imp, 1800);
+    expect(half.deaths).toBeCloseTo(imp.deaths + (y * 0.5) / 4, 3);
+    expect(half.injured).toBeCloseTo(imp.injured + (y * 0.5) / 2, 3);
+    expect(impactAt(imp, 1e9).deaths).toBeCloseTo(imp.deaths + y * 12, 3);
+    expect(impactAt(imp, -5).deaths).toBe(imp.deaths);
   });
 });

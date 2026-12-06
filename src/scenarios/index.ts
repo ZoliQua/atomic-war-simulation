@@ -7,3 +7,42 @@ export const SCENARIOS: Scenario[] = [devDemo];
 export function getScenario(id: string): Scenario | undefined {
   return SCENARIOS.find((s) => s.id === id);
 }
+
+/** Scenario list filter: real states only, or real and fictional blocs. */
+export type ScenarioFilter = 'real' | 'mixed';
+
+const FILTER_KEY = 'aws.filter';
+
+/** `real`: only real scenarios; `mixed`: all, real first then fictional. Each group by year (stable for ties). */
+export function filterScenarios(all: Scenario[], mode: ScenarioFilter): Scenario[] {
+  const rank = (s: Scenario) => (s.type === 'real' ? 0 : 1);
+  return all.filter((s) => mode === 'mixed' || s.type === 'real').sort((a, b) => rank(a) - rank(b) || a.year - b.year);
+}
+
+/**
+ * The list to show for `mode`. Switching the filter never unloads a scenario: when the loaded one is filtered
+ * out, it stays loaded and `loadedHidden` is true so the panel can say so.
+ */
+export function visibleList(all: Scenario[], mode: ScenarioFilter, loadedId: string | null): { list: Scenario[]; loadedHidden: boolean } {
+  const list = filterScenarios(all, mode);
+  const loadedHidden = loadedId !== null && all.some((s) => s.id === loadedId) && !list.some((s) => s.id === loadedId);
+  return { list, loadedHidden };
+}
+
+export function loadFilter(): ScenarioFilter {
+  try {
+    const v = globalThis.localStorage?.getItem(FILTER_KEY);
+    if (v === 'real' || v === 'mixed') return v;
+  } catch {
+    /* storage unavailable */
+  }
+  return 'mixed';
+}
+
+export function saveFilter(mode: ScenarioFilter): void {
+  try {
+    globalThis.localStorage?.setItem(FILTER_KEY, mode);
+  } catch {
+    /* storage unavailable */
+  }
+}

@@ -39,6 +39,26 @@ export function seekTarget(tNow: number, key: string, shift: boolean, durationSe
   return Math.min(durationSec, Math.max(0, next));
 }
 
+/** Elements whose own Space behaviour (activate, toggle, type) must win over the global play/pause shortcut. */
+const SPACE_CONTROLS = 'button, input, select, textarea, a[href], summary, [role="button"], [role="checkbox"], [contenteditable="true"]';
+const TEXT_CONTROLS = 'input, select, textarea, [contenteditable="true"]';
+
+/**
+ * True when Space on `target` should keep its native meaning: form controls always, buttons and links when
+ * keyboard-focused (`:focus-visible`). A button that merely kept focus after a mouse click leaves Space to play/pause.
+ */
+export function spaceActivatesTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  const control = target.closest(SPACE_CONTROLS);
+  if (!control) return false;
+  if (control.matches(TEXT_CONTROLS)) return true;
+  try {
+    return control.matches(':focus-visible');
+  } catch {
+    return true; // selector unsupported: prefer native activation
+  }
+}
+
 const ICON_PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>';
 const ICON_PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>';
 const ICON_RESTART = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5h2v11H2zM8.5 8l6 4.5v-9zM3.5 8l6 4.5v-9z"/></svg>';
@@ -131,6 +151,7 @@ export function createTimelineBar(): TimelineBar {
     const target = e.target as Element | null;
     if (target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
     if (e.code === 'Space' || e.key === ' ') {
+      if (spaceActivatesTarget(e.target)) return;
       e.preventDefault();
       e.stopPropagation();
       if (!e.repeat) player.toggle();
