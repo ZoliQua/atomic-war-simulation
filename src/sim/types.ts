@@ -1,0 +1,61 @@
+import type { LocalizedText } from '../i18n';
+import type { Burst } from './effects';
+import type { LngLat } from './geo';
+
+export type Carrier = 'icbm' | 'slbm' | 'bomber' | 'cruise' | 'srbm' | 'tactical';
+
+export interface Actor {
+  id: string;
+  name: LocalizedText;
+  color: [number, number, number];
+  countries: string[]; // ISO_A3
+  warheads: number;
+}
+
+export interface Target {
+  at: LngLat;
+  name?: LocalizedText;
+  weight?: number;
+}
+
+export type ScenarioEvent =
+  | { kind: 'launch'; t: number; actor: string; carrier: Carrier; from: LngLat; to: Target; yieldKt: number; burst: Burst }
+  | { kind: 'salvo'; t: number; actor: string; carrier: Carrier; from: LngLat[]; targets: Target[]; count: number; yieldKt: number | number[]; burst: Burst; spreadSec: number }
+  | { kind: 'defcon'; t: number; level: 1 | 2 | 3 | 4 | 5 }
+  | { kind: 'caption'; t: number; durationSec: number; text: LocalizedText }
+  | { kind: 'log'; t: number; text: LocalizedText; severity: 'info' | 'warn' | 'critical' }
+  | { kind: 'camera'; t: number; center: LngLat; zoom: number; durationSec: number };
+
+export interface Scenario {
+  id: string;
+  type: 'real' | 'fictional';
+  year: number;
+  title: LocalizedText;
+  summary: LocalizedText;
+  startUtc: string;
+  durationSec: number;
+  seed: number;
+  windOverrideDeg?: number;
+  actors: Actor[];
+  events: ScenarioEvent[];
+}
+
+export interface Warhead {
+  id: string;
+  actor: string;
+  carrier: Carrier;
+  from: LngLat;
+  to: LngLat;
+  targetName?: LocalizedText;
+  launchT: number;
+  detT: number;
+  yieldKt: number;
+  burst: Burst;
+  path: LngLat[]; // unwrapped great circle, 64 segments
+}
+
+export interface ExpandedScenario {
+  scenario: Scenario;
+  warheads: Warhead[]; // sorted by detT, then id
+  meta: ScenarioEvent[]; // non-launch events sorted by t
+}
