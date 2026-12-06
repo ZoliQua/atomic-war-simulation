@@ -17,8 +17,8 @@ export const PSI_TABLE: ReadonlyArray<readonly [psi: number, airKm: number, surf
   [0.5, 3.4, 2.0],
 ];
 
-/** Fraction of yield emitted as thermal radiation. Glasstone & Dolan 1977, Ch. 7 (air ~0.34-0.35; surface burst reduced by fireball/ground coupling ~0.18). */
-export const THERMAL_FRACTION = { air: 0.34, surface: 0.18 } as const;
+/** Fraction of yield emitted as thermal radiation. Glasstone & Dolan 1977, Ch. 7 (air ~0.35; surface burst reduced by fireball/ground coupling ~0.18). */
+export const THERMAL_FRACTION = { air: 0.35, surface: 0.18 } as const;
 
 /** 1 kt = 1e12 cal; 1e12 / (4*pi*1e10 cm²/km²) = 7.9577 cal/cm² per kt at 1 km (no attenuation). Geometry of a point source. */
 export const THERMAL_CAL_PER_KT_KM2 = 7.9577;
