@@ -1,0 +1,52 @@
+:root {
+  /* Basemap (spec §8.6) */
+  --ocean: #04070d;
+  --land: #0a121d;
+  --cyan: #40c8ff;
+  --cyan-dim: rgba(64, 200, 255, 0.35);
+  --coast: rgba(90, 220, 255, 0.55);
+  /* Accents */
+  --text: #cfe9f7;
+  --text-dim: rgba(170, 218, 245, 0.6);
+  --amber: #ffb340;
+  --red: #ff4a2e;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--ocean);
+  color: var(--text);
+  font-family: var(--font-mono);
+  overflow: hidden;
+}
+
+#app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: var(--ocean);
+}
+
+/* Map container: a soft vignette darkens the edges like a recessed console screen. */
+.map {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, #060b14 0%, var(--ocean) 70%);
+}
+
+.map::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(0, 2, 6, 0.6) 100%);
+}
