@@ -13,12 +13,15 @@ import { expandScenario } from '../sim/expand';
 import { computeState } from '../sim/timeline';
 import type { CasualtyResult, ExpandedScenario, Scenario } from '../sim/types';
 import { runCasualtiesInWorker, type CasualtyRun } from '../workers/casualtyClient';
+import { createAudio, isPlaybackStep, readAudioPref, writeAudioPref } from './audio';
 import { createCaptions } from './captions';
 import { createDetailPopup, nearestCopy, pickDetonation, PICK_PX } from './detailPopup';
 import { h } from './dom';
 import { createEventLog } from './eventLog';
+import { createMethodology } from './methodology';
 import { createScenarioPanel, DEFAULT_LAYERS, type LayerToggles } from './scenarioPanel';
 import { createArsenalPanel, createStatsPanel } from './statsPanel';
+import { createSplash, shouldShowSplash } from './splash';
 import { createTimelineBar } from './timelineBar';
 import { createTopBar, type Quality } from './topBar';
 
@@ -51,9 +54,29 @@ interface Loaded {
 
 type OverlayState = { kind: 'loading' } | { kind: 'computing'; f: number } | { kind: 'error' } | null;
 
+const QUALITY_KEY = 'aws.quality';
+
+function readQuality(): Quality {
+  try {
+    return globalThis.localStorage?.getItem(QUALITY_KEY) === 'normal' ? 'normal' : 'high';
+  } catch {
+    return 'high';
+  }
+}
+
+function writeQuality(q: Quality): void {
+  try {
+    globalThis.localStorage?.setItem(QUALITY_KEY, q);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 export function startApp(root: HTMLElement): AppHandle {
-  let quality: Quality = 'high';
-  let audio = false;
+  let quality: Quality = readQuality();
+  const audio = createAudio(readAudioPref());
+  const methodology = createMethodology();
+  const splash = createSplash({ onOpenMethodology: () => methodology.open() });
 
   // ---- layout (spec §8.5): top bar / left panel · map · right panel / timeline
   root.classList.add('shell');
@@ -61,14 +84,17 @@ export function startApp(root: HTMLElement): AppHandle {
     getQuality: () => quality,
     onQuality: (q) => {
       quality = q;
+      writeQuality(q);
       fx.setScanlines(q === 'high');
       dirty = true;
     },
-    getAudio: () => audio,
-    // Audio output arrives in Task 16; the toggle only records the choice for now.
+    getAudio: () => audio.enabled,
     onAudio: (on) => {
-      audio = on;
+      audio.setEnabled(on);
+      writeAudioPref(on);
     },
+    onAbout: () => splash.open(),
+    onMethodology: () => methodology.open(),
   });
   // ---- side panels (left: scenarios, parties, layers · right: live counters, event log)
   const layers: LayerToggles = { ...DEFAULT_LAYERS };
@@ -106,7 +132,8 @@ export function startApp(root: HTMLElement): AppHandle {
   const popupHost = h('div', 'popup-host');
   const stage = h('main', 'stage', {}, [mapEl, captions.el, popupHost, overlay]);
   const timeline = createTimelineBar();
-  root.append(topBar.el, left, stage, right, timeline.el);
+  root.append(topBar.el, left, stage, right, timeline.el, splash.el, methodology.el);
+  if (shouldShowSplash()) splash.open();
 
   const map = createDeck(mapEl);
   const fx = createFx(root, mapEl);
@@ -205,6 +232,7 @@ export function startApp(root: HTMLElement): AppHandle {
   let loadToken = 0;
   let dirty = false;
   let prevT = 0;
+  let prevDefcon = 5;
 
   const perf = import.meta.env.DEV && new URLSearchParams(location.search).has('perf') ? createPerfReadout(stage) : null;
 
@@ -220,7 +248,15 @@ export function startApp(root: HTMLElement): AppHandle {
     captions.update(s);
     popup.update(tNow, cur.casualties);
     cur.camera.update(tNow);
-    if (cur.player.playing && tNow - prevT <= MAX_FRAME_STEP_SEC) detonationFx(fx, newDetonationYieldKt(s, prevT), quality);
+    // Forward playback crossings only: a seek (backwards, a big jump or while paused) gets no flash and no sound.
+    const stepping = isPlaybackStep(cur.player.playing, prevT, tNow, MAX_FRAME_STEP_SEC);
+    if (stepping) {
+      const kt = newDetonationYieldKt(s, prevT);
+      detonationFx(fx, kt, quality);
+      if (kt > 0) audio.thump(kt);
+      if (s.defcon !== prevDefcon) audio.alert(s.defcon);
+    }
+    prevDefcon = s.defcon;
     prevT = tNow;
     sim = buildSimLayers(s, { quality, show, actorColors: cur.actorColors, windOverrideDeg: cur.scenario.windOverrideDeg });
     pushLayers();
@@ -250,6 +286,8 @@ export function startApp(root: HTMLElement): AppHandle {
     document.documentElement.lang = l;
     document.title = t('app.title');
     topBar.relabel();
+    splash.relabel();
+    if (methodology.isOpen) methodology.relabel();
     timeline.relabel();
     scenarioPanel.relabel();
     arsenal.relabel();
@@ -298,6 +336,7 @@ export function startApp(root: HTMLElement): AppHandle {
     eventLog.setScenario(Date.parse(scenario.startUtc));
     scenarioPanel.setLoaded(scenario.id);
     prevT = 0;
+    prevDefcon = 5;
     timeline.setScenario(player, scenario.durationSec, x.warheads.map((w) => w.detT));
     timeline.setEnabled(false);
     setOverlay({ kind: 'computing', f: 0 });
@@ -332,6 +371,7 @@ export function startApp(root: HTMLElement): AppHandle {
       run?.cancel();
       cur?.unbind();
       offChrome();
+      audio.destroy();
       timeline.destroy();
       popup.destroy();
       fx.destroy();

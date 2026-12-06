@@ -18,6 +18,10 @@ export interface TopBarOptions {
   onQuality(q: Quality): void;
   getAudio(): boolean;
   onAudio(on: boolean): void;
+  /** Reopens the splash screen. */
+  onAbout(): void;
+  /** Opens the methodology panel. */
+  onMethodology(): void;
 }
 
 export interface TopBar {
@@ -67,11 +71,16 @@ export function createTopBar(opts: TopBarOptions): TopBar {
     relabel();
   });
 
+  const about = h('button', 'tb-info', { type: 'button' });
+  const method = h('button', 'tb-info', { type: 'button' });
+  about.addEventListener('click', () => opts.onAbout());
+  method.addEventListener('click', () => opts.onMethodology());
+
   const el = h('header', 'topbar', {}, [
     h('div', 'tb-scenario', {}, [h('span', 'tb-dot', { 'aria-hidden': 'true' }), label, title]),
     h('div', 'tb-time', {}, [date, h('span', 'tb-utc-k', {}, ['UTC']), utc, elapsed]),
     defcon,
-    h('div', 'tb-controls', {}, [lang, quality.b, sound.b]),
+    h('div', 'tb-controls', {}, [lang, method, about, quality.b, sound.b]),
   ]);
 
   const titleSlot = new TextSlot(title);
@@ -96,6 +105,8 @@ export function createTopBar(opts: TopBarOptions): TopBar {
       b.classList.toggle('is-active', l === cur);
       setAttr(b, 'aria-pressed', String(l === cur));
     }
+    about.textContent = t('topbar.about');
+    method.textContent = t('topbar.methodology');
     const q = opts.getQuality();
     quality.k.textContent = t('topbar.quality');
     quality.v.textContent = t(q === 'high' ? 'quality.high' : 'quality.normal');

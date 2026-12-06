@@ -1,0 +1,103 @@
+import { getLocale, LOCALES, setLocale, t, type Locale } from '../i18n';
+import { SEEN_SPLASH_KEY } from './audio';
+import { h, setAttr } from './dom';
+
+/** True until the splash has been dismissed once on this browser. */
+export function shouldShowSplash(storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage): boolean {
+  try {
+    return storage?.getItem(SEEN_SPLASH_KEY) !== '1';
+  } catch {
+    return true;
+  }
+}
+
+export function markSplashSeen(storage: Pick<Storage, 'setItem'> | undefined = globalThis.localStorage): void {
+  try {
+    storage?.setItem(SEEN_SPLASH_KEY, '1');
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+export interface Splash {
+  readonly el: HTMLElement;
+  open(): void;
+  close(): void;
+  readonly isOpen: boolean;
+  relabel(): void;
+}
+
+export function createSplash(opts: { onOpenMethodology(): void; onClose?(): void }): Splash {
+  const title = h('h1', 'sp-title');
+  const sub = h('p', 'sp-sub');
+  const heading = h('h2', 'sp-heading');
+  const body = h('p', 'sp-body');
+  const sources = h('p', 'sp-sources');
+  const langButtons = new Map<Locale, HTMLButtonElement>();
+  const lang = h('div', 'sp-lang', { role: 'group' });
+  for (const l of LOCALES) {
+    const b = h('button', 'sp-lang-btn', { type: 'button', lang: l }, [l.toUpperCase()]);
+    b.addEventListener('click', () => {
+      if (getLocale() !== l) setLocale(l);
+    });
+    langButtons.set(l, b);
+    lang.append(b);
+  }
+  const method = h('button', 'sp-link', { type: 'button' });
+  const enter = h('button', 'sp-enter', { type: 'button' });
+  const box = h('div', 'sp-box', { role: 'dialog', 'aria-modal': 'true' }, [
+    title, sub, lang, heading, body, sources, h('div', 'sp-actions', {}, [method, enter]),
+  ]);
+  const el = h('div', 'splash', {}, [box]);
+  el.hidden = true;
+
+  let open = false;
+  const close = (): void => {
+    if (!open) return;
+    open = false;
+    el.hidden = true;
+    markSplashSeen();
+    opts.onClose?.();
+  };
+  enter.addEventListener('click', close);
+  method.addEventListener('click', () => {
+    close();
+    opts.onOpenMethodology();
+  });
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close();
+  });
+
+  function relabel(): void {
+    title.textContent = t('app.title');
+    sub.textContent = t('app.subtitle');
+    heading.textContent = t('splash.heading');
+    body.textContent = t('splash.body');
+    sources.textContent = t('splash.sources');
+    method.textContent = t('splash.method');
+    enter.textContent = t('splash.enter');
+    setAttr(lang, 'aria-label', t('topbar.language'));
+    setAttr(box, 'aria-label', t('app.title'));
+    const cur = getLocale();
+    for (const [l, b] of langButtons) {
+      b.classList.toggle('is-active', l === cur);
+      setAttr(b, 'aria-pressed', String(l === cur));
+    }
+  }
+  relabel();
+
+  return {
+    el,
+    open() {
+      open = true;
+      el.hidden = false;
+      relabel();
+      enter.focus();
+    },
+    close,
+    get isOpen() {
+      return open;
+    },
+    relabel,
+  };
+}
