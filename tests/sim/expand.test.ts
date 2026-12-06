@@ -30,3 +30,39 @@ describe('expandScenario', () => {
     expect(e.meta.map((m) => m.t)).toEqual([5, 50]);
   });
 });
+
+describe('expandScenario details', () => {
+  const salvo = (o: object) => ({ kind: 'salvo' as const, t: 100, actor: 'a', carrier: 'icbm' as const, from: [[0, 0]] as [number, number][], targets: [{ at: [10, 10] as [number, number] }], count: 4, yieldKt: 100, burst: 'air' as const, spreadSec: 40, ...o });
+  const byId = (e: ReturnType<typeof expandScenario>) => [...e.warheads].sort((a, b) => Number(a.id.split('-')[1]) - Number(b.id.split('-')[1]));
+
+  it('round-robins sites and yields, spreads launch times', () => {
+    const e = expandScenario(makeScenario({ events: [salvo({ from: [[0, 0], [5, 5]], yieldKt: [100, 300, 500] })] }));
+    const w = byId(e);
+    expect(w.map((x) => x.from)).toEqual([[0, 0], [5, 5], [0, 0], [5, 5]]);
+    expect(w.map((x) => x.yieldKt)).toEqual([100, 300, 500, 100]);
+    expect(w.map((x) => x.launchT)).toEqual([100, 110, 120, 130]);
+    expect(w.map((x) => x.id)).toEqual(['0-0', '0-1', '0-2', '0-3']);
+  });
+  it('spreadSec 0 launches all at t; count 0 yields none', () => {
+    expect(expandScenario(makeScenario({ events: [salvo({ spreadSec: 0 })] })).warheads.every((x) => x.launchT === 100)).toBe(true);
+    expect(expandScenario(makeScenario({ events: [salvo({ count: 0 })] })).warheads).toHaveLength(0);
+  });
+  it('default weight is 1 (roughly even split)', () => {
+    const e = expandScenario(makeScenario({ events: [salvo({ count: 1000, targets: [{ at: [10, 10] }, { at: [20, 20] }] })] }));
+    const n = e.warheads.filter((x) => x.to[0] === 20).length;
+    expect(n).toBeGreaterThan(400);
+    expect(n).toBeLessThan(600);
+  });
+  it('meta keeps input order for equal t', () => {
+    const e = expandScenario(makeScenario({ events: [{ kind: 'defcon', t: 5, level: 3 }, { kind: 'defcon', t: 5, level: 2 }, { kind: 'defcon', t: 1, level: 4 }] }));
+    expect(e.meta.map((m) => (m as { level: number }).level)).toEqual([4, 3, 2]);
+  });
+  it('throws clear errors for invalid salvos', () => {
+    const run = (o: object) => () => expandScenario(makeScenario({ events: [{ kind: 'defcon', t: 0, level: 5 }, salvo(o)] }));
+    expect(run({ targets: [] })).toThrow('salvo event 1 has no targets');
+    expect(run({ from: [] })).toThrow('salvo event 1 has no launch sites');
+    expect(run({ yieldKt: [] })).toThrow('salvo event 1 has empty yieldKt');
+    expect(run({ targets: [{ at: [1, 1], weight: 0 }] })).toThrow('non-positive target weight');
+    expect(run({ targets: [{ at: [1, 1], weight: -2 }] })).toThrow('non-positive target weight');
+  });
+});

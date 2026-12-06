@@ -28,6 +28,10 @@ export function expandScenario(s: Scenario): ExpandedScenario {
     if (e.kind === 'launch') {
       warheads.push(build(`${idx}-0`, e.actor, e.carrier, e.from, e.to, e.t, e.yieldKt, e.burst));
     } else if (e.kind === 'salvo') {
+      if (e.targets.length === 0) throw new Error(`salvo event ${idx} has no targets`);
+      if (e.from.length === 0) throw new Error(`salvo event ${idx} has no launch sites`);
+      if (Array.isArray(e.yieldKt) && e.yieldKt.length === 0) throw new Error(`salvo event ${idx} has empty yieldKt`);
+      if (e.targets.some((t) => !((t.weight ?? 1) > 0))) throw new Error(`salvo event ${idx} has a non-positive target weight`);
       for (let i = 0; i < e.count; i++) {
         const y = Array.isArray(e.yieldKt) ? e.yieldKt[i % e.yieldKt.length]! : e.yieldKt;
         warheads.push(build(`${idx}-${i}`, e.actor, e.carrier, e.from[i % e.from.length]!, pickTarget(e.targets, rnd), e.t + (e.spreadSec * i) / e.count, y, e.burst));
