@@ -32,6 +32,13 @@ describe('casualty', () => {
     expect(s.u).toBeCloseTo(0.04, 6);
     expect(s.i).toBeCloseTo(0.21, 6);
   });
+  it('applyProb never goes negative from float error', () => {
+    const s = applyProb({ u: 1, i: 0 }, { death: 0.6, injury: 0.4000000000000001 });
+    expect(1 - 0.6 - 0.4000000000000001).toBeLessThan(0);
+    expect(s.u).toBe(0);
+    expect(s.i).toBeGreaterThanOrEqual(0);
+    expect(applyProb({ u: 0, i: 1 }, { death: 1.0000000000000002, injury: 0 }).i).toBe(0);
+  });
   it('isAffected uses psi>=1 or fluence>=3', () => {
     expect(isAffected(0.5, 100, 'air')).toBe(true);
     expect(isAffected(500, 100, 'air')).toBe(false);

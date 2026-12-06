@@ -47,8 +47,12 @@ export function promptProbabilities(distKm: number, yieldKt: number, burst: Burs
   return { death, injury: surv * (1 - noInjury) };
 }
 
+/** Clamped at 0 so float error (death + injury marginally above 1) never yields negative fractions. */
 export function applyProb(s: CellState, p: CellProb): CellState {
-  return { u: s.u * (1 - p.death - p.injury), i: s.i * (1 - p.death) + s.u * p.injury };
+  return {
+    u: Math.max(0, s.u * (1 - p.death - p.injury)),
+    i: Math.max(0, s.i * (1 - p.death) + s.u * p.injury),
+  };
 }
 
 export function isAffected(distKm: number, yieldKt: number, burst: Burst): boolean {

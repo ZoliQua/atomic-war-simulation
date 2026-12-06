@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+import { memoryTileProvider, TILE_CELLS, type PopTile, type PopTileProvider } from '../../src/data/population';
+import { computeCasualties } from '../../src/sim/casualtyEngine';
+import { cellAreaKm2 } from '../../src/sim/geo';
+import { mulberry32 } from '../../src/sim/rng';
+import type { ExpandedScenario, Warhead } from '../../src/sim/types';
+import { denseStrip, uniformCityTile } from '../fixtures/population';
+import { makeScenario, xAt, xManyAt } from '../fixtures/scenario';
+
+describe('computeCasualties', () => {
+  it('ocean detonation yields zero and no NaN', async () => {
+    const r0 = await computeCasualties(xAt([-30, 0]), memoryTileProvider([]));
+    expect(r0.impacts[0]!.deaths).toBe(0);
+    expect(Number.isNaN(r0.impacts[0]!.injured)).toBe(false);
+  });
+
+  it('deaths never exceed population under 50 overlapping bursts', async () => {
+    const city = uniformCityTile(19.04, 47.5, 10_000 /*per cell*/, 20 /*km radius*/);
+    const r = await computeCasualties(xManyAt([19.04, 47.5], 50, 1000, 'surface'), memoryTileProvider(city.tiles));
+    const sum = r.impacts.reduce((s, i) => s + i.deaths + i.falloutDeathsByHour[48]!, 0);
+    expect(sum).toBeLessThanOrEqual(city.population + 1e-6);
+    expect(r.impacts[0]!.deaths).toBeGreaterThan(0);
+  });
+
+  it('Hiroshima sanity: 15 kt air over ~10,000/km² uniform city', async () => {
+    const h = await computeCasualties(
+      xAt([132.45, 34.39], 15, 'air'),
+      memoryTileProvider(uniformCityTile(132.45, 34.39, 10_000 * cellAreaKm2(34.39, 1 / 120), 10).tiles),
+    );
+    expect(h.impacts[0]!.deaths).toBeGreaterThan(40_000);
+    expect(h.impacts[0]!.deaths).toBeLessThan(150_000);
+  });
+
+  it('fallout arrives over time', async () => {
+    const f = await computeCasualties(xAt([19.04, 47.5], 1000, 'surface'), memoryTileProvider(denseStrip(19.04, 47.5)));
+    expect(f.impacts[0]!.falloutDeathsByHour[1]!).toBeLessThan(f.impacts[0]!.falloutDeathsByHour[10]!);
+  });
+
+  it('air bursts have no fallout; impacts follow warhead order; affected counted once', async () => {
+    const city = uniformCityTile(19.04, 47.5, 1000, 20);
+    const r = await computeCasualties(xManyAt([19.04, 47.5], 3, 300, 'air'), memoryTileProvider(city.tiles));
+    expect(r.impacts.map((i) => i.warheadId)).toEqual(['w00000', 'w00001', 'w00002']);
+    for (const i of r.impacts) {
+      expect(i.falloutDeathsByHour.every((v) => v === 0)).toBe(true);
+      expect(i.falloutInjuredByHour).toHaveLength(49);
+    }
+    expect(r.impacts[0]!.affected).toBeGreaterThan(0);
+    expect(r.impacts[1]!.affected).toBe(0);
+    expect(r.impacts[0]!.affected).toBeLessThanOrEqual(city.population);
+  });
+
+  it('reports monotone progress in [0,1], at most ~100 times, ending at 1', async () => {
+    const fs: number[] = [];
+    const city = uniformCityTile(19.04, 47.5, 100, 5);
+    await computeCasualties(xManyAt([19.04, 47.5], 300, 100, 'surface'), memoryTileProvider(city.tiles), (f) => fs.push(f));
+    expect(fs.length).toBeGreaterThan(0);
+    expect(fs.length).toBeLessThanOrEqual(101);
+    for (let k = 1; k < fs.length; k++) expect(fs[k]!).toBeGreaterThanOrEqual(fs[k - 1]!);
+    expect(fs.every((f) => f >= 0 && f <= 1)).toBe(true);
+    expect(fs[fs.length - 1]).toBe(1);
+  });
+
+  // Benchmark: AWS_BENCH=1 npx vitest run tests/sim/casualtyEngine.test.ts -t stress --silent=false
+  // (AWS_BENCH=gc node --expose-gc node_modules/.bin/vitest ... also samples the live set after forced GC)
+  it.skipIf(!process.env.AWS_BENCH)('stress: 4000 warheads over populated tiles', async () => {
+    const shared = new Uint32Array(TILE_CELLS * TILE_CELLS).fill(500);
+    const provider: PopTileProvider = {
+      has: () => true,
+      get: async (key) => {
+        const [latIdx, lonIdx] = key.split('_').map(Number) as [number, number];
+        return { latIdx, lonIdx, data: shared } satisfies PopTile;
+      },
+    };
+    const rnd = mulberry32(7);
+    const warheads: Warhead[] = [];
+    for (let k = 0; k < 4000; k++) {
+      const at: [number, number] = [-10 + rnd() * 50, 35 + rnd() * 25]; // Europe-sized box
+      const surface = rnd() < 0.3;
+      warheads.push({
+        id: `w${String(k).padStart(5, '0')}`, actor: 'a', carrier: 'icbm', from: at, to: at,
+        launchT: 0, detT: k, yieldKt: [100, 300, 475, 800][k % 4]!, burst: surface ? 'surface' : 'air', path: [at, at],
+      });
+    }
+    const x: ExpandedScenario = { scenario: makeScenario(), warheads, meta: [] };
+    globalThis.gc?.();
+    const heap0 = process.memoryUsage();
+    const used = (m: NodeJS.MemoryUsage) => m.heapUsed + m.external; // typed arrays live in `external`
+    let peakHeap = used(heap0);
+    let peakRss = heap0.rss;
+    const t0 = performance.now();
+    let peakLive = used(heap0);
+    const r = await computeCasualties(x, provider, () => {
+      const m = process.memoryUsage();
+      peakHeap = Math.max(peakHeap, used(m));
+      peakRss = Math.max(peakRss, m.rss);
+      if (process.env.AWS_BENCH === 'gc') {
+        globalThis.gc?.(); // live set only (run node with --expose-gc)
+        peakLive = Math.max(peakLive, used(process.memoryUsage()));
+      }
+    });
+    const ms = performance.now() - t0;
+    const deaths = r.impacts.reduce((s, i) => s + i.deaths + i.falloutDeathsByHour[48]!, 0);
+    const mb = (b: number) => (b / 2 ** 20).toFixed(1);
+    console.log(
+      `stress: ${ms.toFixed(0)} ms, heap+external ${mb(used(heap0))} -> peak ${mb(peakHeap)} MB, rss ${mb(heap0.rss)} -> peak ${mb(peakRss)} MB, live peak ${mb(peakLive)} MB, deaths ${deaths.toFixed(0)}`,
+    );
+    expect(peakHeap - used(heap0)).toBeLessThan(300 * 2 ** 20);
+  }, 600_000);
+});
