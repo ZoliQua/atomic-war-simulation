@@ -1,8 +1,8 @@
 import type { Scenario } from '../sim/types';
-import { devDemo } from './dev-demo';
+import { indiaPakistan } from './india-pakistan';
 
 /** Every scenario the app can load. */
-export const SCENARIOS: Scenario[] = [devDemo];
+export const SCENARIOS: Scenario[] = [indiaPakistan];
 
 export function getScenario(id: string): Scenario | undefined {
   return SCENARIOS.find((s) => s.id === id);
