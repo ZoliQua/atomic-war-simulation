@@ -173,7 +173,9 @@ export const en = {
   carrier: {
     icbm: 'Intercontinental ballistic missile',
     slbm: 'Submarine-launched ballistic missile',
+    mrbm: 'Medium-range ballistic missile',
     bomber: 'Strategic bomber',
+    fighter: 'Fighter-bomber',
     cruise: 'Cruise missile',
     srbm: 'Short-range ballistic missile',
     tactical: 'Tactical nuclear weapon',

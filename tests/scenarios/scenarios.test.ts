@@ -64,6 +64,12 @@ describe.each(SCENARIOS.map((s) => [s.id, s] as const))('scenario %s', (_id, s) 
     for (const w of expandScenario(s).warheads) expect(w.detT, w.id).toBeLessThanOrEqual(s.durationSec);
   });
 
+  it('names every detonation target', () => {
+    for (const w of expandScenario(s).warheads) {
+      for (const l of ['en', 'de', 'hu'] as const) expect(w.targetName?.[l]?.trim(), `${w.id}.${l}`).toBeTruthy();
+    }
+  });
+
   it('has valid coordinates', () => {
     for (const [lng, lat] of coordinates(s)) {
       expect(Number.isFinite(lng) && Number.isFinite(lat)).toBe(true);

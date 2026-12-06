@@ -11,6 +11,16 @@ describe('flight', () => {
     expect(flightDurationSec('cruise', 100)).toBe(450);
     expect(flightDurationSec('srbm', 100)).toBe(100);
     expect(flightDurationSec('tactical', 100)).toBe(100);
+    expect(flightDurationSec('mrbm', 1000)).toBe(480);
+    expect(flightDurationSec('fighter', 100)).toBe(960);
+  });
+  it('mrbm: about 8 min at 1000 km and 16 min at 3000 km (minimum-energy trajectory)', () => {
+    expect(flightDurationSec('mrbm', 1000) / 60).toBeCloseTo(8, 0);
+    expect(flightDurationSec('mrbm', 3000) / 60).toBeCloseTo(16, 0);
+  });
+  it('fighter is faster than a strategic bomber over long distances but has a longer start-up', () => {
+    expect(flightDurationSec('fighter', 10)).toBeGreaterThan(flightDurationSec('bomber', 10));
+    expect(flightDurationSec('fighter', 2000)).toBeLessThan(flightDurationSec('bomber', 2000));
   });
   it('mulberry32 is deterministic and in [0,1)', () => {
     const a = mulberry32(1), b = mulberry32(1);

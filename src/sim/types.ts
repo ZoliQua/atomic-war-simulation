@@ -2,7 +2,7 @@ import type { LocalizedText } from '../i18n';
 import type { Burst } from './effects';
 import type { LngLat } from './geo';
 
-export type Carrier = 'icbm' | 'slbm' | 'bomber' | 'cruise' | 'srbm' | 'tactical';
+export type Carrier = 'icbm' | 'slbm' | 'mrbm' | 'bomber' | 'fighter' | 'cruise' | 'srbm' | 'tactical';
 
 export interface Actor {
   id: string;

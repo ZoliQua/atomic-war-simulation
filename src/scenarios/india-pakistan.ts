@@ -76,20 +76,27 @@ const city = (place: Place, n: number): Strike => ({ place, n, spreadKm: n >= 8 
 
 // ------------------------------------------------------------------------------------------------ launchers
 
+/** Range limit of a short-range ballistic missile; 1000–3000 km is medium range (standard US DoD classification). */
+const SRBM_MAX_KM = 1000;
+
+/** Land-based ballistic missile from `from`, classed by the range it has to fly. */
+const ballistic = (from: LngLat, to: LngLat): { carrier: Carrier; from: LngLat } => ({
+  carrier: haversineKm(from, to) <= SRBM_MAX_KM ? 'srbm' : 'mrbm',
+  from,
+});
+
 /** Indian aircraft for nearby targets, sea-based missiles for the Karachi coast, land-based missiles otherwise. */
 const indiaLauncher: Launcher = (p, i) => {
   if (p.at[0] < 68.5 && p.at[1] < 26 && i % 2 === 1) return { carrier: 'slbm', from: PATROL.indiaArabianSea };
-  if (haversineKm(LAUNCH.indiaPunjabAir, p.at) < 500 && i % 3 === 0) return { carrier: 'bomber', from: LAUNCH.indiaPunjabAir };
-  const from = p.at[1] > 29 ? LAUNCH.indiaNorth : i % 2 === 0 ? LAUNCH.indiaWest : LAUNCH.indiaCentral;
-  return { carrier: 'srbm', from };
+  if (haversineKm(LAUNCH.indiaPunjabAir, p.at) < 500 && i % 3 === 0) return { carrier: 'fighter', from: LAUNCH.indiaPunjabAir };
+  return ballistic(p.at[1] > 29 ? LAUNCH.indiaNorth : i % 2 === 0 ? LAUNCH.indiaWest : LAUNCH.indiaCentral, p.at);
 };
 
 /** Pakistani aircraft for nearby targets, sea-launched cruise missiles for the west coast, land-based missiles otherwise. */
 const pakistanLauncher: Launcher = (p, i) => {
   if (p.at[1] < 21 && p.at[0] < 75.5 && i % 2 === 1) return { carrier: 'cruise', from: PATROL.pakistanArabianSea };
-  if (haversineKm(LAUNCH.pakistanPunjabAir, p.at) < 450 && i % 3 === 0) return { carrier: 'bomber', from: LAUNCH.pakistanPunjabAir };
-  const from = p.at[1] > 26 ? LAUNCH.pakistanNorth : i % 2 === 0 ? LAUNCH.pakistanSindh : LAUNCH.pakistanBalochistan;
-  return { carrier: 'srbm', from };
+  if (haversineKm(LAUNCH.pakistanPunjabAir, p.at) < 450 && i % 3 === 0) return { carrier: 'fighter', from: LAUNCH.pakistanPunjabAir };
+  return ballistic(p.at[1] > 26 ? LAUNCH.pakistanNorth : i % 2 === 0 ? LAUNCH.pakistanSindh : LAUNCH.pakistanBalochistan, p.at);
 };
 
 /** Battlefield launchers: the nearest forward area; very short range counts as a tactical weapon. */
@@ -479,9 +486,9 @@ export const indiaPakistan: Scenario = {
     {
       kind: 'log', t: 44 * H, severity: 'warn',
       text: L(
-        'Fallout from the surface bursts spreads downwind across Punjab and beyond.',
-        'Fallout der Bodendetonationen breitet sich mit dem Wind über Punjab und darüber hinaus aus.',
-        'A földfelszíni robbanásokból származó radioaktív csapadék a széllel Pandzsábon túlra is eljut.',
+        'Fallout from the surface bursts has settled downwind of the struck sites, up to about 100 km away.',
+        'Der Fallout der Bodendetonationen hat sich windabwärts der getroffenen Anlagen abgelagert, bis etwa 100 km entfernt.',
+        'A földfelszíni robbanások radioaktív csapadéka a sújtott létesítményektől szélirányban, legfeljebb mintegy 100 km-es távolságig rakódott le.',
       ),
     },
     { kind: 'camera', t: 45 * H, center: [76.0, 23.0], zoom: 4.0, durationSec: 6 },

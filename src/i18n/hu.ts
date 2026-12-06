@@ -175,7 +175,9 @@ export const hu: Dict = {
   carrier: {
     icbm: 'Interkontinentális ballisztikus rakéta',
     slbm: 'Tengeralattjáróról indított ballisztikus rakéta',
+    mrbm: 'Közepes hatótávolságú ballisztikus rakéta',
     bomber: 'Stratégiai bombázó',
+    fighter: 'Vadászbombázó',
     cruise: 'Robotrepülőgép',
     srbm: 'Rövid hatótávolságú ballisztikus rakéta',
     tactical: 'Taktikai atomfegyver',

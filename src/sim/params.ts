@@ -113,3 +113,17 @@ export const FALLOUT_BAND_PROB = {
 export const FALLOUT_HORIZON_H = 48;
 /** Vertices per plume polygon. */
 export const FALLOUT_POLYGON_VERTICES = 48;
+
+/**
+ * Medium-range ballistic missile (1000–3000 km) flight time: base + secPerKm × range. Approximates minimum-energy
+ * trajectories (apogee roughly a quarter of the range, ~250 km at 1000 km): ~8 min at 1000 km, ~12 min at 2000 km,
+ * ~16 min at 3000 km. After published ballistic-missile flight-time estimates (e.g. D. Wright, Union of Concerned
+ * Scientists, "Flight times of ballistic missiles"); approximate.
+ */
+export const MRBM_FLIGHT = { baseSec: 240, secPerKm: 0.24 } as const;
+
+/**
+ * Nuclear-capable fighter-bomber delivering a gravity bomb: ~10 min for take-off and form-up, then high-subsonic
+ * penetration at ~1000 km/h (3.6 s/km, about Mach 0.8 at low altitude). Typical tactical-aircraft profile; approximate.
+ */
+export const FIGHTER_FLIGHT = { baseSec: 600, secPerKm: 3.6 } as const;

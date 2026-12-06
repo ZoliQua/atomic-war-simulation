@@ -175,7 +175,9 @@ export const de: Dict = {
   carrier: {
     icbm: 'Interkontinentalrakete',
     slbm: 'U-Boot-gestützte ballistische Rakete',
+    mrbm: 'Ballistische Mittelstreckenrakete',
     bomber: 'Strategischer Bomber',
+    fighter: 'Jagdbomber',
     cruise: 'Marschflugkörper',
     srbm: 'Ballistische Kurzstreckenrakete',
     tactical: 'Taktische Atomwaffe',

@@ -1,11 +1,14 @@
 import type { LngLat } from './geo';
+import { FIGHTER_FLIGHT, MRBM_FLIGHT } from './params';
 import type { Carrier, Warhead } from './types';
 
 export function flightDurationSec(carrier: Carrier, distKm: number): number {
   switch (carrier) {
     case 'icbm': return 600 + 0.12 * distKm;
     case 'slbm': return 300 + 0.1 * distKm;
+    case 'mrbm': return MRBM_FLIGHT.baseSec + MRBM_FLIGHT.secPerKm * distKm;
     case 'bomber': return 4.0 * distKm;
+    case 'fighter': return FIGHTER_FLIGHT.baseSec + FIGHTER_FLIGHT.secPerKm * distKm;
     case 'cruise': return 4.5 * distKm;
     case 'srbm':
     case 'tactical': return 60 + 0.4 * distKm;
