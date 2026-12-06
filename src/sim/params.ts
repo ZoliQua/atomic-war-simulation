@@ -2,8 +2,8 @@
 
 /**
  * Overpressure reference table at 1 kt: [psi, air-burst km, surface-burst km].
- * Source: Glasstone & Dolan, The Effects of Nuclear Weapons (1977), Figs. 3.73/3.74
- * envelopes (optimum height of burst for air; surface burst), scaled to 1 kt by W^(1/3).
+ * Source: Glasstone & Dolan, The Effects of Nuclear Weapons (1977), Ch. 3 "Air Blast
+ * Phenomena" (air-burst and surface-burst overpressure-range curves, approximate), scaled to 1 kt by W^(1/3).
  */
 export const PSI_TABLE: ReadonlyArray<readonly [psi: number, airKm: number, surfaceKm: number]> = [
   [200, 0.1, 0.09],
@@ -17,22 +17,22 @@ export const PSI_TABLE: ReadonlyArray<readonly [psi: number, airKm: number, surf
   [0.5, 3.4, 2.0],
 ];
 
-/** Fraction of yield emitted as thermal radiation. Glasstone & Dolan 1977, Ch. 7 (air ~0.35; surface burst reduced by fireball/ground coupling ~0.18). */
+/** Fraction of yield emitted as thermal radiation. Glasstone & Dolan 1977, Ch. 7 "Thermal Radiation and Its Effects" (air ~0.35; surface burst reduced by fireball/ground coupling ~0.18). */
 export const THERMAL_FRACTION = { air: 0.35, surface: 0.18 } as const;
 
 /** 1 kt = 1e12 cal; 1e12 / (4*pi*1e10 cm²/km²) = 7.9577 cal/cm² per kt at 1 km (no attenuation). Geometry of a point source. */
 export const THERMAL_CAL_PER_KT_KM2 = 7.9577;
 
-/** Atmospheric extinction length in km, approximating clear-day visibility. Glasstone & Dolan 1977, Sec. 7.xx (transmittance, ~18 km visibility). */
+/** Atmospheric extinction length in km, approximating clear-day visibility. Glasstone & Dolan 1977, Ch. 7 "Thermal Radiation and Its Effects" (atmospheric transmittance; ~18 km visibility is an approximation). */
 export const VISIBILITY_KM = 18;
 
-/** Thermal fluence causing third-degree burns, cal/cm² (~8 cal/cm² for moderate yields). Glasstone & Dolan 1977, Ch. 12 (burn thresholds). */
+/** Thermal fluence causing third-degree burns, cal/cm² (~8 cal/cm² for moderate yields). Glasstone & Dolan 1977, Ch. 12 "Biological Effects" (burn thresholds, approximate). */
 export const THIRD_DEGREE_CAL_CM2 = 8;
 
 /** Dose in rem that defines the lethal-radiation radius. Acute radiation syndrome ~LD50 range (Glasstone & Dolan 1977, Ch. 8). */
 export const RAD_REFERENCE_REM = 500;
 
-/** 500-rem initial-radiation range [yield kt, km], log-log interpolated. Glasstone & Dolan 1977, Ch. 8 (Fig. 8.x) approximated envelope. */
+/** 500-rem initial-radiation range [yield kt, km], log-log interpolated. Glasstone & Dolan 1977, Ch. 8 "Initial Nuclear Radiation", approximated envelope. */
 export const R500_TABLE: ReadonlyArray<readonly [kt: number, km: number]> = [
   [1, 0.7],
   [10, 1.15],
@@ -41,10 +41,10 @@ export const R500_TABLE: ReadonlyArray<readonly [kt: number, km: number]> = [
   [10000, 3.0],
 ];
 
-/** Dose relaxation length (km) beyond the 500-rem range: exponential attenuation of gamma/neutrons in air. Glasstone & Dolan 1977, Ch. 8 (mean free path of order 0.3 km at sea level). */
+/** Dose relaxation length (km) beyond the 500-rem range: exponential attenuation of gamma/neutrons in air. Glasstone & Dolan 1977, Ch. 8 "Initial Nuclear Radiation" (mean free path of order 0.3 km at sea level). */
 export const DOSE_RELAX_KM = 0.33;
 
-/** Fireball radius coefficients km at Y kt: R = c * Y^0.4. Glasstone & Dolan 1977, Sec. 2 (fireball maximum radius scaling). */
+/** Fireball radius coefficients km at Y kt: R = c * Y^0.4. Glasstone & Dolan 1977, Ch. 2 "Descriptions of Nuclear Explosions" (fireball maximum radius scaling). */
 export const FIREBALL_COEFF = { air: 0.0335, surface: 0.0441 } as const;
 export const FIREBALL_EXPONENT = 0.4;
 
@@ -55,3 +55,38 @@ export const SEARCH_TOL_KM = 1e-9;
 
 /** Minimum distance (km) used to keep dose/thermal finite as r -> 0. Numerical guard. */
 export const MIN_DIST_KM = 0.01;
+
+/**
+ * Casualty dose-response anchors: [x, fraction]. Continuous (piecewise-linear in ln x,
+ * clamped at both ends) rendering of the banded casualty estimates in OTA 1979,
+ * "The Effects of Nuclear War". Blast anchors in psi; thermal in cal/cm2; radiation in rem.
+ * Thermal and radiation anchors: approximate, after Glasstone & Dolan 1977 ch. 12 and OTA 1979.
+ */
+export type Anchors = ReadonlyArray<readonly [x: number, y: number]>;
+
+export const BLAST_DEATH_ANCHORS: Anchors = [[2, 0], [3.5, 0.05], [8, 0.5], [12, 0.98], [20, 1]];
+export const BLAST_INJURY_ANCHORS: Anchors = [[1, 0], [1.5, 0.25], [3.5, 0.45], [8, 0.4], [12, 0.02], [20, 0]];
+export const THERMAL_DEATH_ANCHORS: Anchors = [[5, 0], [8, 0.1], [12, 0.5], [20, 0.9], [40, 1]];
+export const THERMAL_INJURY_ANCHORS: Anchors = [[3, 0], [5, 0.5], [8, 0.8], [12, 0.5], [20, 0.1], [40, 0]];
+export const RADIATION_DEATH_ANCHORS: Anchors = [[150, 0], [300, 0.1], [450, 0.5], [700, 0.95], [1000, 1]];
+export const RADIATION_INJURY_ANCHORS: Anchors = [[50, 0], [150, 0.5], [300, 0.8], [450, 0.5], [700, 0]];
+
+/** Fraction of the population exposed to direct thermal radiation (indoors/shielded otherwise). Approximate, after OTA 1979. */
+export const THERMAL_EXPOSURE_FRACTION = 0.25;
+
+/** A cell counts as affected when psi >= this or fluence >= AFFECTED_FLUENCE_CAL_CM2. Numerical/visual threshold. */
+export const AFFECTED_PSI = 1;
+export const AFFECTED_FLUENCE_CAL_CM2 = 3;
+
+/** Piecewise-linear interpolation of y in ln(x) between anchors; clamped at both ends; x <= 0 gives the first y. */
+export function interpLogAnchors(x: number, anchors: Anchors): number {
+  const first = anchors[0]!;
+  const last = anchors[anchors.length - 1]!;
+  if (!(x > first[0])) return first[1];
+  if (x >= last[0]) return last[1];
+  let i = 0;
+  while (x > anchors[i + 1]![0]) i++;
+  const [x0, y0] = anchors[i]!;
+  const [x1, y1] = anchors[i + 1]!;
+  return y0 + ((y1 - y0) * (Math.log(x) - Math.log(x0))) / (Math.log(x1) - Math.log(x0));
+}

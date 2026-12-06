@@ -46,3 +46,12 @@ describe('effects', () => {
     expect(r.rad500).toBeCloseTo(radiusForDose(500, 300), 9);
   });
 });
+
+describe('effects guard', () => {
+  it('yieldKt <= 0 gives zero effects and radii', async () => {
+    const { effectRadii: er } = await import('../../src/sim/effects');
+    for (const y of [0, -5]) {
+      expect(Object.values(er(y, 'air'))).toEqual([0, 0, 0, 0, 0, 0]);
+    }
+  });
+});

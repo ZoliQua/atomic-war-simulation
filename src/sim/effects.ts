@@ -34,6 +34,7 @@ function psiPoints(burst: Burst): Array<[number, number]> {
 const PSI_POINTS = { air: psiPoints('air'), surface: psiPoints('surface') };
 
 export function overpressurePsi(distKm: number, yieldKt: number, burst: Burst): number {
+  if (!(yieldKt > 0)) return 0;
   const pts = PSI_POINTS[burst];
   const d1 = distKm / Math.cbrt(yieldKt);
   const first = pts[0]!;
@@ -47,6 +48,7 @@ export function overpressurePsi(distKm: number, yieldKt: number, burst: Burst): 
 }
 
 export function thermalFluence(distKm: number, yieldKt: number, burst: Burst): number {
+  if (!(yieldKt > 0)) return 0;
   const d = Math.max(distKm, MIN_DIST_KM);
   return (
     (THERMAL_FRACTION[burst] * yieldKt * THERMAL_CAL_PER_KT_KM2 * Math.exp(-d / VISIBILITY_KM)) /
@@ -67,17 +69,20 @@ function r500(yieldKt: number): number {
 }
 
 export function initialDoseRem(distKm: number, yieldKt: number): number {
+  if (!(yieldKt > 0)) return 0;
   const r = Math.max(distKm, MIN_DIST_KM);
   const r5 = r500(yieldKt);
   return RAD_REFERENCE_REM * (r5 / r) ** 2 * Math.exp(-(r - r5) / DOSE_RELAX_KM);
 }
 
 export function fireballRadiusKm(yieldKt: number, burst: Burst): number {
+  if (!(yieldKt > 0)) return 0;
   return FIREBALL_COEFF[burst] * yieldKt ** FIREBALL_EXPONENT;
 }
 
 /** Radius where the strictly decreasing `f` falls to `target`. */
 function bisectDecreasing(f: (km: number) => number, target: number): number {
+  if (f(SEARCH_MIN_KM) <= 0) return 0; // zero effect everywhere (e.g. non-positive yield)
   let lo = SEARCH_MIN_KM;
   let hi = SEARCH_MAX_KM;
   if (f(lo) <= target) return lo;
