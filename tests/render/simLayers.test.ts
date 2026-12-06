@@ -34,6 +34,9 @@ describe('buildSimLayers', () => {
     const rings = buildSimLayers(s, opts).find((l) => l.id === 'rings')!;
     expect(s.detonated.length).toBe(5);
     expect((rings.props.data as unknown[]).length).toBe(s.detonated.length);
+    const { settled, fresh } = rings.props as unknown as { settled: Warhead[]; fresh: Warhead[] };
+    expect(settled.length + fresh.length).toBe(s.detonated.length);
+    expect([...settled, ...fresh]).toEqual(s.detonated);
   });
 
   it('plume polygons use unwrapped coordinates across the antimeridian', () => {

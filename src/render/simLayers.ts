@@ -490,7 +490,9 @@ const settledRings = { rows: [] as Warhead[] };
 
 interface DetonationLayerProps {
   recent: Recent[];
+  /** Settled ground-zero markers (stable, append-only) and the fresh tail. */
   markers: Warhead[];
+  freshMarkers: Warhead[];
   t: number;
   quality: 'high' | 'normal';
 }
@@ -501,17 +503,17 @@ class DetonationLayer extends CompositeLayer<DetonationLayerProps> {
   static defaultProps: DefaultProps<DetonationLayerProps> = {
     recent: { type: 'array', value: [] },
     markers: { type: 'array', value: [] },
+    freshMarkers: { type: 'array', value: [] },
     t: 0,
     quality: 'high',
   };
 
   renderLayers() {
-    const { recent, markers, t, quality } = this.props;
+    const { recent, markers: settled, freshMarkers: fresh, t, quality } = this.props;
     const high = quality === 'high';
     const tBucket = Math.floor(t * 4);
     const rgba: RGBA = [0, 0, 0, 0];
     const flashing = recent.filter((r) => r.age < FLASH_SEC);
-    const [settled, fresh] = splitByAge(settledMarkers, markers, t, MARKER_SETTLE_SEC);
     const marker = {
       getPosition: (w: Warhead) => w.to,
       getRadius: high ? 6 : 5,
@@ -579,7 +581,11 @@ class DetonationLayer extends CompositeLayer<DetonationLayerProps> {
 }
 
 interface RingsLayerProps {
+  /** Every detonation so far (one entry per detonation, four ring rows each). */
   data: Warhead[];
+  /** `data` split into the settled prefix (stable, append-only) and the fresh tail. */
+  settled: Warhead[];
+  fresh: Warhead[];
   t: number;
 }
 
@@ -619,11 +625,14 @@ const NO_FILL: RGBA = [0, 0, 0, 0];
  */
 class RingsLayer extends CompositeLayer<RingsLayerProps> {
   static layerName = 'RingsLayer';
-  static defaultProps: DefaultProps<RingsLayerProps> = { t: 0 };
+  static defaultProps: DefaultProps<RingsLayerProps> = {
+    settled: { type: 'array', value: [] },
+    fresh: { type: 'array', value: [] },
+    t: 0,
+  };
 
   renderLayers() {
-    const { data, t } = this.props;
-    const [settled, fresh] = splitByAge(settledRings, data, t, RING_SETTLE_SEC);
+    const { settled, fresh, t } = this.props;
     const tBucket = Math.floor(t * 4);
     const rgba: RGBA = [0, 0, 0, 0];
     const common = {
@@ -750,7 +759,10 @@ export function buildSimLayers(s: SimState, opts: SimLayerOptions): Layer[] {
   }
 
   const markers = detonatedRows(s.detonated);
-  if (show.rings) layers.push(new RingsLayer({ id: 'rings', data: markers, t: s.t }));
+  if (show.rings) {
+    const [settled, fresh] = splitByAge(settledRings, markers, s.t, RING_SETTLE_SEC);
+    layers.push(new RingsLayer({ id: 'rings', data: markers, settled, fresh, t: s.t }));
+  }
 
   if (show.trajectories) {
     const { pooled, fresh } = trailRows(s);
@@ -767,6 +779,7 @@ export function buildSimLayers(s: SimState, opts: SimLayerOptions): Layer[] {
     );
   }
 
+  const [settledM, freshM] = splitByAge(settledMarkers, markers, s.t, MARKER_SETTLE_SEC);
   layers.push(
     new GlowScatterLayer({
       id: 'heads',
@@ -777,10 +790,28 @@ export function buildSimLayers(s: SimState, opts: SimLayerOptions): Layer[] {
       parameters: ADDITIVE,
       pickable: false,
     }),
-    new DetonationLayer({ id: 'flashes', recent: s.recent, markers, t: s.t, quality }),
+    new DetonationLayer({ id: 'flashes', recent: s.recent, markers: settledM, freshMarkers: freshM, t: s.t, quality }),
   );
 
   return layers;
+}
+
+/**
+ * Drops every cached container (trail pool, detonation/fallout/settled caches). Layer output is a function of
+ * the state alone either way (the caches detect seeks and foreign rows); calling this on a scenario load just
+ * releases the previous scenario's rows and forces full uploads instead of diffs.
+ */
+export function resetSimLayerCaches(): void {
+  pool.rows = [];
+  pool.member = new WeakSet();
+  detCache.rows = [];
+  settledMarkers.rows = [];
+  settledRings.rows = [];
+  falloutCache.rows = [];
+  falloutCache.scanned = 0;
+  falloutCache.first = null;
+  falloutCache.wind = '';
+  falloutCache.seen = new Set();
 }
 
 /** Total yield (kt) of warheads that detonated in (prevT, t]; 0 when time did not move forward. */
