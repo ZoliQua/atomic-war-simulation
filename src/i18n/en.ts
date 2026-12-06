@@ -1,0 +1,82 @@
+export const en = {
+  app: {
+    title: 'Atomic War Simulation',
+    subtitle: 'A documentary simulation of nuclear exchange',
+    loading: 'Loading data',
+    error: 'Something went wrong while loading the simulation.',
+  },
+  topbar: {
+    scenario: 'Scenario',
+    language: 'Language',
+    methodology: 'Methodology',
+    quality: 'Quality',
+    sound: 'Sound',
+  },
+  timeline: {
+    play: 'Play',
+    pause: 'Pause',
+    restart: 'Restart',
+    speed: 'Speed',
+    elapsed: 'Elapsed time',
+  },
+  panel: {
+    scenarios: 'Scenarios',
+    details: 'Details',
+    parties: 'Parties',
+    warheads: 'Warheads',
+    close: 'Close',
+  },
+  filter: {
+    real: 'Real states only',
+    mixed: 'Real and fictional',
+  },
+  stats: {
+    deaths: 'Estimated deaths',
+    injured: 'Estimated injured',
+    detonations: 'Detonations',
+    warheads: 'Warheads launched',
+    yield: 'Total yield',
+    megatons: '{n} Mt',
+  },
+  log: {
+    title: 'Event log',
+    launch: 'Launch: {name}',
+    detonation: 'Detonation: {name} ({n} kt)',
+    intercept: 'Intercepted: {name}',
+    empty: 'No events yet.',
+  },
+  layers: {
+    title: 'Layers',
+    population: 'Population density',
+    blast: 'Blast effects',
+    thermal: 'Thermal radiation',
+    fallout: 'Fallout',
+    trajectories: 'Trajectories',
+  },
+  quality: {
+    high: 'High',
+    normal: 'Normal',
+  },
+  splash: {
+    heading: 'This is a simulation, not a prediction',
+    body: 'The scenarios are fictional but built on public knowledge and physical models. They show what such a war could mean for people.',
+    enter: 'Continue',
+  },
+  methodology: {
+    title: 'Methodology',
+    population: 'Population data: GHSL GHS-POP (CC BY 4.0), about 1 km resolution.',
+    geography: 'Map data: Natural Earth (public domain).',
+    effects: 'Blast, thermal and radiation ranges follow published scaling laws and are approximations.',
+    disclaimer: 'Casualty figures are rough estimates and carry large uncertainty.',
+  },
+  carrier: {
+    icbm: 'Intercontinental ballistic missile',
+    slbm: 'Submarine-launched ballistic missile',
+    bomber: 'Strategic bomber',
+    cruise: 'Cruise missile',
+  },
+  burst: {
+    air: 'Air burst',
+    surface: 'Surface burst',
+  },
+};
