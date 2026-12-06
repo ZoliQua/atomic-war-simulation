@@ -1,0 +1,164 @@
+import { fmtYield, tAll, type LocalizedText } from '../i18n';
+import { positionAt } from './flight';
+import type { CasualtyResult, ExpandedScenario, LogEntry, SimState, Warhead } from './types';
+
+const RECENT_SEC = 60;
+const FALLOUT_HOURS = 48;
+
+interface Pre {
+  detT: number[];
+  mt: Float64Array; // prefix sums, length n+1
+  deaths: Float64Array;
+  injured: Float64Array;
+  affected: Float64Array;
+  falloutDeathsEnd: Float64Array; // prefix of cumulative fallout at hour 48
+  falloutInjuredEnd: Float64Array;
+  log: LogEntry[]; // sorted by t (stable: detonations before scenario events on ties)
+  logT: number[];
+  launchTs: Map<string, number[]>; // sorted launch times per actor
+  defcon: { t: number; level: 1 | 2 | 3 | 4 | 5 }[];
+  captions: { t: number; end: number; text: LocalizedText }[];
+}
+
+const cache = new WeakMap<ExpandedScenario, WeakMap<object, Pre>>();
+const NO_CASUALTIES = {};
+
+/** Number of sorted entries with value <= v. */
+function upperBound(a: ArrayLike<number>, v: number): number {
+  let lo = 0, hi = a.length;
+  while (lo < hi) {
+    const m = (lo + hi) >>> 1;
+    if (a[m]! <= v) lo = m + 1; else hi = m;
+  }
+  return lo;
+}
+
+function detonationLog(w: Warhead, actorName: LocalizedText | undefined): LogEntry {
+  const name: LocalizedText =
+    w.targetName ?? (actorName ? actorName : { en: `${w.to[1].toFixed(2)}, ${w.to[0].toFixed(2)}`, de: '', hu: '' });
+  const safe: LocalizedText = { en: name.en, de: name.de || name.en, hu: name.hu || name.en };
+  const y = { en: fmtYield(w.yieldKt, 'en'), de: fmtYield(w.yieldKt, 'de'), hu: fmtYield(w.yieldKt, 'hu') };
+  return { t: w.detT, text: tAll('log.detonation', { name: safe, yield: y }), severity: 'critical' };
+}
+
+function build(x: ExpandedScenario, c: CasualtyResult | null): Pre {
+  const n = x.warheads.length;
+  const mt = new Float64Array(n + 1), deaths = new Float64Array(n + 1), injured = new Float64Array(n + 1), affected = new Float64Array(n + 1);
+  const fd = new Float64Array(n + 1), fi = new Float64Array(n + 1);
+  for (let i = 0; i < n; i++) {
+    const w = x.warheads[i]!;
+    const imp = c?.impacts[i];
+    mt[i + 1] = mt[i]! + w.yieldKt / 1000;
+    deaths[i + 1] = deaths[i]! + (imp?.deaths ?? 0);
+    injured[i + 1] = injured[i]! + (imp?.injured ?? 0);
+    affected[i + 1] = affected[i]! + (imp?.affected ?? 0);
+    fd[i + 1] = fd[i]! + (imp?.falloutDeathsByHour[FALLOUT_HOURS] ?? 0);
+    fi[i + 1] = fi[i]! + (imp?.falloutInjuredByHour[FALLOUT_HOURS] ?? 0);
+  }
+  const actorNames = new Map(x.scenario.actors.map((a) => [a.id, a.name]));
+  const entries: LogEntry[] = x.warheads.map((w) => detonationLog(w, actorNames.get(w.actor)));
+  for (const e of x.meta) if (e.kind === 'log') entries.push({ t: e.t, text: e.text, severity: e.severity });
+  // Array.prototype.sort is stable.
+  entries.sort((a, b) => a.t - b.t);
+  const launchTs = new Map<string, number[]>();
+  for (const a of x.scenario.actors) launchTs.set(a.id, []);
+  for (const w of x.warheads) {
+    let arr = launchTs.get(w.actor);
+    if (!arr) launchTs.set(w.actor, (arr = []));
+    arr.push(w.launchT);
+  }
+  for (const arr of launchTs.values()) arr.sort((a, b) => a - b);
+  const defcon: Pre['defcon'] = [];
+  const captions: Pre['captions'] = [];
+  for (const e of x.meta) {
+    if (e.kind === 'defcon') defcon.push({ t: e.t, level: e.level });
+    else if (e.kind === 'caption') captions.push({ t: e.t, end: e.t + e.durationSec, text: e.text });
+  }
+  return {
+    detT: x.warheads.map((w) => w.detT), mt, deaths, injured, affected,
+    falloutDeathsEnd: fd, falloutInjuredEnd: fi,
+    log: entries, logT: entries.map((e) => e.t), launchTs, defcon, captions,
+  };
+}
+
+function getPre(x: ExpandedScenario, c: CasualtyResult | null): Pre {
+  let byC = cache.get(x);
+  if (!byC) cache.set(x, (byC = new WeakMap()));
+  const key = c ?? NO_CASUALTIES;
+  let p = byC.get(key);
+  if (!p) byC.set(key, (p = build(x, c)));
+  return p;
+}
+
+/** Cumulative fallout at `hours` since detonation: clamp to [0,48], linear between integer hours. */
+function falloutAt(arr: Float32Array, hours: number): number {
+  const h = Math.min(FALLOUT_HOURS, Math.max(0, hours));
+  const i = Math.min(FALLOUT_HOURS - 1, Math.floor(h));
+  const k = h - i;
+  return arr[i]! + (arr[i + 1]! - arr[i]!) * k;
+}
+
+/**
+ * Deterministic state at time t: a pure function of (scenario, casualties, t).
+ * Injured = prompt injured + cumulative fallout injured (no overlap correction, kept simple).
+ * Without casualties (still loading) deaths/injured/affected are 0.
+ */
+export function computeState(x: ExpandedScenario, c: CasualtyResult | null, t: number): SimState {
+  const p = getPre(x, c);
+  const ws = x.warheads;
+  const k = upperBound(p.detT, t); // warheads detonated: detT <= t
+
+  let defcon: SimState['defcon'] = 5;
+  const di = upperBound(p.defcon.map((d) => d.t), t);
+  if (di > 0) defcon = p.defcon[di - 1]!.level;
+
+  const captions: LocalizedText[] = [];
+  for (const cp of p.captions) if (cp.t <= t && t < cp.end) captions.push(cp.text);
+
+  const inFlight: SimState['inFlight'] = [];
+  for (let i = k; i < ws.length; i++) {
+    const w = ws[i]!;
+    if (w.launchT > t) continue;
+    const r = positionAt(w, t);
+    if (r) inFlight.push({ w, pos: r.pos, progress: r.progress });
+  }
+
+  const recent: SimState['recent'] = [];
+  for (let i = k - 1; i >= 0; i--) {
+    const age = t - ws[i]!.detT;
+    if (age >= RECENT_SEC) break;
+    recent.push({ w: ws[i]!, age });
+  }
+  recent.reverse();
+
+  let deaths = p.deaths[k]!, injured = p.injured[k]!;
+  if (c) {
+    // Warheads with detT <= t - 48 h have full fallout: use prefix sums; the rest are interpolated.
+    const full = upperBound(p.detT, t - FALLOUT_HOURS * 3600);
+    deaths += p.falloutDeathsEnd[full]!;
+    injured += p.falloutInjuredEnd[full]!;
+    for (let i = full; i < k; i++) {
+      const imp = c.impacts[i]!;
+      const hours = (t - ws[i]!.detT) / 3600;
+      deaths += falloutAt(imp.falloutDeathsByHour, hours);
+      injured += falloutAt(imp.falloutInjuredByHour, hours);
+    }
+  }
+
+  const arsenalLeft: Record<string, number> = {};
+  for (const a of x.scenario.actors) {
+    arsenalLeft[a.id] = a.warheads - upperBound(p.launchTs.get(a.id) ?? [], t);
+  }
+
+  return {
+    t,
+    defcon,
+    inFlight,
+    detonated: ws.slice(0, k),
+    recent,
+    captions,
+    log: p.log.slice(0, upperBound(p.logT, t)),
+    stats: { detonations: k, megatons: p.mt[k]!, deaths, injured, affected: p.affected[k]! },
+    arsenalLeft,
+  };
+}

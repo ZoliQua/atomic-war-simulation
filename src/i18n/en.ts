@@ -41,7 +41,7 @@ export const en = {
   log: {
     title: 'Event log',
     launch: 'Launch: {name}',
-    detonation: 'Detonation: {name} ({n} kt)',
+    detonation: 'Detonation: {name} ({yield})',
     intercept: 'Intercepted: {name}',
     empty: 'No events yet.',
   },

@@ -43,7 +43,7 @@ export const de: Dict = {
   log: {
     title: 'Ereignisprotokoll',
     launch: 'Start: {name}',
-    detonation: 'Detonation: {name} ({n} kt)',
+    detonation: 'Detonation: {name} ({yield})',
     intercept: 'Abgefangen: {name}',
     empty: 'Noch keine Ereignisse.',
   },

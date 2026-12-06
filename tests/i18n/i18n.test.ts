@@ -22,7 +22,7 @@ describe('i18n', () => {
   });
   it('interpolates params and notifies listeners', () => {
     setLocale('en');
-    expect(t('log.detonation', { name: 'X', n: 3 })).toContain('X');
+    expect(t('log.detonation', { name: 'X', yield: '3 kt' })).toContain('X');
     let seen = '';
     const off = onLocaleChange((l) => (seen = l));
     setLocale('de');

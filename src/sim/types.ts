@@ -59,3 +59,42 @@ export interface ExpandedScenario {
   warheads: Warhead[]; // sorted by detT, then id
   meta: ScenarioEvent[]; // non-launch events sorted by t
 }
+
+export interface DetonationImpact {
+  warheadId: string;
+  deaths: number;
+  injured: number;
+  affected: number;
+  falloutDeathsByHour: Float32Array; // cumulative, length 49
+  falloutInjuredByHour: Float32Array; // cumulative, length 49
+}
+
+export interface CasualtyResult {
+  impacts: DetonationImpact[]; // same order as warheads
+}
+
+export interface Stats {
+  detonations: number;
+  megatons: number;
+  deaths: number;
+  injured: number;
+  affected: number;
+}
+
+export interface LogEntry {
+  t: number;
+  text: LocalizedText;
+  severity: 'info' | 'warn' | 'critical';
+}
+
+export interface SimState {
+  t: number;
+  defcon: 1 | 2 | 3 | 4 | 5;
+  inFlight: { w: Warhead; pos: LngLat; progress: number }[];
+  detonated: Warhead[];
+  recent: { w: Warhead; age: number }[]; // age < 60 s
+  captions: LocalizedText[];
+  log: LogEntry[];
+  stats: Stats;
+  arsenalLeft: Record<string, number>;
+}

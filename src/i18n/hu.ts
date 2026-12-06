@@ -43,7 +43,7 @@ export const hu: Dict = {
   log: {
     title: 'Eseménynapló',
     launch: 'Kilövés: {name}',
-    detonation: 'Robbanás: {name} ({n} kt)',
+    detonation: 'Robbanás: {name} ({yield})',
     intercept: 'Elfogva: {name}',
     empty: 'Még nincs esemény.',
   },
