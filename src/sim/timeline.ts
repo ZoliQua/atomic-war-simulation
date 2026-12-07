@@ -17,6 +17,7 @@ interface Pre {
   logT: number[];
   launchTs: Map<string, number[]>; // sorted launch times per actor
   defcon: { t: number; level: 1 | 2 | 3 | 4 | 5 }[];
+  defconT: number[];
   captions: { t: number; end: number; text: LocalizedText }[];
 }
 
@@ -81,7 +82,7 @@ function build(x: ExpandedScenario, c: CasualtyResult | null): Pre {
   return {
     detT: x.warheads.map((w) => w.detT), mt, deaths, injured, affected,
     falloutDeathsEnd: fd, falloutInjuredEnd: fi,
-    log: entries, logT: entries.map((e) => e.t), launchTs, defcon, captions,
+    log: entries, logT: entries.map((e) => e.t), launchTs, defcon, defconT: defcon.map((d) => d.t), captions,
   };
 }
 
@@ -123,7 +124,7 @@ export function computeState(x: ExpandedScenario, c: CasualtyResult | null, t: n
   const k = upperBound(p.detT, t); // warheads detonated: detT <= t
 
   let defcon: SimState['defcon'] = 5;
-  const di = upperBound(p.defcon.map((d) => d.t), t);
+  const di = upperBound(p.defconT, t);
   if (di > 0) defcon = p.defcon[di - 1]!.level;
 
   const captions: LocalizedText[] = [];
