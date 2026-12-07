@@ -99,3 +99,19 @@ describe('newDetonationYieldKt', () => {
     expect(newDetonationYieldKt(s, 10)).toBe(0); // seek backwards
   });
 });
+
+describe('regional-zoom legibility styles', () => {
+  it('rings keep graded minimum pixel radii, outer rings larger than the 6 px ember marker', async () => {
+    const { RINGS } = await import('../../src/render/simLayers');
+    const px = RINGS.map((r) => r.minPx); // ordered outermost first
+    for (let i = 1; i < px.length; i++) expect(px[i]!).toBeLessThan(px[i - 1]!);
+    expect(px[0]!).toBeGreaterThan(6);
+  });
+  it('plume outlines: lethal strongest, light band stays subtle', async () => {
+    const { SIM_COLORS } = await import('../../src/render/simLayers');
+    const o = SIM_COLORS.falloutOutline;
+    expect(o.lethal[3]).toBeGreaterThan(o.severe[3]);
+    expect(o.severe[3]).toBeGreaterThan(o.light[3]);
+    expect(o.light[3]).toBeLessThanOrEqual(64);
+  });
+});

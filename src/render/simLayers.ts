@@ -1,10 +1,10 @@
 import { CompositeLayer, type DefaultProps, type Layer, type LayerProps } from '@deck.gl/core';
 import { TripsLayer } from '@deck.gl/geo-layers';
-import { ScatterplotLayer, SolidPolygonLayer } from '@deck.gl/layers';
+import { PathLayer, ScatterplotLayer, SolidPolygonLayer } from '@deck.gl/layers';
 import { effectRadii, type EffectRadii } from '../sim/effects';
 import { plumeLengthKm, plumePolygon, windBearingDeg, type FalloutBand } from '../sim/fallout';
-import type { LngLat } from '../sim/geo';
-import { FALLOUT_WIND_KMH } from '../sim/params';
+import { destination, unwrapPath, type LngLat } from '../sim/geo';
+import { FALLOUT_WIDTH_RATIO, FALLOUT_WIND_KMH } from '../sim/params';
 import type { SimState, Warhead } from '../sim/types';
 
 type RGB = [number, number, number];
@@ -54,6 +54,18 @@ export const SIM_COLORS = {
     lethal: [206, 214, 92, 56] as RGBA,
     severe: [178, 196, 84, 36] as RGBA,
     light: [150, 176, 80, 22] as RGBA,
+  },
+  /** Plume outlines (min 1 px), so narrow plumes still read at regional zoom; the light band stays faint. */
+  falloutOutline: {
+    lethal: [214, 222, 112, 170] as RGBA,
+    severe: [190, 206, 98, 110] as RGBA,
+    light: [160, 184, 88, 44] as RGBA,
+  },
+  /** Plume core along the wind axis (min px width), lethal and severe bands only: keeps plumes readable at regional zoom. */
+  falloutCore: {
+    lethal: [214, 222, 112, 130] as RGBA,
+    severe: [190, 206, 98, 70] as RGBA,
+    light: [0, 0, 0, 0] as RGBA,
   },
 };
 
@@ -324,58 +336,154 @@ export interface PlumeRow {
   band: FalloutBand;
   /** [gz lng, gz lat, wind bearing (rad), detonation t]. */
   params: [number, number, number, number];
+  /** Wind-axis core of the band (ground zero → most of the band length, unwrapped) and its width in metres. */
+  axis: LngLat[];
+  axisWidthM: number;
 }
 
-/**
- * Fallout plumes as static full ellipses; the growing front (wind speed × hours since detonation, flat cut,
- * as in `plumePolygon`) is clipped per fragment from sim time. Rows are appended once per surface burst, so
- * polygons are tessellated once instead of on every growth step.
- */
-class FalloutLayer extends SolidPolygonLayer<PlumeRow, { currentTime: number; getParams: (r: PlumeRow) => number[] }> {
-  static layerName = 'FalloutLayer';
-  static defaultProps = {
-    currentTime: 0,
-    getParams: { type: 'accessor', value: [0, 0, 0, 0] },
-  } as DefaultProps;
+/** Core length and width as fractions of the band ellipse's length and width (stays inside the ellipse). */
+const CORE_LENGTH_FRACTION = 0.85;
+const CORE_WIDTH_FRACTION = 0.4;
 
-  getShaders(type: 'top' | 'side') {
-    const shaders = super.getShaders(type);
-    shaders.modules = [...shaders.modules, simTimeUniforms];
-    shaders.inject = {
-      ...shaders.inject,
-      'vs:#decl': `\
+/**
+ * Shader injection shared by the plume fill and outline: per vertex, the downwind distance (km) from ground zero;
+ * per fragment, everything beyond the growing front (wind speed × hours since detonation, flat cut, as in
+ * `plumePolygon`) is discarded.
+ */
+const FALLOUT_CLIP_INJECT = {
+  'vs:#decl': `\
 in vec4 falloutParams;
 out float vDownwindKm;
 out float vDetT;
 `,
-      'vs:#main-end': `\
+  'vs:#main-end': `\
 vec2 dDeg = geometry.worldPosition.xy - falloutParams.xy;
 vec2 dKm = vec2(dDeg.x * 111.32 * cos(radians(falloutParams.y)), dDeg.y * 110.57);
 vDownwindKm = dot(dKm, vec2(sin(falloutParams.z), cos(falloutParams.z)));
 vDetT = falloutParams.w;
 `,
-      'fs:#decl': `\
+  'fs:#decl': `\
 in float vDownwindKm;
 in float vDetT;
 `,
-      'fs:DECKGL_FILTER_COLOR': `\
+  'fs:DECKGL_FILTER_COLOR': `\
 float frontKm = ${FALLOUT_WIND_KMH.toFixed(3)} * (simTime.currentTime - vDetT) / 3600.0;
 if (frontKm <= 0.0 || vDownwindKm > frontKm) discard;
 `,
-    };
+};
+const FALLOUT_PARAMS_ATTRIBUTE = {
+  falloutParams: { size: 4, stepMode: 'dynamic', accessor: 'getParams', defaultValue: [0, 0, 0, 0] },
+} as never;
+
+type FalloutExtraProps = { currentTime: number; getParams: (r: PlumeRow) => number[] };
+const FALLOUT_EXTRA_DEFAULTS = {
+  currentTime: 0,
+  getParams: { type: 'accessor', value: [0, 0, 0, 0] },
+} as DefaultProps;
+
+/** Plume fill: static full ellipses, clipped per fragment from sim time (tessellated once per surface burst). */
+class FalloutFillLayer extends SolidPolygonLayer<PlumeRow, FalloutExtraProps> {
+  static layerName = 'FalloutFillLayer';
+  static defaultProps = FALLOUT_EXTRA_DEFAULTS;
+
+  getShaders(type: 'top' | 'side') {
+    const shaders = super.getShaders(type);
+    shaders.modules = [...shaders.modules, simTimeUniforms];
+    shaders.inject = { ...shaders.inject, ...FALLOUT_CLIP_INJECT };
     return shaders;
   }
 
   initializeState() {
     super.initializeState();
-    this.getAttributeManager()!.add({
-      falloutParams: { size: 4, stepMode: 'dynamic', accessor: 'getParams', defaultValue: [0, 0, 0, 0] },
-    } as never);
+    this.getAttributeManager()!.add(FALLOUT_PARAMS_ATTRIBUTE);
   }
 
   draw(params: Parameters<SolidPolygonLayer['draw']>[0]) {
     for (const model of this.getModels()) model.shaderInputs.setProps({ simTime: { currentTime: this.props.currentTime } });
     super.draw(params);
+  }
+}
+
+/** Plume outline (closed ellipse, ≥ 1 px), clipped like the fill; keeps 1–3 px wide plumes visible at regional zoom. */
+class FalloutOutlineLayer extends PathLayer<PlumeRow, FalloutExtraProps> {
+  static layerName = 'FalloutOutlineLayer';
+  static defaultProps = FALLOUT_EXTRA_DEFAULTS;
+
+  getShaders() {
+    const shaders = super.getShaders();
+    shaders.modules = [...shaders.modules, simTimeUniforms];
+    shaders.inject = { ...shaders.inject, ...FALLOUT_CLIP_INJECT };
+    return shaders;
+  }
+
+  initializeState() {
+    super.initializeState();
+    this.getAttributeManager()!.add(FALLOUT_PARAMS_ATTRIBUTE);
+  }
+
+  draw(params: Parameters<PathLayer['draw']>[0]) {
+    for (const model of this.getModels()) model.shaderInputs.setProps({ simTime: { currentTime: this.props.currentTime } });
+    super.draw(params);
+  }
+}
+
+interface FalloutLayerProps {
+  /** Plume rows (stable, append-only container). */
+  data: PlumeRow[];
+  currentTime: number;
+}
+
+/** Fallout plumes: translucent band fills, thin outlines and a wind-axis core (lethal/severe) with a minimum pixel width. */
+class FalloutLayer extends CompositeLayer<FalloutLayerProps> {
+  static layerName = 'FalloutLayer';
+  static defaultProps: DefaultProps<FalloutLayerProps> = { currentTime: 0 };
+
+  renderLayers() {
+    const { data, currentTime } = this.props;
+    const shared = {
+      data,
+      _dataDiff: appendDiff,
+      getParams: (r: PlumeRow) => r.params,
+      currentTime,
+      parameters: NO_DEPTH,
+      pickable: false,
+    };
+    return [
+      new FalloutFillLayer(
+        this.getSubLayerProps({
+          id: 'fill',
+          ...shared,
+          getPolygon: (r: PlumeRow) => r.polygon as unknown as [number, number][],
+          getFillColor: (r: PlumeRow) => SIM_COLORS.fallout[r.band],
+          filled: true,
+          extruded: false,
+        }),
+      ),
+      new FalloutOutlineLayer(
+        this.getSubLayerProps({
+          id: 'outline',
+          ...shared,
+          getPath: (r: PlumeRow) => r.polygon as unknown as [number, number][],
+          _pathType: 'loop',
+          getColor: (r: PlumeRow) => SIM_COLORS.falloutOutline[r.band],
+          getWidth: 1,
+          widthUnits: 'pixels',
+          widthMinPixels: 1,
+        }),
+      ),
+      new FalloutOutlineLayer(
+        this.getSubLayerProps({
+          id: 'core',
+          ...shared,
+          getPath: (r: PlumeRow) => r.axis as unknown as [number, number][],
+          getColor: (r: PlumeRow) => SIM_COLORS.falloutCore[r.band],
+          getWidth: (r: PlumeRow) => r.axisWidthM,
+          widthUnits: 'meters',
+          widthMinPixels: 2.5,
+          capRounded: true,
+        }),
+      ),
+    ];
   }
 }
 
@@ -388,7 +496,15 @@ function plumesOf(w: Warhead, wind: number): PlumeRow[] {
   for (const band of FALLOUT_BANDS) {
     const fullHours = plumeLengthKm(band, w.yieldKt) / FALLOUT_WIND_KMH + 1;
     const polygon = plumePolygon(w.to, w.yieldKt, wind, band, fullHours);
-    if (polygon.length >= 3) rows.push({ polygon, band, params: [w.to[0], w.to[1], (wind * Math.PI) / 180, w.detT] });
+    if (polygon.length < 3) continue;
+    const lengthKm = plumeLengthKm(band, w.yieldKt);
+    rows.push({
+      polygon,
+      band,
+      params: [w.to[0], w.to[1], (wind * Math.PI) / 180, w.detT],
+      axis: unwrapPath([w.to, destination(w.to, wind, lengthKm * CORE_LENGTH_FRACTION)]),
+      axisWidthM: lengthKm * FALLOUT_WIDTH_RATIO * CORE_WIDTH_FRACTION * 1000,
+    });
   }
   plumeCache.set(w, { wind, rows });
   return rows;
@@ -590,12 +706,38 @@ interface RingsLayerProps {
 }
 
 type RingKey = 'psi20' | 'psi5' | 'thermal3rd' | 'psi1';
-const RINGS: { key: RingKey; color: RGB; settled: number; peak: number; width: number }[] = [
-  { key: 'psi1', color: SIM_COLORS.psi1, settled: 46, peak: 150, width: 0.8 },
-  { key: 'thermal3rd', color: SIM_COLORS.thermal, settled: 52, peak: 180, width: 0.9 },
-  { key: 'psi5', color: SIM_COLORS.psi5, settled: 60, peak: 210, width: 1.1 },
-  { key: 'psi20', color: SIM_COLORS.psi20, settled: 76, peak: 235, width: 1.3 },
+/**
+ * Ring styles. `minPx` is the smallest on-screen radius: at regional/world zoom the true radii shrink to a pixel
+ * or two, so each ring keeps a graded minimum and a settled detonation still reads as small concentric rings
+ * around its ember marker (6 px). At city zoom the true radii are far larger and the minimum has no effect.
+ */
+export const RINGS: { key: RingKey; color: RGB; settled: number; peak: number; width: number; minPx: number }[] = [
+  { key: 'psi1', color: SIM_COLORS.psi1, settled: 60, peak: 150, width: 0.9, minPx: 9 },
+  { key: 'thermal3rd', color: SIM_COLORS.thermal, settled: 62, peak: 180, width: 1, minPx: 7 },
+  { key: 'psi5', color: SIM_COLORS.psi5, settled: 70, peak: 210, width: 1.1, minPx: 5 },
+  { key: 'psi20', color: SIM_COLORS.psi20, settled: 84, peak: 235, width: 1.3, minPx: 3 },
 ];
+
+/** Scatterplot with a per-row minimum radius in pixels (`getMinPixels`), on top of the layer-wide `radiusMinPixels`. */
+class RingScatterLayer<D = unknown> extends ScatterplotLayer<D, { getMinPixels: (d: D, info: RowInfo) => number }> {
+  static layerName = 'RingScatterLayer';
+  static defaultProps = { getMinPixels: { type: 'accessor', value: 0 } } as DefaultProps;
+
+  getShaders() {
+    const shaders = super.getShaders();
+    const clampFrom = 'scatterplot.radiusMinPixels, scatterplot.radiusMaxPixels';
+    if (!shaders.vs.includes(clampFrom)) throw new Error('RingScatterLayer: unexpected scatterplot vertex shader');
+    shaders.vs = shaders.vs
+      .replace('in float instanceRadius;', 'in float instanceRadius;\nin float instanceMinPixels;')
+      .replace(clampFrom, 'max(scatterplot.radiusMinPixels, instanceMinPixels), scatterplot.radiusMaxPixels');
+    return shaders;
+  }
+
+  initializeState() {
+    super.initializeState();
+    this.getAttributeManager()!.addInstanced({ instanceMinPixels: { size: 1, accessor: 'getMinPixels', defaultValue: 0 } } as never);
+  }
+}
 
 /** Four ring rows per detonation (index >> 2 = detonation, index & 3 = ring), as one draw call. */
 interface RingView {
@@ -644,13 +786,15 @@ class RingsLayer extends CompositeLayer<RingsLayerProps> {
       getFillColor: (_: unknown, i: RowInfo) => (ringOf(i).key === 'thermal3rd' ? SIM_COLORS.scorch : NO_FILL),
       lineWidthUnits: 'pixels' as const,
       getLineWidth: (_: unknown, i: RowInfo) => ringOf(i).width,
+      lineWidthMinPixels: 1,
+      getMinPixels: (_: unknown, i: RowInfo) => ringOf(i).minPx,
       parameters: NO_DEPTH,
       pickable: false,
     };
     const settledView = ringView(settled);
     const freshView: RingView = { length: fresh.length * RINGS.length, src: fresh };
     return [
-      new ScatterplotLayer(
+      new RingScatterLayer(
         this.getSubLayerProps({
           id: 'settled',
           data: settledView,
@@ -663,7 +807,7 @@ class RingsLayer extends CompositeLayer<RingsLayerProps> {
           ...common,
         }),
       ),
-      new ScatterplotLayer(
+      new RingScatterLayer(
         this.getSubLayerProps({
           id: 'fresh',
           data: freshView,
@@ -741,20 +885,7 @@ export function buildSimLayers(s: SimState, opts: SimLayerOptions): Layer[] {
   if (show.fallout) {
     const plumes = falloutRows(s, windOverrideDeg);
     layers.push(
-      new FalloutLayer({
-        id: 'fallout',
-        data: plumes,
-        visible: plumes.length > 0,
-        _dataDiff: appendDiff,
-        getPolygon: (r: PlumeRow) => r.polygon as unknown as [number, number][],
-        getFillColor: (r: PlumeRow) => SIM_COLORS.fallout[r.band],
-        getParams: (r: PlumeRow) => r.params,
-        currentTime: s.t,
-        filled: true,
-        extruded: false,
-        parameters: NO_DEPTH,
-        pickable: false,
-      }),
+      new FalloutLayer({ id: 'fallout', data: plumes, visible: plumes.length > 0, currentTime: s.t }),
     );
   }
 
