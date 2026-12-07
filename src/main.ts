@@ -1,5 +1,8 @@
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
+// Latin and Latin Extended only (EN/DE/HU, incl. ő and ű); the other subsets are never used.
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-ext-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@fontsource/ibm-plex-mono/latin-ext-500.css';
 import './styles/main.css';
 import { loadFilter, SCENARIOS, startupScenarioId } from './scenarios';
 import { startApp } from './ui/app';
