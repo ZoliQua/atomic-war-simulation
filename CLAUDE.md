@@ -27,7 +27,9 @@ npm run build       # tsc --noEmit && vite build
 - `src/sim/casualtyEngine.ts` runs in `src/workers/casualty.worker.ts`. It precomputes per-detonation impacts once per scenario; the timeline sums them by time.
 - `src/render/`: deck.gl only (no MapLibre). Keep layers projection-agnostic so they carry over to `GlobeView` later.
 - `src/ui/`: vanilla TypeScript DOM; `src/i18n/`: EN (default) / DE / HU dictionaries.
-- `src/scenarios/`: scenario data; real-world arsenal numbers in `arsenals.ts` (FAS 2025, rounded).
+- `src/scenarios/`: one file per scenario (`india-pakistan`, `nato-russia`, `false-alarm`, `taiwan-strait`, `global-exchange` real; `north-pact-2040`, `fractured-world-2047` fictional), registered in `index.ts` (`SCENARIOS`, `DEFAULT_SCENARIO_ID = 'india-pakistan'`, filter helpers). Real-world arsenal numbers are in `arsenals.ts` (FAS 2025, rounded), named places in `places.ts`.
+- `src/scenarios/build.ts`: shared helpers for writing scenarios: `L` (EN/DE/HU text), `H`, `wave()` (expands strike waves into one launch event per warhead), `city()`/`field()`, `count()`, `ballistic()`/`nearest()` and the `SRBM_MAX_KM`/`ICBM_MIN_KM` range classes. Use them instead of hand-writing events.
+- Regression pin: `tests/scenarios/regression.test.ts` pins the India–Pakistan expansion (250 warheads, 12,050 kt, FNV-1a hash of every warhead). If a scenario or `expand` change is intended, update the pin in the same commit and say why.
 
 ## Rules
 
