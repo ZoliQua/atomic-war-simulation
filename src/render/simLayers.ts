@@ -753,9 +753,10 @@ class RingScatterLayer<D = unknown> extends ScatterplotLayer<D, { getMinPixels: 
   getShaders() {
     const shaders = super.getShaders();
     const clampFrom = 'scatterplot.radiusMinPixels, scatterplot.radiusMaxPixels';
-    if (!shaders.vs.includes(clampFrom)) throw new Error('RingScatterLayer: unexpected scatterplot vertex shader');
+    const attrFrom = 'in float instanceRadius;';
+    if (!shaders.vs.includes(attrFrom) || !shaders.vs.includes(clampFrom)) throw new Error('RingScatterLayer: unexpected scatterplot vertex shader');
     shaders.vs = shaders.vs
-      .replace('in float instanceRadius;', 'in float instanceRadius;\nin float instanceMinPixels;')
+      .replace(attrFrom, `${attrFrom}\nin float instanceMinPixels;`)
       .replace(clampFrom, 'max(scatterplot.radiusMinPixels, instanceMinPixels), scatterplot.radiusMaxPixels');
     return shaders;
   }
