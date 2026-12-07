@@ -39,6 +39,9 @@ export function seekTarget(tNow: number, key: string, shift: boolean, durationSe
   return Math.min(durationSec, Math.max(0, next));
 }
 
+/** The "jump to next event" shortcut (N, either case). */
+export const isNextEventKey = (key: string): boolean => key === 'n' || key === 'N';
+
 /** Elements whose own Space behaviour (activate, toggle, type) must win over the global play/pause shortcut. */
 const SPACE_CONTROLS = 'button, input, select, textarea, a[href], summary, [role="button"], [role="checkbox"], [contenteditable="true"]';
 const TEXT_CONTROLS = 'input, select, textarea, [contenteditable="true"]';
@@ -61,12 +64,16 @@ export function spaceActivatesTarget(target: EventTarget | null): boolean {
 
 const ICON_PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>';
 const ICON_PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>';
+const ICON_NEXT = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5l6 4.5-6 4.5zM8 3.5l6 4.5-6 4.5z"/></svg>';
 const ICON_RESTART = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5h2v11H2zM8.5 8l6 4.5v-9zM3.5 8l6 4.5v-9z"/></svg>';
 
 export interface TimelineBar {
   readonly el: HTMLElement;
-  /** Binds a scenario's player; draws the event-density ticks from the warheads' detonation times. */
-  setScenario(player: Player, durationSec: number, detTs: ArrayLike<number>): void;
+  /**
+   * Binds a scenario's player; draws the event-density ticks from the warheads' detonation times. `nextEvent`
+   * gives the seek target of the "jump to next event" control (null: nothing follows).
+   */
+  setScenario(player: Player, durationSec: number, detTs: ArrayLike<number>, nextEvent?: (t: number) => number | null): void;
   /** Disables all input (e.g. while casualties are computed). */
   setEnabled(on: boolean): void;
   /** Per-frame update; writes to the DOM only when a displayed value changes. */
@@ -79,6 +86,8 @@ export function createTimelineBar(): TimelineBar {
   const restart = h('button', 'tl-btn tl-restart', { type: 'button' });
   restart.innerHTML = ICON_RESTART;
   const play = h('button', 'tl-btn tl-play', { type: 'button' });
+  const next = h('button', 'tl-btn tl-next', { type: 'button' });
+  next.innerHTML = ICON_NEXT;
   const speedLabel = h('span', 'tl-speed-k');
   const speedButtons = new Map<Speed, HTMLButtonElement>();
   const speeds = h('div', 'tl-speeds', { role: 'group' }, [speedLabel]);
@@ -98,7 +107,7 @@ export function createTimelineBar(): TimelineBar {
   const end = h('span', 'tl-end');
 
   const el = h('footer', 'timeline', {}, [
-    h('div', 'tl-controls', {}, [restart, play, speeds]),
+    h('div', 'tl-controls', {}, [restart, play, next, speeds]),
     h('div', 'tl-scrub', {}, [h('div', 'tl-times', {}, [cur, hint, end]), track]),
   ]);
 
@@ -108,6 +117,7 @@ export function createTimelineBar(): TimelineBar {
   let player: Player | null = null;
   let duration = 0;
   let detTimes: ArrayLike<number> = [];
+  let nextEventOf: (t: number) => number | null = () => null;
   let enabled = true;
   let lastSec = -1;
   let lastPos = -1;
@@ -116,6 +126,13 @@ export function createTimelineBar(): TimelineBar {
 
   restart.addEventListener('click', () => player?.seek(0));
   play.addEventListener('click', () => player?.toggle());
+  /** Seeks (normal seek path: camera jumps, no flash or sound) to just before the next event, if any. */
+  const jumpToNext = () => {
+    if (!player) return;
+    const to = nextEventOf(player.t);
+    if (to !== null) player.seek(to);
+  };
+  next.addEventListener('click', jumpToNext);
 
   // ---- scrubbing
   let dragging = false;
@@ -155,6 +172,12 @@ export function createTimelineBar(): TimelineBar {
       e.preventDefault();
       e.stopPropagation();
       if (!e.repeat) player.toggle();
+      return;
+    }
+    if (isNextEventKey(e.key) && !e.shiftKey) {
+      e.preventDefault();
+      e.stopPropagation();
+      jumpToNext();
       return;
     }
     const to = seekTarget(player.t, e.key, e.shiftKey, duration);
@@ -227,6 +250,9 @@ export function createTimelineBar(): TimelineBar {
   function relabel(): void {
     setAttr(restart, 'aria-label', t('timeline.restart'));
     setAttr(restart, 'title', t('timeline.restart'));
+    setAttr(next, 'aria-label', t('timeline.next'));
+    setAttr(next, 'aria-keyshortcuts', 'N');
+    setAttr(next, 'title', t('timeline.nextTitle'));
     speedLabel.textContent = t('timeline.speed');
     setAttr(speeds, 'aria-label', t('timeline.speed'));
     setAttr(track, 'aria-label', t('timeline.scrubber'));
@@ -245,8 +271,9 @@ export function createTimelineBar(): TimelineBar {
 
   return {
     el,
-    setScenario(p, durationSec, detTs) {
+    setScenario(p, durationSec, detTs, nextEvent) {
       player = p;
+      nextEventOf = nextEvent ?? (() => null);
       duration = durationSec;
       detTimes = detTs;
       setAttr(track, 'aria-valuemax', String(Math.floor(durationSec)));
@@ -261,7 +288,7 @@ export function createTimelineBar(): TimelineBar {
     setEnabled(on) {
       enabled = on;
       el.classList.toggle('is-disabled', !on);
-      for (const b of [restart, play, ...speedButtons.values()]) b.disabled = !on;
+      for (const b of [restart, play, next, ...speedButtons.values()]) b.disabled = !on;
     },
     update,
     relabel,

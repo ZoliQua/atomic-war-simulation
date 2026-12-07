@@ -37,6 +37,14 @@ describe('CameraDirector', () => {
     expect(flights[1]).toEqual({ center: [10, 50], zoom: 4, durationSec: 3 });
   });
 
+  it('jumps without animation on an explicit seek, even a small forward one', () => {
+    const { deck, flights } = fakeDeck();
+    const cam = new CameraDirector(deck, meta);
+    cam.update(40);
+    cam.update(55, true);
+    expect(flights).toEqual([{ center: [0, 0], zoom: 2, durationSec: 0 }]);
+  });
+
   it('jumps without animation on a seek (backwards or a large forward jump)', () => {
     const { deck, flights } = fakeDeck();
     const cam = new CameraDirector(deck, meta);

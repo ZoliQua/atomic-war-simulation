@@ -38,13 +38,14 @@ export class CameraDirector {
     this.offInteract();
   }
 
-  update(t: number): void {
+  /** `seeked`: the move came from an explicit seek, so jump even if it looks like a playback step. */
+  update(t: number, seeked = false): void {
     const prev = this.lastT;
     this.lastT = t;
     if (this.userTookOver) return;
     const target = this.latestAt(t);
     if (!target || target === this.applied) return;
-    const playing = prev !== null && t >= prev && t - prev <= PLAYBACK_STEP_SEC && target.t > prev;
+    const playing = !seeked && prev !== null && t >= prev && t - prev <= PLAYBACK_STEP_SEC && target.t > prev;
     this.go(target, playing ? target.durationSec : 0);
   }
 

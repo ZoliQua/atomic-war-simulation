@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { utcClock } from '../../src/ui/topBar';
-import { eventDensity, seekTarget } from '../../src/ui/timelineBar';
+import { eventDensity, isNextEventKey, seekTarget } from '../../src/ui/timelineBar';
 
 describe('utcClock', () => {
   it('formats epoch milliseconds as HH:MM:SS in UTC', () => {
@@ -32,5 +32,14 @@ describe('seekTarget', () => {
     expect(seekTarget(300, 'ArrowLeft', true, 3600)).toBe(0);
     expect(seekTarget(3500, 'ArrowRight', true, 3600)).toBe(3600);
     expect(seekTarget(300, 'KeyA', false, 3600)).toBeNull();
+  });
+});
+
+describe('isNextEventKey', () => {
+  it('accepts N in either case only', () => {
+    expect(isNextEventKey('n')).toBe(true);
+    expect(isNextEventKey('N')).toBe(true);
+    expect(isNextEventKey('m')).toBe(false);
+    expect(isNextEventKey('ArrowRight')).toBe(false);
   });
 });

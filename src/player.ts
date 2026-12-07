@@ -12,6 +12,8 @@ export class Player {
   t = 0;
   speed: Speed = 60;
   playing = false;
+  /** Incremented by every `seek`, so a renderer can tell a seek from a playback step of the same size. */
+  seekSeq = 0;
 
   private readonly listeners = new Set<(t: number) => void>();
 
@@ -41,6 +43,7 @@ export class Player {
   seek(t: number): void {
     if (Number.isNaN(t)) return;
     this.t = clamp(t, 0, this.durationSec);
+    this.seekSeq++;
     this.emit();
   }
 

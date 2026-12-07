@@ -10,6 +10,7 @@ import { createFx, detonationFx } from '../render/fx';
 import { buildSimLayers, newDetonationYieldKt, resetSimLayerCaches, type SimLayerOptions } from '../render/simLayers';
 import { getScenario, SCENARIOS } from '../scenarios';
 import { expandScenario } from '../sim/expand';
+import { nextEventTime } from '../sim/nextEvent';
 import { computeState } from '../sim/timeline';
 import type { CasualtyResult, ExpandedScenario, Scenario } from '../sim/types';
 import { runCasualtiesInWorker, type CasualtyRun } from '../workers/casualtyClient';
@@ -238,6 +239,7 @@ export function startApp(root: HTMLElement): AppHandle {
   let dirty = false;
   let prevT = 0;
   let prevDefcon = 5;
+  let prevSeekSeq = 0;
 
   const perf = import.meta.env.DEV && new URLSearchParams(location.search).has('perf') ? createPerfReadout(stage) : null;
 
@@ -252,9 +254,11 @@ export function startApp(root: HTMLElement): AppHandle {
     eventLog.update(s);
     captions.update(s);
     popup.update(tNow, cur.casualties);
-    cur.camera.update(tNow);
-    // Forward playback crossings only: a seek (backwards, a big jump or while paused) gets no flash and no sound.
-    const stepping = isPlaybackStep(cur.player.playing, prevT, tNow, MAX_FRAME_STEP_SEC);
+    const seeked = cur.player.seekSeq !== prevSeekSeq;
+    prevSeekSeq = cur.player.seekSeq;
+    cur.camera.update(tNow, seeked);
+    // Forward playback crossings only: any seek (incl. a small forward jump) gets no flash and no sound.
+    const stepping = !seeked && isPlaybackStep(cur.player.playing, prevT, tNow, MAX_FRAME_STEP_SEC);
     if (stepping) {
       const kt = newDetonationYieldKt(s, prevT);
       detonationFx(fx, kt, quality);
@@ -342,7 +346,8 @@ export function startApp(root: HTMLElement): AppHandle {
     scenarioPanel.setLoaded(scenario.id);
     prevT = 0;
     prevDefcon = 5;
-    timeline.setScenario(player, scenario.durationSec, x.warheads.map((w) => w.detT));
+    prevSeekSeq = player.seekSeq;
+    timeline.setScenario(player, scenario.durationSec, x.warheads.map((w) => w.detT), (tt) => nextEventTime(x, tt));
     timeline.setEnabled(false);
     setOverlay({ kind: 'computing', f: 0 });
     dirty = true;

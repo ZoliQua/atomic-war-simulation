@@ -152,4 +152,13 @@ describe('Player', () => {
     p.step(0.5);
     expect(p.t).toBe(30);
   });
+  it('seekSeq counts seeks only (not steps), so the app can tell a seek from playback', () => {
+    const p = new Player(1000);
+    const s0 = p.seekSeq;
+    p.play();
+    p.step(0.5);
+    expect(p.seekSeq).toBe(s0);
+    p.seek(300);
+    expect(p.seekSeq).toBe(s0 + 1);
+  });
 });
