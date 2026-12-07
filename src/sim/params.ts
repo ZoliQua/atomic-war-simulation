@@ -115,6 +115,40 @@ export const FALLOUT_HORIZON_H = 48;
 export const FALLOUT_POLYGON_VERTICES = 48;
 
 /**
+ * Intercontinental ballistic missile flight time: base + secPerKm × range, ~30 min at 10 000 km (minimum-energy
+ * trajectory, boost ~3–5 min, midcourse at ~7 km/s). After published ballistic-missile flight-time estimates (e.g.
+ * D. Wright, Union of Concerned Scientists, "Flight times of ballistic missiles"; the commonly cited "about 30 minutes"
+ * between the US and Russia); approximate.
+ */
+export const ICBM_FLIGHT = { baseSec: 600, secPerKm: 0.12 } as const;
+
+/**
+ * Submarine-launched ballistic missile flight time: base + secPerKm × range, launched closer to its targets than an
+ * ICBM (~7 min at 1000 km, ~22 min at 10 000 km). After the same public flight-time estimates (UCS) and the commonly
+ * cited 10–15 min warning time for SLBMs fired from patrol areas near a coast; approximate.
+ */
+export const SLBM_FLIGHT = { baseSec: 300, secPerKm: 0.1 } as const;
+
+/**
+ * Strategic bomber: high-subsonic cruise at ~900 km/h (4.0 s/km), no separate base time. Typical cruise speed of
+ * long-range bombers (e.g. B-52H ~850–900 km/h, Tu-95MS ~750–830 km/h; manufacturer and IISS public data); approximate.
+ */
+export const BOMBER_FLIGHT = { baseSec: 0, secPerKm: 4.0 } as const;
+
+/**
+ * Air- or sea-launched cruise missile: subsonic cruise at ~800 km/h (4.5 s/km), no separate base time. Typical of
+ * nuclear cruise missiles (e.g. AGM-86B ALCM ~800 km/h, Kh-55 ~720–830 km/h; public specifications); approximate.
+ */
+export const CRUISE_FLIGHT = { baseSec: 0, secPerKm: 4.5 } as const;
+
+/**
+ * Short-range ballistic missiles and tactical weapons (< 1000 km): ~1 min launch preparation/boost, then
+ * ~0.4 s/km (≈ 3 min at 300 km, ≈ 5 min at 500 km). After published short-range ballistic-missile flight-time
+ * estimates (UCS, see MRBM_FLIGHT); approximate.
+ */
+export const SHORT_RANGE_FLIGHT = { baseSec: 60, secPerKm: 0.4 } as const;
+
+/**
  * Medium-range ballistic missile (1000–3000 km) flight time: base + secPerKm × range. Approximates minimum-energy
  * trajectories (apogee roughly a quarter of the range, ~250 km at 1000 km): ~8 min at 1000 km, ~12 min at 2000 km,
  * ~16 min at 3000 km. After published ballistic-missile flight-time estimates (e.g. D. Wright, Union of Concerned

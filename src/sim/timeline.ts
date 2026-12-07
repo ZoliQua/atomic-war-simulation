@@ -1,9 +1,9 @@
 import { fmtYield, tAll, type LocalizedText } from '../i18n';
 import { positionAt } from './flight';
+import { FALLOUT_HORIZON_H } from './params';
 import type { CasualtyResult, DetonationImpact, ExpandedScenario, LogEntry, SimState, Warhead } from './types';
 
 const RECENT_SEC = 60;
-const FALLOUT_HOURS = 48;
 
 interface Pre {
   detT: number[];
@@ -57,8 +57,8 @@ function build(x: ExpandedScenario, c: CasualtyResult | null): Pre {
     deaths[i + 1] = deaths[i]! + (imp?.deaths ?? 0);
     injured[i + 1] = injured[i]! + (imp?.injured ?? 0);
     affected[i + 1] = affected[i]! + (imp?.affected ?? 0);
-    fd[i + 1] = fd[i]! + (imp?.falloutDeathsByHour[FALLOUT_HOURS] ?? 0);
-    fi[i + 1] = fi[i]! + (imp?.falloutInjuredByHour[FALLOUT_HOURS] ?? 0);
+    fd[i + 1] = fd[i]! + (imp?.falloutDeathsByHour[FALLOUT_HORIZON_H] ?? 0);
+    fi[i + 1] = fi[i]! + (imp?.falloutInjuredByHour[FALLOUT_HORIZON_H] ?? 0);
   }
   const entries: LogEntry[] = x.warheads.map(detonationLog);
   for (const e of x.meta) if (e.kind === 'log') entries.push({ t: e.t, text: e.text, severity: e.severity });
@@ -96,8 +96,8 @@ function getPre(x: ExpandedScenario, c: CasualtyResult | null): Pre {
 
 /** Cumulative fallout at `hours` since detonation: clamp to [0,48], linear between integer hours. */
 function falloutAt(arr: Float32Array, hours: number): number {
-  const h = Math.min(FALLOUT_HOURS, Math.max(0, hours));
-  const i = Math.min(FALLOUT_HOURS - 1, Math.floor(h));
+  const h = Math.min(FALLOUT_HORIZON_H, Math.max(0, hours));
+  const i = Math.min(FALLOUT_HORIZON_H - 1, Math.floor(h));
   const k = h - i;
   return arr[i]! + (arr[i + 1]! - arr[i]!) * k;
 }
@@ -148,7 +148,7 @@ export function computeState(x: ExpandedScenario, c: CasualtyResult | null, t: n
   let deaths = p.deaths[k]!, injured = p.injured[k]!;
   if (c) {
     // Warheads with detT <= t - 48 h have full fallout: use prefix sums; the rest are interpolated.
-    const full = upperBound(p.detT, t - FALLOUT_HOURS * 3600);
+    const full = upperBound(p.detT, t - FALLOUT_HORIZON_H * 3600);
     deaths += p.falloutDeathsEnd[full]!;
     injured += p.falloutInjuredEnd[full]!;
     for (let i = full; i < k; i++) {
