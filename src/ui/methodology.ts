@@ -21,7 +21,8 @@ const SECTIONS: ReadonlyArray<readonly [id: string, paragraphs: number]> = [
 
 const LICENCE_URL = 'https://creativecommons.org/licenses/by/4.0/';
 
-export function createMethodology(opts: { onClose?(): void } = {}): Methodology {
+/** `onOpen` / `onClose` run once per open/close (e.g. to hold and release playback). */
+export function createMethodology(opts: { onOpen?(): void; onClose?(): void } = {}): Methodology {
   const title = h('h2', 'md-title');
   const closeBtn = h('button', 'md-close', { type: 'button' });
   const body = h('div', 'md-body');
@@ -73,11 +74,13 @@ export function createMethodology(opts: { onClose?(): void } = {}): Methodology 
   return {
     el,
     open() {
+      if (open) return;
       open = true;
       el.hidden = false;
       relabel();
       body.scrollTop = 0;
       closeBtn.focus();
+      opts.onOpen?.();
     },
     close,
     get isOpen() {

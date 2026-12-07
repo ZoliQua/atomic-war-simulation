@@ -78,9 +78,10 @@ function writeQuality(q: Quality): void {
 export function startApp(root: HTMLElement): AppHandle {
   let quality: Quality = readQuality();
   const audio = createAudio(readAudioPref());
-  const methodology = createMethodology();
   let cur: Loaded | null = null;
+  // One gate for every dialog: holds nest, so playback resumes only after the last dialog closes.
   const gate = createPlaybackGate(() => cur?.player ?? null);
+  const methodology = createMethodology({ onOpen: () => gate.hold(), onClose: () => gate.release() });
   const splash = createSplash({
     onOpenMethodology: () => methodology.open(),
     onOpen: () => gate.hold(),

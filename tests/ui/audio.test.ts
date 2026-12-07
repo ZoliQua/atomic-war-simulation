@@ -55,7 +55,6 @@ describe('createPlaybackGate', () => {
     const g = createPlaybackGate(() => p);
     g.hold();
     expect(p.playing).toBe(false);
-    g.hold(); // idempotent: does not overwrite the remembered state
     g.release();
     expect(p.playing).toBe(true);
     const q = mk(false);
@@ -63,6 +62,32 @@ describe('createPlaybackGate', () => {
     g2.hold();
     g2.release();
     expect(q.playing).toBe(false);
+  });
+  it('nests holds: playback resumes only when the last hold is released', () => {
+    const p = mk(true);
+    const g = createPlaybackGate(() => p);
+    g.hold(); // splash
+    g.hold(); // methodology opened from the splash
+    g.release(); // splash closes
+    expect(p.playing).toBe(false);
+    expect(g.held).toBe(true);
+    g.release(); // methodology closes
+    expect(p.playing).toBe(true);
+    expect(g.held).toBe(false);
+    g.release(); // unbalanced release is ignored
+    expect(g.held).toBe(false);
+    expect(p.playing).toBe(true);
+  });
+  it('a play request during nested holds waits for the last release', () => {
+    const p = mk(false);
+    const g = createPlaybackGate(() => p);
+    g.hold();
+    g.hold();
+    g.requestPlay();
+    g.release();
+    expect(p.playing).toBe(false);
+    g.release();
+    expect(p.playing).toBe(true);
   });
   it('defers a play request made while held', () => {
     const p = mk(false);

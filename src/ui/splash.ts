@@ -27,38 +27,38 @@ export interface Pausable {
 }
 
 /**
- * Pauses playback while an overlay is open and restores the previous state on release:
- * playback resumes only if it was playing when the overlay opened.
+ * Pauses playback while any overlay is open and restores the previous state when the last one closes. Holds nest
+ * (reference-counted): the first `hold()` records whether the player was playing and pauses it; playback resumes
+ * only when every hold has been released, and only if it was playing (or a play was requested) meanwhile.
  */
 export function createPlaybackGate(getPlayer: () => Pausable | null): {
   hold(): void;
   release(): void;
-  /** Start playback now, or when the gate is released if it is held. */
+  /** Start playback now, or when the gate is fully released if it is held. */
   requestPlay(): void;
   readonly held: boolean;
 } {
-  let held = false;
+  let holds = 0;
   let wasPlaying = false;
   return {
     hold() {
-      if (held) return;
-      held = true;
+      if (holds++ > 0) return;
       const p = getPlayer();
       wasPlaying = !!p?.playing;
       if (wasPlaying) p!.pause();
     },
     release() {
-      if (!held) return;
-      held = false;
+      if (holds === 0) return;
+      if (--holds > 0) return;
       if (wasPlaying) getPlayer()?.play();
       wasPlaying = false;
     },
     requestPlay() {
-      if (held) wasPlaying = true;
+      if (holds > 0) wasPlaying = true;
       else getPlayer()?.play();
     },
     get held() {
-      return held;
+      return holds > 0;
     },
   };
 }
@@ -104,9 +104,10 @@ export function createSplash(opts: { onOpenMethodology(): void; onOpen?(): void;
     opts.onClose?.();
   };
   enter.addEventListener('click', close);
+  // Open the methodology first, so its playback hold is taken before the splash releases its own.
   method.addEventListener('click', () => {
-    close();
     opts.onOpenMethodology();
+    close();
   });
   el.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') close();
@@ -133,6 +134,7 @@ export function createSplash(opts: { onOpenMethodology(): void; onOpen?(): void;
   return {
     el,
     open() {
+      if (open) return;
       open = true;
       el.hidden = false;
       relabel();
