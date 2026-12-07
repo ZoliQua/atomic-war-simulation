@@ -1,4 +1,4 @@
-import { CompositeLayer, type DefaultProps, type Layer, type LayerProps } from '@deck.gl/core';
+import { CompositeLayer, type DefaultProps, type Layer, type LayerProps, type UpdateParameters } from '@deck.gl/core';
 import { TripsLayer } from '@deck.gl/geo-layers';
 import { PathLayer, ScatterplotLayer, SolidPolygonLayer } from '@deck.gl/layers';
 import { effectRadii, type EffectRadii } from '../sim/effects';
@@ -604,6 +604,26 @@ function splitByAge(cache: { rows: Warhead[] }, det: Warhead[], t: number, settl
 const settledMarkers = { rows: [] as Warhead[] };
 const settledRings = { rows: [] as Warhead[] };
 
+/**
+ * Scale for the pixel floors of ground-zero markers and rings: full size from zoom 4 (regional) in, shrinking to
+ * half at world zoom, so hundreds of detonations in one region stay separate dots instead of merging into a blob.
+ * Quantized so that zooming re-renders the layers only when the value changes.
+ */
+export function pixelFloorScale(zoom: number): number {
+  const f = Math.min(1, Math.max(0, (zoom - 2) / 2));
+  return Math.round((0.5 + 0.5 * f) * 20) / 20;
+}
+
+/** Current floor scale of a composite layer (full size without a viewport, e.g. in tests). */
+const floorScaleOf = (layer: { context?: { viewport?: { zoom: number } } }): number => pixelFloorScale(layer.context?.viewport?.zoom ?? 20);
+
+/** Re-render a composite layer on zoom only when its pixel-floor scale changes. */
+function floorScaleChanged(layer: { state: unknown }, params: UpdateParameters<Layer>): boolean {
+  if (!params.changeFlags.viewportChanged) return false;
+  const st = layer.state as { floorScale?: number } | null;
+  return !!st && st.floorScale !== pixelFloorScale(params.context.viewport.zoom);
+}
+
 interface DetonationLayerProps {
   recent: Recent[];
   /** Settled ground-zero markers (stable, append-only) and the fresh tail. */
@@ -624,15 +644,21 @@ class DetonationLayer extends CompositeLayer<DetonationLayerProps> {
     quality: 'high',
   };
 
+  shouldUpdateState(params: UpdateParameters<this>): boolean {
+    return super.shouldUpdateState(params) || floorScaleChanged(this, params as UpdateParameters<Layer>);
+  }
+
   renderLayers() {
     const { recent, markers: settled, freshMarkers: fresh, t, quality } = this.props;
     const high = quality === 'high';
+    const floor = floorScaleOf(this);
+    (this.state as { floorScale?: number }).floorScale = floor;
     const tBucket = Math.floor(t * 4);
     const rgba: RGBA = [0, 0, 0, 0];
     const flashing = recent.filter((r) => r.age < FLASH_SEC);
     const marker = {
       getPosition: (w: Warhead) => w.to,
-      getRadius: high ? 6 : 5,
+      getRadius: (high ? 6 : 5) * floor,
       radiusUnits: 'pixels' as const,
       // Normal blending: the ember must cover (not brighten) a white city dot underneath.
       parameters: NO_DEPTH,
@@ -710,6 +736,7 @@ type RingKey = 'psi20' | 'psi5' | 'thermal3rd' | 'psi1';
  * Ring styles. `minPx` is the smallest on-screen radius: at regional/world zoom the true radii shrink to a pixel
  * or two, so each ring keeps a graded minimum and a settled detonation still reads as small concentric rings
  * around its ember marker (6 px). At city zoom the true radii are far larger and the minimum has no effect.
+ * Below regional zoom the floors shrink with `pixelFloorScale`, so dense clusters stay legible at world zoom.
  */
 export const RINGS: { key: RingKey; color: RGB; settled: number; peak: number; width: number; minPx: number }[] = [
   { key: 'psi1', color: SIM_COLORS.psi1, settled: 60, peak: 150, width: 0.9, minPx: 9 },
@@ -773,9 +800,15 @@ class RingsLayer extends CompositeLayer<RingsLayerProps> {
     t: 0,
   };
 
+  shouldUpdateState(params: UpdateParameters<this>): boolean {
+    return super.shouldUpdateState(params) || floorScaleChanged(this, params as UpdateParameters<Layer>);
+  }
+
   renderLayers() {
     const { settled, fresh, t } = this.props;
     const tBucket = Math.floor(t * 4);
+    const floor = floorScaleOf(this);
+    (this.state as { floorScale?: number }).floorScale = floor;
     const rgba: RGBA = [0, 0, 0, 0];
     const common = {
       getPosition: (_: unknown, i: RowInfo) => warheadOf(i).to,
@@ -787,7 +820,7 @@ class RingsLayer extends CompositeLayer<RingsLayerProps> {
       lineWidthUnits: 'pixels' as const,
       getLineWidth: (_: unknown, i: RowInfo) => ringOf(i).width,
       lineWidthMinPixels: 1,
-      getMinPixels: (_: unknown, i: RowInfo) => ringOf(i).minPx,
+      getMinPixels: (_: unknown, i: RowInfo) => ringOf(i).minPx * floor,
       parameters: NO_DEPTH,
       pickable: false,
     };
@@ -804,6 +837,7 @@ class RingsLayer extends CompositeLayer<RingsLayerProps> {
             const ring = ringOf(i);
             return mixInto(rgba, ring.color, ring.color, 0, ring.settled);
           },
+          updateTriggers: { getMinPixels: floor },
           ...common,
         }),
       ),
@@ -821,7 +855,7 @@ class RingsLayer extends CompositeLayer<RingsLayerProps> {
             const k = Math.max(0, 1 - age / RING_SETTLE_SEC) ** 2;
             return mixInto(rgba, ring.color, SIM_COLORS.flashHot, k * 0.35, ring.settled + (ring.peak - ring.settled) * k);
           },
-          updateTriggers: { getLineColor: tBucket },
+          updateTriggers: { getLineColor: tBucket, getMinPixels: floor },
           ...common,
         }),
       ),

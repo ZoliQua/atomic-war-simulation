@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Layer } from '@deck.gl/core';
-import { buildSimLayers, newDetonationYieldKt, trailTimestamps, type SimLayerOptions } from '../../src/render/simLayers';
+import { buildSimLayers, newDetonationYieldKt, pixelFloorScale, trailTimestamps, type SimLayerOptions } from '../../src/render/simLayers';
 import { computeState } from '../../src/sim/timeline';
 import type { LngLat } from '../../src/sim/geo';
 import type { Warhead } from '../../src/sim/types';
@@ -113,5 +113,16 @@ describe('regional-zoom legibility styles', () => {
     expect(o.lethal[3]).toBeGreaterThan(o.severe[3]);
     expect(o.severe[3]).toBeGreaterThan(o.light[3]);
     expect(o.light[3]).toBeLessThanOrEqual(64);
+  });
+});
+
+describe('pixelFloorScale', () => {
+  it('keeps full size from regional zoom in, halves at world zoom, and is quantized', () => {
+    expect(pixelFloorScale(4)).toBe(1);
+    expect(pixelFloorScale(7)).toBe(1);
+    expect(pixelFloorScale(2)).toBe(0.5);
+    expect(pixelFloorScale(1.2)).toBe(0.5);
+    expect(pixelFloorScale(3)).toBe(0.75);
+    expect(pixelFloorScale(3.01)).toBe(pixelFloorScale(3));
   });
 });
