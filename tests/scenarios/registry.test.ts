@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { filterScenarios, loadFilter, saveFilter, visibleList } from '../../src/scenarios';
+import { DEFAULT_SCENARIO_ID, SCENARIOS, filterScenarios, loadFilter, saveFilter, startupScenarioId, visibleList } from '../../src/scenarios';
 import { makeScenario } from '../fixtures/scenario';
 
 const fic2047 = makeScenario({ id: 'fic-2047', type: 'fictional', year: 2047 });
@@ -56,5 +56,22 @@ describe('filter persistence', () => {
   it('ignores garbage', () => {
     localStorage.setItem('aws.filter', 'bogus');
     expect(loadFilter()).toBe('mixed');
+  });
+});
+
+describe('startup scenario', () => {
+  it('is india-pakistan by default, and that scenario is registered and real', () => {
+    expect(DEFAULT_SCENARIO_ID).toBe('india-pakistan');
+    expect(SCENARIOS.find((s) => s.id === DEFAULT_SCENARIO_ID)?.type).toBe('real');
+    expect(startupScenarioId(SCENARIOS, 'mixed')).toBe('india-pakistan');
+    expect(startupScenarioId(SCENARIOS, 'real')).toBe('india-pakistan');
+  });
+  it('falls back to the first visible scenario when the default is hidden or missing', () => {
+    expect(startupScenarioId(all, 'real', 'fic-2040')).toBe('real-2026');
+    expect(startupScenarioId(all, 'mixed', 'no-such-id')).toBe('real-2026');
+    expect(startupScenarioId(all, 'mixed', 'fic-2040')).toBe('fic-2040');
+  });
+  it('falls back to the first registered scenario when the filter shows none', () => {
+    expect(startupScenarioId([fic2047, fic2040], 'real', 'no-such-id')).toBe('fic-2047');
   });
 });

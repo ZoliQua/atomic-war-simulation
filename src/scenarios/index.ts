@@ -8,6 +8,9 @@ import { taiwanStrait } from './taiwan-strait';
 /** Every scenario the app can load. */
 export const SCENARIOS: Scenario[] = [indiaPakistan, natoRussia, falseAlarm, taiwanStrait, globalExchange];
 
+/** The scenario loaded at startup (the spec lists it first). */
+export const DEFAULT_SCENARIO_ID = 'india-pakistan';
+
 export function getScenario(id: string): Scenario | undefined {
   return SCENARIOS.find((s) => s.id === id);
 }
@@ -31,6 +34,15 @@ export function visibleList(all: Scenario[], mode: ScenarioFilter, loadedId: str
   const list = filterScenarios(all, mode);
   const loadedHidden = loadedId !== null && all.some((s) => s.id === loadedId) && !list.some((s) => s.id === loadedId);
   return { list, loadedHidden };
+}
+
+/**
+ * The scenario to load at startup: `preferred` if the filter shows it, otherwise the first visible scenario,
+ * otherwise (the filter shows none) the first registered one.
+ */
+export function startupScenarioId(all: Scenario[], mode: ScenarioFilter, preferred: string = DEFAULT_SCENARIO_ID): string {
+  const { list } = visibleList(all, mode, null);
+  return (list.find((s) => s.id === preferred) ?? list[0] ?? all[0]!).id;
 }
 
 export function loadFilter(): ScenarioFilter {
