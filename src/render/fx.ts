@@ -18,6 +18,8 @@ const SHAKE_MS = 300;
 const SHAKE_PX = 6;
 /** A dense wave delivers batches every frame: pulse at most this often instead of holding a white veil. */
 const FLASH_COOLDOWN_MS = 900;
+/** Hard floor between flashes, even for a much bigger batch: at most three flashes per second (WCAG 2.3.1). */
+const FLASH_MIN_GAP_MS = 334;
 const SHAKE_COOLDOWN_MS = 700;
 
 /** Flash intensity for a batch of detonations (Σ yield in kt). */
@@ -72,7 +74,8 @@ export function createFx(overlayParent: HTMLElement, shakeTarget: HTMLElement): 
       if (k <= 0) return;
       const peak = k * (reduced ? FLASH_PEAK_REDUCED : FLASH_PEAK);
       // Coalesce batches arriving every frame: pulse after the cooldown, or sooner only for a much bigger batch.
-      if (performance.now() - flashStart < FLASH_COOLDOWN_MS && peak <= flashPeak * 1.5) return;
+      const since = performance.now() - flashStart;
+      if (since < FLASH_MIN_GAP_MS || (since < FLASH_COOLDOWN_MS && peak <= flashPeak * 1.5)) return;
       flashPeak = peak;
       flashStart = performance.now();
       flashAnim?.cancel();
