@@ -485,9 +485,9 @@ export const globalExchange: Scenario = {
     {
       kind: 'caption', t: 8100, durationSec: 1300,
       text: L(
-        'Three hours after the first launch, most cities of the Northern Hemisphere with more than 100,000 inhabitants have been struck or lie under fallout.',
-        'Drei Stunden nach dem ersten Start sind die meisten Städte der Nordhalbkugel mit mehr als 100 000 Einwohnern getroffen worden oder liegen unter Fallout.',
-        'Három órával az első indítás után az északi félteke legtöbb, százezernél több lakosú városát találat érte, vagy radioaktív csapadék borítja.',
+        'Three hours after the first launch, many of the largest cities of the Northern Hemisphere have been struck, and fallout drifts downwind from the missile fields.',
+        'Drei Stunden nach dem ersten Start sind viele der größten Städte der Nordhalbkugel getroffen, und von den Raketenfeldern zieht Fallout mit dem Wind.',
+        'Három órával az első indítás után az északi félteke legnagyobb városai közül sokat találat ért, a rakétamezők felől pedig a széllel sodródik a radioaktív csapadék.',
       ),
     },
     {

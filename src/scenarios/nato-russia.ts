@@ -466,9 +466,9 @@ export const natoRussia: Scenario = {
     {
       kind: 'caption', t: 5.2 * H, durationSec: 1800,
       text: L(
-        'Within half an hour, most large cities of Europe, Russia and the United States are struck.',
-        'Innerhalb einer halben Stunde werden die meisten Großstädte Europas, Russlands und der Vereinigten Staaten getroffen.',
-        'Fél órán belül Európa, Oroszország és az Egyesült Államok legtöbb nagyvárosát találat éri.',
+        'Within half an hour, many of the largest cities of Europe, Russia and the United States are struck.',
+        'Innerhalb einer halben Stunde werden viele der größten Städte Europas, Russlands und der Vereinigten Staaten getroffen.',
+        'Fél órán belül Európa, Oroszország és az Egyesült Államok legnagyobb városai közül sokat találat ér.',
       ),
     },
 
