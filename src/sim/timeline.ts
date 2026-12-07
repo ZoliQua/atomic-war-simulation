@@ -147,7 +147,7 @@ export function computeState(x: ExpandedScenario, c: CasualtyResult | null, t: n
 
   let deaths = p.deaths[k]!, injured = p.injured[k]!;
   if (c) {
-    // Warheads with detT <= t - 48 h have full fallout: use prefix sums; the rest are interpolated.
+    // Warheads with detT <= t - FALLOUT_HORIZON_H have full fallout: use prefix sums; the rest are interpolated.
     const full = upperBound(p.detT, t - FALLOUT_HORIZON_H * 3600);
     deaths += p.falloutDeathsEnd[full]!;
     injured += p.falloutInjuredEnd[full]!;

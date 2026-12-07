@@ -143,8 +143,9 @@ export const en = {
     casualties: {
       h: 'Casualty estimate',
       p1: 'Each population cell of about 1 km is evaluated separately: the geodesic distance to every detonation and the true cell area (which depends on latitude) give the peak overpressure, thermal fluence and radiation dose in the cell.',
-      p2: 'Continuous dose-response curves turn these into probabilities of death and injury. They are smooth renderings of the banded estimates in OTA, The Effects of Nuclear War (1979): for blast, for example, about 5% mortality at 3.5 psi, 50% at 8 psi and nearly all at 12 psi; for radiation, 50% at about 450 rem.',
+      p2: 'Continuous dose-response curves turn these into probabilities of death and injury. They are continuous (piecewise-linear in the logarithm of the dose) renderings of the banded estimates in OTA, The Effects of Nuclear War (1979): for blast, for example, about 5% mortality at 3.5 psi, 50% at 8 psi and nearly all at 12 psi; for radiation, 50% at about 450 rem. Blast, heat and radiation are treated as independent risks: their survival probabilities are multiplied rather than only the most severe effect being used, which gives somewhat higher figures.',
       p3: 'Only 25% of the people in a cell are assumed to be exposed to direct thermal radiation; the rest are indoors or shielded. Survival probabilities of several detonations are multiplied per cell, so nobody is counted twice. The figures are rough and carry large uncertainty.',
+      p4: 'The "Affected" counter is the number of people living in cells that receive at least 1 psi of overpressure or 3 cal/cm² of thermal fluence, or that lie inside any fallout band (lethal, severe or light). Each cell is counted once, at the first detonation that reaches it, whatever then happens to its people, so "Affected" includes the dead and the injured.',
     },
     fallout: {
       h: 'Fallout',
@@ -157,6 +158,7 @@ export const en = {
       p1: 'Per-detonation casualties in the detail popup are marginal: people already harmed by earlier detonations are not counted again, so a repeat strike on the same place can show about zero. The totals in the counters are not affected.',
       p2: 'Repeated surface bursts at the same ground zero, with the same yield and wind, are drawn as one fallout plume. The casualties are not affected by this.',
       p3: 'Fallout is followed for 48 hours only, and its dose bands are simplified ellipses without a time-dependent dose integral. Later deaths from radiation are not included.',
+      p4: 'Fallout deaths and injuries are added hour by hour as the plume arrives, but the people inside a plume are added to "Affected" at the moment of the detonation. That counter can therefore rise for areas far downwind (about 300 km for 1 Mt) hours before the fallout reaches them. Fallout is also applied after the prompt effects (blast, heat, initial radiation) of every detonation in the scenario, so it always acts on the population left after the whole attack, even where a later detonation would in reality strike a cell after the plume had already arrived.',
     },
     omitted: {
       h: 'Not modelled',

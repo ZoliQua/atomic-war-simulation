@@ -145,8 +145,9 @@ export const hu: Dict = {
     casualties: {
       h: 'Áldozatbecslés',
       p1: 'Minden körülbelül 1 km-es népességcellát külön értékelünk: az egyes robbanásoktól mért geodéziai távolság és a cella valódi, szélességtől függő területe adja a cellában fellépő legnagyobb túlnyomást, hőbesugárzást és sugárdózist.',
-      p2: 'Folytonos dózis–hatás görbék ebből halálozási és sérülési valószínűséget számolnak. Ezek az OTA, The Effects of Nuclear War (1979) sávos becsléseinek sima megfelelői: a lökéshullámnál például kb. 5% halálozás 3,5 psi-nél, 50% 8 psi-nél és szinte mindenki 12 psi-nél; a sugárzásnál 50% kb. 450 rem-nél.',
+      p2: 'Folytonos dózis–hatás görbék ebből halálozási és sérülési valószínűséget számolnak. Ezek az OTA, The Effects of Nuclear War (1979) sávos becsléseinek folytonos (a dózis logaritmusában szakaszonként lineáris) megfelelői: a lökéshullámnál például kb. 5% halálozás 3,5 psi-nél, 50% 8 psi-nél és szinte mindenki 12 psi-nél; a sugárzásnál 50% kb. 450 rem-nél. A lökéshullámot, a hőt és a sugárzást független kockázatként kezeljük: túlélési valószínűségeiket összeszorozzuk, ahelyett hogy csak a legsúlyosabb hatást vennénk figyelembe, ami valamivel magasabb számokat ad.',
       p3: 'A cella lakosságának csak 25%-át tekintjük közvetlen hősugárzásnak kitettnek; a többiek épületben vannak vagy árnyékolva. Több robbanás túlélési valószínűségét cellánként összeszorozzuk, így senkit nem számolunk kétszer. A számok durvák, és nagy bizonytalansággal terheltek.',
+      p4: 'Az „Érintettek” számláló azoknak a celláknak a lakosságát mutatja, amelyekben a túlnyomás legalább 1 psi vagy a hőbesugárzás legalább 3 cal/cm², vagy amelyek valamelyik csapadéksávba (halálos, súlyos vagy enyhe) esnek. Minden cellát egyszer számolunk, az első őt elérő robbanásnál, függetlenül attól, mi történik utána a lakóival, így az „Érintettek” a halottakat és a sérülteket is magában foglalja.',
     },
     fallout: {
       h: 'Radioaktív csapadék',
@@ -159,6 +160,7 @@ export const hu: Dict = {
       p1: 'A részletező ablakban a robbanásonkénti szám csak a többletet mutatja: azokat, akiket korábbi robbanások már érintettek, nem számoljuk újra, ezért ugyanazon a helyen megismételt csapásnál nagyjából nulla is megjelenhet. A számlálók összesített értékét ez nem érinti.',
       p2: 'Ugyanazon a robbanási ponton, azonos robbanóerővel és széllel megismételt felszíni robbanásokat egyetlen csapadékcsóvaként rajzoljuk meg. Az áldozatszámokat ez nem érinti.',
       p3: 'A csapadékot csak 48 órán át követjük, és dózissávjai egyszerűsített ellipszisek, időfüggő dózisintegrál nélkül. A későbbi sugárhalál nem szerepel a számokban.',
+      p4: 'A csapadék okozta halálesetek és sérülések óráról órára adódnak hozzá, ahogy a csóva megérkezik, a csóván belül élőket viszont már a robbanás pillanatában az „Érintettek” közé számoljuk. Ez a számláló ezért a szél irányában messze fekvő területeken (1 Mt-nál kb. 300 km-ig) órákkal a csapadék megérkezése előtt is nőhet. A csapadékot ráadásul a forgatókönyv összes robbanásának azonnali hatásai (lökéshullám, hő, kezdeti sugárzás) után alkalmazzuk, így mindig a teljes támadás után megmaradt lakosságra hat, akkor is, ha egy későbbi robbanás a valóságban csak a csóva megérkezése után érné a cellát.',
     },
     omitted: {
       h: 'Amit nem modellezünk',

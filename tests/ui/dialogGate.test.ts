@@ -1,5 +1,9 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { LOCALES, setLocale } from '../../src/i18n';
+import { de } from '../../src/i18n/de';
+import { en } from '../../src/i18n/en';
+import { hu } from '../../src/i18n/hu';
 import { createMethodology } from '../../src/ui/methodology';
 import { createPlaybackGate, createSplash } from '../../src/ui/splash';
 
@@ -36,5 +40,23 @@ describe('dialogs hold playback', () => {
     expect(player.playing).toBe(false);
     methodology.close();
     expect(player.playing).toBe(true);
+  });
+});
+
+describe('methodology content', () => {
+  afterEach(() => setLocale('en'));
+  it.each(LOCALES)('renders every paragraph in %s, including the Affected definition and the fallout timing note', (l) => {
+    setLocale(l);
+    const m = createMethodology();
+    m.open();
+    const texts = [...m.el.querySelectorAll('.md-p, .md-intro, .md-h, li')].map((e) => e.textContent ?? '');
+    expect(texts.filter((s) => s.startsWith('methodology.'))).toEqual([]);
+    const dict = { en, de, hu }[l].methodology as unknown as Record<string, Record<string, string>>;
+    expect(texts).toContain(dict.casualties!.p4);
+    expect(texts).toContain(dict.limits!.p4);
+    // Every pN key in the dictionary is rendered (SECTIONS stays in step with the dictionaries).
+    for (const id of ['scope', 'blast', 'casualties', 'fallout', 'limits', 'omitted']) {
+      for (const [k, v] of Object.entries(dict[id]!)) if (/^p\d+$/.test(k)) expect(texts).toContain(v);
+    }
   });
 });

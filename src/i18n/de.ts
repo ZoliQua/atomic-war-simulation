@@ -145,8 +145,9 @@ export const de: Dict = {
     casualties: {
       h: 'Opferschätzung',
       p1: 'Jede Bevölkerungszelle von etwa 1 km wird einzeln ausgewertet: Die geodätische Entfernung zu jeder Detonation und die tatsächliche Zellfläche (die von der Breite abhängt) ergeben den maximalen Überdruck, die Wärmeeinwirkung und die Strahlendosis in der Zelle.',
-      p2: 'Kontinuierliche Dosis-Wirkungs-Kurven machen daraus Wahrscheinlichkeiten für Tod und Verletzung. Sie sind glatte Darstellungen der gestuften Schätzungen in OTA, The Effects of Nuclear War (1979): Bei der Druckwelle etwa 5 % Sterblichkeit bei 3,5 psi, 50 % bei 8 psi und fast alle bei 12 psi; bei Strahlung 50 % bei etwa 450 rem.',
+      p2: 'Kontinuierliche Dosis-Wirkungs-Kurven machen daraus Wahrscheinlichkeiten für Tod und Verletzung. Sie sind kontinuierliche (im Logarithmus der Dosis stückweise lineare) Darstellungen der gestuften Schätzungen in OTA, The Effects of Nuclear War (1979): Bei der Druckwelle etwa 5 % Sterblichkeit bei 3,5 psi, 50 % bei 8 psi und fast alle bei 12 psi; bei Strahlung 50 % bei etwa 450 rem. Druckwelle, Hitze und Strahlung gelten als unabhängige Risiken: Ihre Überlebenswahrscheinlichkeiten werden multipliziert, statt nur die schwerste Wirkung zu verwenden, was etwas höhere Zahlen ergibt.',
       p3: 'Nur 25 % der Menschen einer Zelle gelten als direkter Wärmestrahlung ausgesetzt; die übrigen befinden sich in Gebäuden oder sind abgeschirmt. Die Überlebenswahrscheinlichkeiten mehrerer Detonationen werden je Zelle multipliziert, sodass niemand doppelt gezählt wird. Die Zahlen sind grob und mit großer Unsicherheit behaftet.',
+      p4: 'Der Zähler „Betroffene“ ist die Zahl der Menschen in Zellen, die mindestens 1 psi Überdruck oder 3 cal/cm² Wärmeeinwirkung erhalten oder in einer Niederschlagszone (tödlich, schwer oder leicht) liegen. Jede Zelle wird einmal gezählt, bei der ersten Detonation, die sie erreicht, gleich was danach mit ihren Bewohnern geschieht; „Betroffene“ schließt daher Tote und Verletzte ein.',
     },
     fallout: {
       h: 'Radioaktiver Niederschlag',
@@ -159,6 +160,7 @@ export const de: Dict = {
       p1: 'Das Detailfenster zeigt je Detonation nur die zusätzlichen (marginalen) Opfer: Menschen, die schon durch frühere Detonationen betroffen sind, werden nicht erneut gezählt, sodass ein wiederholter Schlag auf denselben Ort etwa null anzeigen kann. Die Summen in den Zählern sind davon nicht betroffen.',
       p2: 'Wiederholte Bodenexplosionen am selben Nullpunkt mit gleicher Sprengkraft und gleichem Wind werden als eine einzige Niederschlagswolke gezeichnet. Die Opferzahlen bleiben davon unberührt.',
       p3: 'Der Niederschlag wird nur über 48 Stunden verfolgt, und seine Dosiszonen sind vereinfachte Ellipsen ohne zeitabhängiges Dosisintegral. Spätere Strahlentote sind nicht enthalten.',
+      p4: 'Tote und Verletzte durch Niederschlag kommen Stunde für Stunde hinzu, während die Wolke eintrifft; die Menschen innerhalb einer Wolke werden aber schon im Moment der Detonation zu den „Betroffenen“ gezählt. Dieser Zähler kann daher für weit windabwärts gelegene Gebiete (bei 1 Mt etwa 300 km) Stunden vor dem Eintreffen des Niederschlags steigen. Außerdem wird der Niederschlag erst nach den Sofortwirkungen (Druckwelle, Hitze, Anfangsstrahlung) aller Detonationen des Szenarios angewendet. Er wirkt also immer auf die nach dem gesamten Angriff verbliebene Bevölkerung, auch dort, wo eine spätere Detonation eine Zelle in Wirklichkeit erst nach dem Eintreffen der Wolke träfe.',
     },
     omitted: {
       h: 'Nicht modelliert',
