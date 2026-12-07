@@ -19,6 +19,8 @@ import { createCaptions } from './captions';
 import { createDetailPopup, nearestCopy, pickDetonation, PICK_PX } from './detailPopup';
 import { h } from './dom';
 import { createEventLog } from './eventLog';
+import { createFollowCamera } from './followCamera';
+import { initialLoadStatus, overlayFor, type LoadStatus } from './loadStatus';
 import { createMethodology } from './methodology';
 import { createScenarioPanel, DEFAULT_LAYERS, type LayerToggles } from './scenarioPanel';
 import { createArsenalPanel, createStatsPanel } from './statsPanel';
@@ -55,8 +57,6 @@ interface Loaded {
   unbind: () => void;
 }
 
-type OverlayState = { kind: 'loading' } | { kind: 'computing'; f: number } | { kind: 'error' } | null;
-
 const QUALITY_KEY = 'aws.quality';
 
 function readQuality(): Quality {
@@ -81,11 +81,32 @@ export function startApp(root: HTMLElement): AppHandle {
   let cur: Loaded | null = null;
   // One gate for every dialog: holds nest, so playback resumes only after the last dialog closes.
   const gate = createPlaybackGate(() => cur?.player ?? null);
-  const methodology = createMethodology({ onOpen: () => gate.hold(), onClose: () => gate.release() });
+  /** While a dialog is open the shell behind it is inert (no focus, no clicks) and keyboard shortcuts are off. */
+  const dialogOpen = (): boolean => splash.isOpen || methodology.isOpen;
+  const syncInert = (): void => {
+    const on = dialogOpen();
+    for (const part of [topBar.el, left, stage, right, timeline.el]) part.inert = on;
+  };
+  const methodology = createMethodology({
+    onOpen: () => {
+      gate.hold();
+      syncInert();
+    },
+    onClose: () => {
+      gate.release();
+      syncInert();
+    },
+  });
   const splash = createSplash({
     onOpenMethodology: () => methodology.open(),
-    onOpen: () => gate.hold(),
-    onClose: () => gate.release(),
+    onOpen: () => {
+      gate.hold();
+      syncInert();
+    },
+    onClose: () => {
+      gate.release();
+      syncInert();
+    },
   });
 
   // ---- layout (spec §8.5): top bar / left panel · map · right panel / timeline
@@ -136,12 +157,24 @@ export function startApp(root: HTMLElement): AppHandle {
   const mapEl = h('div', 'map');
   const ovText = h('div', 'ov-text');
   const ovFill = h('div', 'ov-fill');
+  const ovRetry = h('button', 'ov-retry', { type: 'button' });
+  ovRetry.hidden = true;
+  ovRetry.addEventListener('click', () => {
+    if (cur) loadScenario(cur.scenario.id).catch((err: unknown) => console.error(err));
+  });
   const overlay = h('div', 'overlay', { role: 'status', 'aria-live': 'polite' }, [
-    h('div', 'ov-box', {}, [ovText, h('div', 'ov-bar', {}, [ovFill])]),
+    h('div', 'ov-box', {}, [ovText, h('div', 'ov-bar', {}, [ovFill]), ovRetry]),
   ]);
   const popupHost = h('div', 'popup-host');
-  const stage = h('main', 'stage', {}, [mapEl, captions.el, popupHost, overlay]);
-  const timeline = createTimelineBar();
+  const follow = createFollowCamera();
+  const stage = h('main', 'stage', {}, [mapEl, captions.el, popupHost, follow.el, overlay]);
+  const timeline = createTimelineBar({
+    isBlocked: dialogOpen,
+    // Restart also hands the camera back to the scenario if the user had taken it over.
+    onRestart: () => {
+      if (cur?.camera.userTookOver) cur.camera.resume(0);
+    },
+  });
   root.append(topBar.el, left, stage, right, timeline.el, splash.el, methodology.el);
   if (shouldShowSplash()) splash.open();
 
@@ -183,20 +216,22 @@ export function startApp(root: HTMLElement): AppHandle {
     popup.open({ index: i, warhead: s.detonated[i]!, scenario: cur.scenario, startMs: Date.parse(cur.scenario.startUtc) }, cur.player.t, cur.casualties);
   });
 
-  // ---- overlay
-  let overlayState: OverlayState = { kind: 'loading' };
+  // ---- overlay: derived from the load status, so a basemap failure is never hidden by a later worker success
+  const status: LoadStatus = initialLoadStatus();
   const paintOverlay = () => {
-    const s = overlayState;
+    const s = overlayFor(status);
     overlay.hidden = s === null;
     if (!s) return;
     overlay.classList.toggle('is-error', s.kind === 'error');
     if (s.kind === 'loading') ovText.textContent = t('app.loading');
-    else if (s.kind === 'error') ovText.textContent = t('app.error');
+    else if (s.kind === 'error') ovText.textContent = t(s.reason === 'basemap' ? 'app.errorBasemap' : 'app.errorCasualties');
     else ovText.textContent = t('app.computing', { pct: fmtNumber(s.f, { style: 'percent' }) });
     ovFill.style.transform = `scaleX(${s.kind === 'computing' ? s.f : s.kind === 'error' ? 0 : 1})`;
+    ovRetry.hidden = !(s.kind === 'error' && s.retry);
+    ovRetry.textContent = t('app.retry');
   };
-  const setOverlay = (s: OverlayState) => {
-    overlayState = s;
+  const setStatus = (next: Partial<LoadStatus>) => {
+    Object.assign(status, next);
     paintOverlay();
   };
   paintOverlay();
@@ -229,11 +264,11 @@ export function startApp(root: HTMLElement): AppHandle {
       eventLog.setCities(c);
       rebuildBase(true);
       pushLayers();
-      if (overlayState?.kind === 'loading') setOverlay(null);
+      setStatus({ basemap: 'ok' });
     })
     .catch((err: unknown) => {
       console.error(err);
-      setOverlay({ kind: 'error' });
+      setStatus({ basemap: 'failed' });
     });
 
   // ---- frame loop: renders only when the player emitted (step/seek/play/speed) or something else changed
@@ -307,6 +342,7 @@ export function startApp(root: HTMLElement): AppHandle {
     eventLog.relabel();
     captions.relabel();
     popup.relabel();
+    follow.relabel();
     paintOverlay();
     if (rebuildBase(true)) pushLayers();
   });
@@ -350,31 +386,35 @@ export function startApp(root: HTMLElement): AppHandle {
     arsenal.setScenario(scenario);
     eventLog.setScenario(Date.parse(scenario.startUtc));
     scenarioPanel.setLoaded(scenario.id);
+    follow.bind(camera);
     prevT = 0;
     prevDefcon = 5;
     prevSeekSeq = player.seekSeq;
     timeline.setScenario(player, scenario.durationSec, x.warheads.map((w) => w.detT), (tt) => nextEventTime(x, tt));
     timeline.setEnabled(false);
-    setOverlay({ kind: 'computing', f: 0 });
+    setStatus({ casualties: { kind: 'computing', f: 0 } });
     dirty = true;
 
     const thisRun = runCasualtiesInWorker(x);
     run = thisRun;
     thisRun.onProgress((f) => {
-      if (token === loadToken) setOverlay({ kind: 'computing', f });
+      if (token === loadToken) setStatus({ casualties: { kind: 'computing', f } });
     });
     let result: CasualtyResult;
     try {
       result = await thisRun.promise;
     } catch (err) {
       if (token !== loadToken) return; // superseded by a newer load
-      setOverlay({ kind: 'error' });
+      run = null;
+      // Not marked as loaded any more, so clicking it in the panel (or Retry in the overlay) loads it again.
+      scenarioPanel.setLoaded(null);
+      setStatus({ casualties: { kind: 'failed' } });
       throw err;
     }
     if (token !== loadToken) return;
     run = null;
     cur.casualties = result;
-    setOverlay(null);
+    setStatus({ casualties: { kind: 'ok' } });
     timeline.setEnabled(true);
     dirty = true;
     gate.requestPlay();
@@ -386,6 +426,7 @@ export function startApp(root: HTMLElement): AppHandle {
       cancelAnimationFrame(raf);
       run?.cancel();
       cur?.unbind();
+      follow.bind(null);
       offChrome();
       audio.destroy();
       timeline.destroy();

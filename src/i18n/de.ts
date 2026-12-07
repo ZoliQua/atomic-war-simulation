@@ -5,8 +5,14 @@ export const de: Dict = {
     title: 'Atomkriegs-Simulation',
     subtitle: 'Eine dokumentarische Simulation eines Nuklearkriegs',
     loading: 'Daten werden geladen',
-    error: 'Beim Laden der Simulation ist ein Fehler aufgetreten.',
+    errorBasemap: 'Die Kartendaten konnten nicht geladen werden. Laden Sie die Seite neu, um es erneut zu versuchen.',
+    errorCasualties: 'Die Opferschätzung für dieses Szenario ist fehlgeschlagen.',
+    retry: 'Erneut versuchen',
     computing: 'Opferzahlen werden aus Bevölkerungsdaten geschätzt… {pct}',
+  },
+  camera: {
+    follow: 'Szenario-Kamera folgen',
+    followTitle: 'Sie haben die Karte bewegt. Kamera wieder an das Szenario übergeben.',
   },
   topbar: {
     scenario: 'Szenario',

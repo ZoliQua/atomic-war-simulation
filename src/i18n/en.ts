@@ -3,8 +3,14 @@ export const en = {
     title: 'Atomic War Simulation',
     subtitle: 'A documentary simulation of nuclear exchange',
     loading: 'Loading data',
-    error: 'Something went wrong while loading the simulation.',
+    errorBasemap: 'The map data could not be loaded. Reload the page to try again.',
+    errorCasualties: 'The casualty estimate for this scenario failed.',
+    retry: 'Retry',
     computing: 'Estimating casualties from population data… {pct}',
+  },
+  camera: {
+    follow: 'Follow scenario camera',
+    followTitle: 'You moved the map. Hand the camera back to the scenario.',
   },
   topbar: {
     scenario: 'Scenario',

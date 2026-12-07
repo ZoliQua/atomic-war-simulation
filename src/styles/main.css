@@ -511,6 +511,47 @@ button:focus-visible,
   color: var(--amber);
 }
 
+.ov-retry {
+  margin-top: 14px;
+  padding: 7px 18px;
+  border: 1px solid var(--line-strong);
+  color: var(--cyan);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ov-retry:hover {
+  background: rgba(64, 200, 255, 0.1);
+}
+
+.ov-retry[hidden] {
+  display: none;
+}
+
+/* "Follow scenario camera": shown only after the user moved the map */
+.cam-follow {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 4;
+  padding: 7px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  color: var(--cyan);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.cam-follow:hover {
+  background: var(--panel-hi);
+  border-color: var(--cyan-dim);
+}
+
+.cam-follow[hidden] {
+  display: none;
+}
+
 .perf {
   position: absolute;
   right: 10px;

@@ -82,7 +82,14 @@ export interface TimelineBar {
   destroy(): void;
 }
 
-export function createTimelineBar(): TimelineBar {
+export interface TimelineBarOptions {
+  /** True while a modal dialog is open: the global keyboard shortcuts then do nothing. */
+  isBlocked?(): boolean;
+  /** Called after the Restart control seeked to 0. */
+  onRestart?(): void;
+}
+
+export function createTimelineBar(opts: TimelineBarOptions = {}): TimelineBar {
   const restart = h('button', 'tl-btn tl-restart', { type: 'button' });
   restart.innerHTML = ICON_RESTART;
   const play = h('button', 'tl-btn tl-play', { type: 'button' });
@@ -124,7 +131,11 @@ export function createTimelineBar(): TimelineBar {
   let lastPlaying: boolean | null = null;
   let lastSpeed: Speed | 0 = 0;
 
-  restart.addEventListener('click', () => player?.seek(0));
+  restart.addEventListener('click', () => {
+    if (!player) return;
+    player.seek(0);
+    opts.onRestart?.();
+  });
   play.addEventListener('click', () => player?.toggle());
   /** Seeks (normal seek path: camera jumps, no flash or sound) to just before the next event, if any. */
   const jumpToNext = () => {
@@ -163,7 +174,7 @@ export function createTimelineBar(): TimelineBar {
 
   // ---- keyboard: capture phase on window, so the map's own arrow-key panning does not also fire.
   const onKey = (e: KeyboardEvent) => {
-    if (!enabled || !player) return;
+    if (!enabled || !player || opts.isBlocked?.()) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const target = e.target as Element | null;
     if (target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;

@@ -5,8 +5,14 @@ export const hu: Dict = {
     title: 'Atomháború-szimuláció',
     subtitle: 'Dokumentarista szimuláció egy nukleáris csapásváltásról',
     loading: 'Adatok betöltése',
-    error: 'A szimuláció betöltése közben hiba történt.',
+    errorBasemap: 'A térképadatokat nem sikerült betölteni. Az újrapróbáláshoz töltse újra az oldalt.',
+    errorCasualties: 'Az áldozatbecslés ennél a forgatókönyvnél nem sikerült.',
+    retry: 'Újrapróbálás',
     computing: 'Áldozatbecslés a népességi adatok alapján… {pct}',
+  },
+  camera: {
+    follow: 'Forgatókönyv-kamera követése',
+    followTitle: 'Elmozdította a térképet. A kamera visszaadása a forgatókönyvnek.',
   },
   topbar: {
     scenario: 'Forgatókönyv',
