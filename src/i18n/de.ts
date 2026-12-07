@@ -134,6 +134,7 @@ export const de: Dict = {
       h: 'Was die Simulation zeigt',
       p1: 'Die Szenarien sind geskriptet: Starts, Flugzeiten und Detonationen folgen einem festen Zeitplan, und derselbe Zeitpunkt zeigt immer denselben Zustand, egal ob er abgespielt oder angesprungen wird. Jeder Sprengkopf eines Szenarios wird gezeichnet und gezählt, sodass Karte und Zähler übereinstimmen.',
       p2: 'Die Arsenalgrößen realer Staaten sind gerundete öffentliche Schätzungen (FAS, Status of World Nuclear Forces 2025). Zwei Szenarien betreffen fiktive Blöcke.',
+      p3: 'Ziele sind Städte und allgemein beschriebene militärische Anlagen an ungefähren, öffentlich bekannten Orten, keine echten Ziellisten oder Kriegspläne. Flugzeiten sind einfache Schätzungen nach Träger und Reichweite; auch Raketen mit 3000–5500 km Reichweite (Intermediate Range) erscheinen als ballistische Mittelstreckenraketen.',
     },
     blast: {
       h: 'Druckwelle, Hitze und Strahlung',

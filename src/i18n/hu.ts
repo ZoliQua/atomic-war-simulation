@@ -134,6 +134,7 @@ export const hu: Dict = {
       h: 'Mit mutat a szimuláció',
       p1: 'A forgatókönyvek előre megírtak: az indítások, a repülési idők és a robbanások rögzített idővonalat követnek, és ugyanaz az időpont mindig ugyanazt az állapotot mutatja, akár lejátszással, akár tekeréssel jutunk oda. A forgatókönyv minden robbanófeje megjelenik és beszámít, így a térkép és a számlálók egyeznek.',
       p2: 'A valós államok arzenáljának nagysága kerekített, nyilvános becslés (FAS, Status of World Nuclear Forces 2025). Két forgatókönyv kitalált tömbökről szól.',
+      p3: 'A célpontok városok és általánosan leírt katonai létesítmények közelítő, nyilvánosan ismert helyeken, nem valódi céllisták vagy haditervek. A repülési idők hordozó és távolság szerinti egyszerű becslések; a 3000–5500 km hatótávolságú rakéták is közepes hatótávolságú ballisztikus rakétaként jelennek meg.',
     },
     blast: {
       h: 'Lökéshullám, hő és sugárzás',

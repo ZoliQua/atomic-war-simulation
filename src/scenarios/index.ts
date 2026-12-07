@@ -1,8 +1,12 @@
 import type { Scenario } from '../sim/types';
+import { falseAlarm } from './false-alarm';
+import { globalExchange } from './global-exchange';
 import { indiaPakistan } from './india-pakistan';
+import { natoRussia } from './nato-russia';
+import { taiwanStrait } from './taiwan-strait';
 
 /** Every scenario the app can load. */
-export const SCENARIOS: Scenario[] = [indiaPakistan];
+export const SCENARIOS: Scenario[] = [indiaPakistan, natoRussia, falseAlarm, taiwanStrait, globalExchange];
 
 export function getScenario(id: string): Scenario | undefined {
   return SCENARIOS.find((s) => s.id === id);

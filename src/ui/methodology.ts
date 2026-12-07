@@ -11,7 +11,7 @@ export interface Methodology {
 
 /** Section id and the number of paragraphs (`p1`..`pN`) it has in the dictionaries. */
 const SECTIONS: ReadonlyArray<readonly [id: string, paragraphs: number]> = [
-  ['scope', 2],
+  ['scope', 3],
   ['blast', 3],
   ['casualties', 3],
   ['fallout', 3],

@@ -1,89 +1,13 @@
 // India–Pakistan, 2027. A plausible escalation sketched from public sources (FAS arsenal estimates; the
 // Toon et al. 2019 South Asia study for scale and yields). Targets are cities and generically described
 // military sites at approximate public locations; this is not a model of either state's war plans.
-import type { LocalizedText } from '../i18n';
-import type { Burst } from '../sim/effects';
 import { haversineKm, type LngLat } from '../sim/geo';
-import type { Carrier, Scenario, ScenarioEvent } from '../sim/types';
+import type { Scenario } from '../sim/types';
 import { ARSENALS } from './arsenals';
-import { CITY, LAUNCH, PATROL, SITE, type Place } from './places';
-
-const H = 3600;
-const L = (en: string, de: string, hu: string): LocalizedText => ({ en, de, hu });
-
-// ------------------------------------------------------------------------------------------------ strike waves
-
-interface Strike {
-  place: Place;
-  n: number;
-  burst?: Burst;
-  /** Aim-point spread around the place, km. */
-  spreadKm?: number;
-}
-
-type Launcher = (p: Place, i: number) => { carrier: Carrier; from: LngLat };
-
-interface Wave {
-  actor: string;
-  /** Launch window, sim seconds. */
-  t0: number;
-  t1: number;
-  /** Cycled across the wave's warheads in launch order. */
-  yields: number[];
-  strikes: Strike[];
-  launcher: Launcher;
-  spreadKm: number;
-}
-
-/** Fixed aim-point pattern (unit radius ≈ 1), so several warheads on one place spread over it deterministically. */
-const AIM: readonly LngLat[] = [
-  [0, 0], [1, 0.5], [-0.8, 0.8], [0.5, -1], [-1, -0.5], [1.4, -0.2],
-  [-0.2, 1.4], [-1.4, 0.2], [0.2, -1.4], [1, 1], [-1, -1], [1, -1],
-];
-
-function aim(at: LngLat, k: number, spreadKm: number): LngLat {
-  const [dx, dy] = AIM[k % AIM.length]!;
-  const lat = at[1] + (dy * spreadKm) / 111.32;
-  const lng = at[0] + (dx * spreadKm) / (111.32 * Math.cos((at[1] * Math.PI) / 180));
-  return [Math.round(lng * 1e4) / 1e4, Math.round(lat * 1e4) / 1e4];
-}
-
-/**
- * One launch event per warhead. Targets are taken round-robin (every place gets its first warhead before any
- * gets a second) and launches are spaced evenly over [t0, t1].
- */
-function wave(w: Wave): ScenarioEvent[] {
-  const order: { s: Strike; k: number }[] = [];
-  const rounds = Math.max(...w.strikes.map((s) => s.n));
-  for (let r = 0; r < rounds; r++) for (const s of w.strikes) if (r < s.n) order.push({ s, k: r });
-  return order.map(({ s, k }, i) => {
-    const { carrier, from } = w.launcher(s.place, i);
-    return {
-      kind: 'launch',
-      t: Math.round(w.t0 + ((w.t1 - w.t0) * i) / order.length),
-      actor: w.actor,
-      carrier,
-      from,
-      to: { at: aim(s.place.at, k, s.spreadKm ?? w.spreadKm), name: s.place.name },
-      yieldKt: w.yields[i % w.yields.length]!,
-      burst: s.burst ?? 'air',
-    };
-  });
-}
-
-/** City strike: larger aim spread for heavily targeted (large) cities. */
-const city = (place: Place, n: number): Strike => ({ place, n, spreadKm: n >= 8 ? 5 : 3.5 });
+import { H, L, ballistic, city, wave, type Launcher } from './build';
+import { CITY, LAUNCH, PATROL, SITE } from './places';
 
 // ------------------------------------------------------------------------------------------------ launchers
-
-/** Range limit of a short-range ballistic missile; 1000–3000 km is medium range (standard US DoD classification). */
-const SRBM_MAX_KM = 1000;
-
-/** Land-based ballistic missile from `from`, classed by the range it has to fly. */
-const ballistic = (from: LngLat, to: LngLat): { carrier: Carrier; from: LngLat } => ({
-  carrier: haversineKm(from, to) <= SRBM_MAX_KM ? 'srbm' : 'mrbm',
-  from,
-});
 
 /** Indian aircraft for nearby targets, sea-based missiles for the Karachi coast, land-based missiles otherwise. */
 const indiaLauncher: Launcher = (p, i) => {

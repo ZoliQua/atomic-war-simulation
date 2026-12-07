@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SCENARIOS } from '../../src/scenarios';
 import type { LngLat } from '../../src/sim/geo';
 import { expandScenario } from '../../src/sim/expand';
+import { haversineKm } from '../../src/sim/geo';
 import type { Scenario } from '../../src/sim/types';
 
 /** Every object in `v` that looks like a LocalizedText (has an `en` key), with its path. */
@@ -67,6 +68,17 @@ describe.each(SCENARIOS.map((s) => [s.id, s] as const))('scenario %s', (_id, s) 
   it('names every detonation target', () => {
     for (const w of expandScenario(s).warheads) {
       for (const l of ['en', 'de', 'hu'] as const) expect(w.targetName?.[l]?.trim(), `${w.id}.${l}`).toBeTruthy();
+    }
+  });
+
+  it('classes ballistic missiles truthfully by range', () => {
+    for (const w of expandScenario(s).warheads) {
+      const km = haversineKm(w.from, w.to);
+      if (w.carrier === 'srbm' || w.carrier === 'tactical') expect(km, w.id).toBeLessThanOrEqual(1000);
+      if (w.carrier === 'mrbm') {
+        expect(km, w.id).toBeGreaterThan(1000);
+        expect(km, w.id).toBeLessThan(5500);
+      }
     }
   });
 

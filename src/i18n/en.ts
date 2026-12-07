@@ -132,6 +132,7 @@ export const en = {
       h: 'What the simulation shows',
       p1: 'Scenarios are scripted: launches, flight times and detonations follow a fixed timeline, and the same moment always shows the same state, whether reached by playback or by seeking. Every warhead of a scenario is drawn and counted, so the map and the counters agree.',
       p2: 'Arsenal sizes of real states are rounded public estimates (FAS, Status of World Nuclear Forces 2025). Two scenarios involve fictional blocs.',
+      p3: 'Targets are cities and generically described military sites at approximate public locations, not real target lists or war plans. Flight times are simple estimates by carrier and range; intermediate-range missiles (3,000–5,500 km) are shown as medium-range ballistic missiles.',
     },
     blast: {
       h: 'Blast, heat and radiation',
