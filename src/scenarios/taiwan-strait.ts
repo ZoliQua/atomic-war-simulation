@@ -17,13 +17,13 @@ const CN_REGIONAL_FROM: LngLat[] = [LAUNCH.cnShangrao, LAUNCH.cnYongan, LAUNCH.c
 const cnMissile: Launcher = (p, i) =>
   ballistic(p.at[0] > 0 && p.at[0] < 150 ? CN_REGIONAL_FROM[i % CN_REGIONAL_FROM.length]! : CN_ICBM_FROM[i % CN_ICBM_FROM.length]!, p.at);
 /** Every third warhead on North America from a submarine in the western Pacific. */
-const cnStrategic: Launcher = (p, i) => (p.at[0] < 0 && i % 3 === 2 ? { carrier: 'slbm', from: PATROL.cnWesternPacific } : cnMissile(p, i));
+const cnStrategic: Launcher = (p, i, at) => (p.at[0] < 0 && i % 3 === 2 ? { carrier: 'slbm', from: PATROL.cnWesternPacific } : cnMissile(p, i, at));
 
 const US_ICBM_FROM: LngLat[] = [LAUNCH.usMontana, LAUNCH.usNorthDakota, LAUNCH.usWyoming];
 /** US submarines in the Philippine Sea and the North Pacific. */
 const usSlbm: Launcher = (p, i) => ({ carrier: 'slbm', from: p.at[1] < 32 && i % 3 !== 2 ? PATROL.usPhilippineSea : PATROL.usPacific });
 /** Every third US warhead from a missile field in the United States, the rest from submarines. */
-const usStrategic: Launcher = (p, i) => (i % 3 === 0 ? ballistic(US_ICBM_FROM[i % US_ICBM_FROM.length]!, p.at) : usSlbm(p, i));
+const usStrategic: Launcher = (p, i, at) => (i % 3 === 0 ? ballistic(US_ICBM_FROM[i % US_ICBM_FROM.length]!, p.at) : usSlbm(p, i, at));
 
 // ------------------------------------------------------------------------------------------------ waves
 

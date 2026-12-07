@@ -8,7 +8,7 @@ import { CameraDirector } from '../render/camera';
 import { createDeck } from '../render/deck';
 import { createFx, detonationFx } from '../render/fx';
 import { buildSimLayers, newDetonationYieldKt, resetSimLayerCaches, type SimLayerOptions } from '../render/simLayers';
-import { getScenario, SCENARIOS } from '../scenarios';
+import { blocTint, getScenario, SCENARIOS } from '../scenarios';
 import { expandScenario } from '../sim/expand';
 import { nextEventTime } from '../sim/nextEvent';
 import { computeState } from '../sim/timeline';
@@ -50,6 +50,8 @@ interface Loaded {
   player: Player;
   camera: CameraDirector;
   actorColors: Record<string, [number, number, number]>;
+  /** Basemap tint of the blocs' member countries (fictional scenarios only). */
+  bloc: Record<string, [number, number, number]> | undefined;
   unbind: () => void;
 }
 
@@ -212,7 +214,7 @@ export function startApp(root: HTMLElement): AppHandle {
     const key = basemapLodKey(zoom);
     if (!force && key === lodKey) return false;
     lodKey = key;
-    base = buildBasemapLayers(basemap, cities, { zoom, locale: getLocale(), showLabels: layers.labels, showDensity: layers.density });
+    base = buildBasemapLayers(basemap, cities, { zoom, locale: getLocale(), showLabels: layers.labels, showDensity: layers.density, bloc: cur?.bloc });
     return true;
   };
   map.onViewStateChange(() => {
@@ -332,12 +334,15 @@ export function startApp(root: HTMLElement): AppHandle {
       player,
       camera,
       actorColors: Object.fromEntries(scenario.actors.map((a) => [a.id, a.color])),
+      bloc: blocTint(scenario),
       unbind: () => {
         offPlayer();
         offLocale();
         camera.dispose();
       },
     };
+    // Tint (or clear the tint of) the blocs' countries for the new scenario.
+    if (rebuildBase(true)) pushLayers();
     popup.close();
     captions.reset();
     stats.reset();

@@ -1,18 +1,31 @@
 import type { Scenario } from '../sim/types';
 import { falseAlarm } from './false-alarm';
+import { fracturedWorld2047 } from './fractured-world-2047';
 import { globalExchange } from './global-exchange';
 import { indiaPakistan } from './india-pakistan';
 import { natoRussia } from './nato-russia';
+import { northPact2040 } from './north-pact-2040';
 import { taiwanStrait } from './taiwan-strait';
 
 /** Every scenario the app can load. */
-export const SCENARIOS: Scenario[] = [indiaPakistan, natoRussia, falseAlarm, taiwanStrait, globalExchange];
+export const SCENARIOS: Scenario[] = [indiaPakistan, natoRussia, falseAlarm, taiwanStrait, globalExchange, northPact2040, fracturedWorld2047];
 
 /** The scenario loaded at startup (the spec lists it first). */
 export const DEFAULT_SCENARIO_ID = 'india-pakistan';
 
 export function getScenario(id: string): Scenario | undefined {
   return SCENARIOS.find((s) => s.id === id);
+}
+
+/**
+ * Map tint for a fictional scenario's blocs: each member country (ISO_A3) in its bloc's colour, for
+ * `buildBasemapLayers({ bloc })`. Real scenarios get no tint (undefined).
+ */
+export function blocTint(s: Scenario): Record<string, [number, number, number]> | undefined {
+  if (s.type !== 'fictional') return undefined;
+  const tint: Record<string, [number, number, number]> = {};
+  for (const a of s.actors) for (const iso of a.countries) tint[iso] = a.color;
+  return tint;
 }
 
 /** Scenario list filter: real states only, or real and fictional blocs. */

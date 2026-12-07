@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DEFAULT_SCENARIO_ID, SCENARIOS, filterScenarios, loadFilter, saveFilter, startupScenarioId, visibleList } from '../../src/scenarios';
+import { DEFAULT_SCENARIO_ID, SCENARIOS, blocTint, filterScenarios, loadFilter, saveFilter, startupScenarioId, visibleList } from '../../src/scenarios';
 import { makeScenario } from '../fixtures/scenario';
 
 const fic2047 = makeScenario({ id: 'fic-2047', type: 'fictional', year: 2047 });
@@ -73,5 +73,27 @@ describe('startup scenario', () => {
   });
   it('falls back to the first registered scenario when the filter shows none', () => {
     expect(startupScenarioId([fic2047, fic2040], 'real', 'no-such-id')).toBe('fic-2047');
+  });
+});
+
+describe('blocTint', () => {
+  const actors = [
+    { id: 'a', name: { en: 'A', de: 'A', hu: 'A' }, color: [10, 20, 30] as [number, number, number], countries: ['USA', 'CAN'], warheads: 1 },
+    { id: 'b', name: { en: 'B', de: 'B', hu: 'B' }, color: [40, 50, 60] as [number, number, number], countries: ['RUS'], warheads: 1 },
+  ];
+  it('maps every member country of a fictional scenario to its bloc colour', () => {
+    expect(blocTint(makeScenario({ type: 'fictional', actors }))).toEqual({ USA: [10, 20, 30], CAN: [10, 20, 30], RUS: [40, 50, 60] });
+  });
+  it('is undefined for real scenarios, so the map is not tinted', () => {
+    expect(blocTint(makeScenario({ type: 'real', actors }))).toBeUndefined();
+  });
+  it('tints every registered fictional scenario, with no country in two blocs', () => {
+    const fictional = SCENARIOS.filter((s) => s.type === 'fictional');
+    expect(fictional.length).toBeGreaterThanOrEqual(1);
+    for (const s of fictional) {
+      const all = s.actors.flatMap((a) => a.countries);
+      expect(new Set(all).size, s.id).toBe(all.length);
+      expect(Object.keys(blocTint(s) ?? {}).length, s.id).toBe(all.length);
+    }
   });
 });

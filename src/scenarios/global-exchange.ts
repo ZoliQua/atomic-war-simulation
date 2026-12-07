@@ -23,7 +23,7 @@ const ruSlbm: Launcher = (p) => ({
   carrier: 'slbm',
   from: p.at[0] < -60 && p.at[0] > -100 ? PATROL.ruNorthAtlantic : p.at[0] <= -100 ? PATROL.ruOkhotsk : PATROL.ruBarentsSea,
 });
-const ruMixed: Launcher = (p, i) => (i % 3 === 2 ? ruSlbm(p, i) : ruIcbm(p, i));
+const ruMixed: Launcher = (p, i, at) => (i % 3 === 2 ? ruSlbm(p, i, at) : ruIcbm(p, i, at));
 
 const US_ICBM_FROM: LngLat[] = [LAUNCH.usMontana, LAUNCH.usNorthDakota, LAUNCH.usWyoming];
 const usIcbm: Launcher = (p, i) => ballistic(US_ICBM_FROM[i % US_ICBM_FROM.length]!, p.at);
@@ -32,7 +32,7 @@ const usSlbm: Launcher = (p, i) => ({
   carrier: 'slbm',
   from: p.at[0] > 100 && p.at[1] < 45 ? PATROL.usPhilippineSea : p.at[0] > 90 ? PATROL.usPacific : i % 2 === 0 ? PATROL.usNorwegianSea : PATROL.usAtlantic,
 });
-const usMixed: Launcher = (p, i) => (i % 3 === 0 ? usIcbm(p, i) : usSlbm(p, i));
+const usMixed: Launcher = (p, i, at) => (i % 3 === 0 ? usIcbm(p, i, at) : usSlbm(p, i, at));
 
 const CN_ICBM_FROM: LngLat[] = [LAUNCH.cnYumen, LAUNCH.cnHami, LAUNCH.cnOrdos, LAUNCH.cnLuoyang];
 const CN_REGIONAL_FROM: LngLat[] = [LAUNCH.cnShangrao, LAUNCH.cnYongan, LAUNCH.cnGanzhou];

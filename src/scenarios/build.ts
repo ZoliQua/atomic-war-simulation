@@ -24,7 +24,8 @@ export interface Strike {
   field?: boolean;
 }
 
-export type Launcher = (p: Place, i: number) => { carrier: Carrier; from: LngLat };
+/** `at` is the warhead's aim point (the place plus its aim spread): classify ranges by it, not by `p.at`. */
+export type Launcher = (p: Place, i: number, at: LngLat) => { carrier: Carrier; from: LngLat };
 
 export interface Wave {
   actor: string;
@@ -71,14 +72,15 @@ export function wave(w: Wave): ScenarioEvent[] {
   const rounds = Math.max(...w.strikes.map((s) => s.n));
   for (let r = 0; r < rounds; r++) for (const s of w.strikes) if (r < s.n) order.push({ s, k: r });
   return order.map(({ s, k }, i) => {
-    const { carrier, from } = w.launcher(s.place, i);
+    const at = aim(s, k, s.spreadKm ?? w.spreadKm);
+    const { carrier, from } = w.launcher(s.place, i, at);
     return {
       kind: 'launch',
       t: Math.round(w.t0 + ((w.t1 - w.t0) * i) / order.length),
       actor: w.actor,
       carrier,
       from,
-      to: { at: aim(s, k, s.spreadKm ?? w.spreadKm), name: s.place.name },
+      to: { at, name: s.place.name },
       yieldKt: w.yields[i % w.yields.length]!,
       burst: s.burst ?? 'air',
     };

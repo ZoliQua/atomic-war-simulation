@@ -229,7 +229,7 @@ const usCounterforceSea = wave({
 
 /** Countervalue: cities. */
 const russiaCities = wave({
-  actor: 'russia', t0: 4.6 * H, t1: 5.0 * H, yields: [800, 500, 100, 800, 455], launcher: (p, i) => (i % 3 === 2 ? ruSlbm(p, i) : ruIcbm(p, i)), spreadKm: 4,
+  actor: 'russia', t0: 4.6 * H, t1: 5.0 * H, yields: [800, 500, 100, 800, 455], launcher: (p, i, at) => (i % 3 === 2 ? ruSlbm(p, i, at) : ruIcbm(p, i, at)), spreadKm: 4,
   strikes: [
     city(UC.washington, 12), city(UC.newYork, 18), city(UC.losAngeles, 14), city(UC.chicago, 12),
     city(UC.houston, 9), city(UC.philadelphia, 7), city(UC.phoenix, 6), city(UC.sanFrancisco, 8),
@@ -245,7 +245,7 @@ const russiaCities = wave({
   ],
 });
 const usCities = wave({
-  actor: 'usa', t0: 4.65 * H, t1: 5.0 * H, yields: [90, 455, 90, 300], launcher: (p, i) => (i % 3 === 0 ? usIcbm(p, i) : usSlbm(p, i)), spreadKm: 4,
+  actor: 'usa', t0: 4.65 * H, t1: 5.0 * H, yields: [90, 455, 90, 300], launcher: (p, i, at) => (i % 3 === 0 ? usIcbm(p, i, at) : usSlbm(p, i, at)), spreadKm: 4,
   strikes: [
     city(RC.moscow, 30), city(RC.stPetersburg, 16), city(RC.novosibirsk, 7), city(RC.yekaterinburg, 7),
     city(RC.kazan, 6), city(RC.nizhnyNovgorod, 6), city(RC.chelyabinsk, 6), city(RC.samara, 6),

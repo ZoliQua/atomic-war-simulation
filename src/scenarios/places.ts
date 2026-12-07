@@ -514,3 +514,171 @@ export const IR_SITE = {
   bandarAbbasNaval: naval(town('Bandar Abbas', 'Bandar Abbas', 'Bandar-Abbász'), 56.2, 27.15),
   tabrizMissile: missileBase(IR_CITY.tabriz.name, 46.15, 38.1),
 } satisfies Record<string, Place>;
+
+// ------------------------------------------------------------------------------------------------ Places used by the fictional bloc scenarios
+// Real cities and generically described sites; in the fictional scenarios, some sites (missile bases in states that
+// have no nuclear weapons today) are invented and placed near real towns.
+
+/** A named place that does not fit a site template (at sea, or a facility type of its own). */
+const named = (en: string, de: string, hu: string, lng: number, lat: number): Place => ({ name: { en, de, hu }, at: [lng, lat] });
+
+export const CA_CITY = {
+  toronto: city('Toronto', 'Toronto', 'Toronto', -79.3832, 43.6532),
+  montreal: city('Montreal', 'Montreal', 'Montréal', -73.5673, 45.5017),
+  vancouver: city('Vancouver', 'Vancouver', 'Vancouver', -123.1207, 49.2827),
+  ottawa: city('Ottawa', 'Ottawa', 'Ottawa', -75.6972, 45.4215),
+  calgary: city('Calgary', 'Calgary', 'Calgary', -114.0719, 51.0447),
+  edmonton: city('Edmonton', 'Edmonton', 'Edmonton', -113.4938, 53.5461),
+  winnipeg: city('Winnipeg', 'Winnipeg', 'Winnipeg', -97.1384, 49.8951),
+  quebec: city('Quebec City', 'Québec', 'Québec', -71.208, 46.8139),
+  halifax: city('Halifax', 'Halifax', 'Halifax', -63.5752, 44.6488),
+} satisfies Record<string, Place>;
+
+export const NORTH_CITY = {
+  oslo: city('Oslo', 'Oslo', 'Oslo', 10.7522, 59.9139),
+  stockholm: city('Stockholm', 'Stockholm', 'Stockholm', 18.0686, 59.3293),
+  helsinki: city('Helsinki', 'Helsinki', 'Helsinki', 24.9384, 60.1699),
+  copenhagen: city('Copenhagen', 'Kopenhagen', 'Koppenhága', 12.5683, 55.6761),
+  gothenburg: city('Gothenburg', 'Göteborg', 'Göteborg', 11.9746, 57.7089),
+  bergen: city('Bergen', 'Bergen', 'Bergen', 5.3221, 60.3913),
+  tromso: city('Tromsø', 'Tromsø', 'Tromsø', 18.9553, 69.6492),
+  arkhangelsk: city('Arkhangelsk', 'Archangelsk', 'Arhangelszk', 40.5152, 64.5399),
+  severodvinsk: city('Severodvinsk', 'Sewerodwinsk', 'Szeverodvinszk', 39.8302, 64.5582),
+  norilsk: city('Norilsk', 'Norilsk', 'Norilszk', 88.1893, 69.3558),
+  vorkuta: city('Vorkuta', 'Workuta', 'Vorkuta', 64.0611, 67.4974),
+} satisfies Record<string, Place>;
+
+export const EU_CITY_2 = {
+  vienna: city('Vienna', 'Wien', 'Bécs', 16.3738, 48.2082),
+  prague: city('Prague', 'Prag', 'Prága', 14.4378, 50.0755),
+  budapest: city('Budapest', 'Budapest', 'Budapest', 19.0402, 47.4979),
+  bucharest: city('Bucharest', 'Bukarest', 'Bukarest', 26.1025, 44.4268),
+  athens: city('Athens', 'Athen', 'Athén', 23.7275, 37.9838),
+  lisbon: city('Lisbon', 'Lissabon', 'Lisszabon', -9.1393, 38.7223),
+  barcelona: city('Barcelona', 'Barcelona', 'Barcelona', 2.1686, 41.3874),
+  naples: city('Naples', 'Neapel', 'Nápoly', 14.2681, 40.8518),
+  cologne: city('Cologne', 'Köln', 'Köln', 6.9603, 50.9375),
+  rotterdam: city('Rotterdam', 'Rotterdam', 'Rotterdam', 4.4777, 51.9244),
+  krakow: city('Kraków', 'Krakau', 'Krakkó', 19.945, 50.0647),
+  sofia: city('Sofia', 'Sofia', 'Szófia', 23.3219, 42.6977),
+  dublin: city('Dublin', 'Dublin', 'Dublin', -6.2603, 53.3498),
+} satisfies Record<string, Place>;
+
+export const PACIFIC_CITY = {
+  yokohama: city('Yokohama', 'Yokohama', 'Jokohama', 139.638, 35.4437),
+  nagoya: city('Nagoya', 'Nagoya', 'Nagoja', 136.9066, 35.1815),
+  sapporo: city('Sapporo', 'Sapporo', 'Szapporo', 141.3545, 43.0618),
+  fukuoka: city('Fukuoka', 'Fukuoka', 'Fukuoka', 130.4017, 33.5904),
+  kobe: city('Kobe', 'Kobe', 'Kóbe', 135.1955, 34.6901),
+  incheon: city('Incheon', 'Incheon', 'Incshon', 126.7052, 37.4563),
+  daegu: city('Daegu', 'Daegu', 'Tegu', 128.6014, 35.8714),
+  daejeon: city('Daejeon', 'Daejeon', 'Tedzson', 127.3845, 36.3504),
+  gwangju: city('Gwangju', 'Gwangju', 'Kvangdzsu', 126.8526, 35.1595),
+  sydney: city('Sydney', 'Sydney', 'Sydney', 151.2093, -33.8688),
+  melbourne: city('Melbourne', 'Melbourne', 'Melbourne', 144.9631, -37.8136),
+  brisbane: city('Brisbane', 'Brisbane', 'Brisbane', 153.0251, -27.4698),
+  perth: city('Perth', 'Perth', 'Perth', 115.8605, -31.9505),
+  adelaide: city('Adelaide', 'Adelaide', 'Adelaide', 138.6007, -34.9285),
+  canberra: city('Canberra', 'Canberra', 'Canberra', 149.13, -35.2809),
+  darwin: city('Darwin', 'Darwin', 'Darwin', 130.8456, -12.4634),
+  manila: city('Manila', 'Manila', 'Manila', 120.9842, 14.5995),
+} satisfies Record<string, Place>;
+
+export const CENTRAL_ASIA_CITY = {
+  astana: city('Astana', 'Astana', 'Asztana', 71.4491, 51.1694),
+  almaty: city('Almaty', 'Almaty', 'Almati', 76.8512, 43.222),
+  karaganda: city('Karaganda', 'Karaganda', 'Karaganda', 73.1094, 49.8047),
+  tashkent: city('Tashkent', 'Taschkent', 'Taskent', 69.2401, 41.2995),
+  bishkek: city('Bishkek', 'Bischkek', 'Biskek', 74.5698, 42.8746),
+  dushanbe: city('Dushanbe', 'Duschanbe', 'Dusanbe', 68.787, 38.5598),
+  ashgabat: city('Ashgabat', 'Aşgabat', 'Asgabat', 58.3261, 37.9601),
+} satisfies Record<string, Place>;
+
+export const MIDEAST_CITY = {
+  istanbul: city('Istanbul', 'Istanbul', 'Isztambul', 28.9784, 41.0082),
+  ankara: city('Ankara', 'Ankara', 'Ankara', 32.8597, 39.9334),
+  izmir: city('İzmir', 'Izmir', 'İzmir', 27.1428, 38.4237),
+  riyadh: city('Riyadh', 'Riad', 'Rijád', 46.6753, 24.7136),
+  jeddah: city('Jeddah', 'Dschidda', 'Dzsidda', 39.1925, 21.4858),
+  dammam: city('Dammam', 'Dammam', 'Dammám', 50.0888, 26.4207),
+  dubai: city('Dubai', 'Dubai', 'Dubaj', 55.2708, 25.2048),
+  abuDhabi: city('Abu Dhabi', 'Abu Dhabi', 'Abu-Dzabi', 54.3773, 24.4539),
+  doha: city('Doha', 'Doha', 'Doha', 51.531, 25.2854),
+  kuwait: city('Kuwait City', 'Kuwait-Stadt', 'Kuvaitváros', 47.9774, 29.3759),
+  baku: city('Baku', 'Baku', 'Baku', 49.8671, 40.4093),
+  ahvaz: city('Ahvaz', 'Ahvaz', 'Ahváz', 48.6706, 31.3183),
+  karaj: city('Karaj', 'Karadsch', 'Karadzs', 50.9391, 35.84),
+} satisfies Record<string, Place>;
+
+export const SOUTH_AM_CITY = {
+  saoPaulo: city('São Paulo', 'São Paulo', 'São Paulo', -46.6333, -23.5505),
+  rio: city('Rio de Janeiro', 'Rio de Janeiro', 'Rio de Janeiro', -43.1729, -22.9068),
+  brasilia: city('Brasília', 'Brasília', 'Brazíliaváros', -47.8919, -15.7975),
+  buenosAires: city('Buenos Aires', 'Buenos Aires', 'Buenos Aires', -58.3816, -34.6037),
+} satisfies Record<string, Place>;
+
+/** Arctic, Nordic and Canadian sites. */
+export const NORTH_SITE = {
+  andoyaAir: airBase(town('Andøya'), 16.14, 69.29),
+  evenesAir: airBase(town('Evenes'), 16.68, 68.49),
+  bodoAir: airBase(town('Bodø'), 14.37, 67.27),
+  clearRadar: radar(town('Clear, Alaska', 'Clear (Alaska)', 'Clear (Alaszka)'), -149.19, 64.29),
+  eielsonAir: airBase(town('Fairbanks'), -147.1, 64.67),
+  fortGreelyDefence: missileDefence(town('Delta Junction'), -145.73, 63.95),
+  alertGarrison: garrison(town('Alert'), -62.35, 82.5),
+  gooseBayAir: airBase(town('Goose Bay'), -60.43, 53.32),
+  coldLakeAir: airBase(town('Cold Lake'), -110.28, 54.4),
+  northBayCommand: command(town('North Bay'), -79.42, 46.35),
+  halifaxNaval: naval(CA_CITY.halifax.name, -63.58, 44.66),
+  esquimaltNaval: naval(town('Victoria, British Columbia', 'Victoria (British Columbia)', 'Victoria (Brit Columbia)'), -123.43, 48.43),
+  nagurskoyeAir: airBase(town('Nagurskoye', 'Nagurskoje', 'Nagurszkoje'), 47.66, 80.8),
+  rogachevoAir: airBase(town('Rogachevo', 'Rogatschowo', 'Rogacsovo'), 52.48, 71.62),
+  severodvinskNaval: naval(NORTH_CITY.severodvinsk.name, 39.8, 64.58),
+  tiksiAir: airBase(town('Tiksi', 'Tiksi', 'Tyiksi'), 128.9, 71.7),
+  anadyrAir: airBase(town('Anadyr', 'Anadyr', 'Anadir'), 177.74, 64.73),
+  vorkutaAir: airBase(NORTH_CITY.vorkuta.name, 63.98, 67.46),
+  /** At sea under the ice, not fixed sites. */
+  iceSvalbard: named('Submarine contact under the ice, north of Svalbard', 'U-Boot-Kontakt unter dem Eis nördlich von Spitzbergen', 'Tengeralattjáró-észlelés a jég alatt, a Spitzbergáktól északra', 18.0, 81.6),
+  iceFranzJosef: named('Submarine contact under the ice, north of Franz Josef Land', 'U-Boot-Kontakt unter dem Eis nördlich von Franz-Josef-Land', 'Tengeralattjáró-észlelés a jég alatt, a Ferenc József-földtől északra', 52.0, 82.6),
+  iceBarents: named('Submarine contact in the Barents Sea', 'U-Boot-Kontakt in der Barentssee', 'Tengeralattjáró-észlelés a Barents-tengeren', 38.0, 75.5),
+  iceBeaufort: named('Submarine contact under the ice, Beaufort Sea', 'U-Boot-Kontakt unter dem Eis der Beaufortsee', 'Tengeralattjáró-észlelés a jég alatt, a Beaufort-tengeren', -146.0, 74.8),
+  iceLaptev: named('Submarine contact under the ice, Laptev Sea', 'U-Boot-Kontakt unter dem Eis der Laptewsee', 'Tengeralattjáró-észlelés a jég alatt, a Laptyev-tengeren', 125.0, 78.5),
+} satisfies Record<string, Place>;
+
+/** Sites of Pacific allies of the United States. */
+export const PACIFIC_SITE = {
+  kureNaval: naval(town('Kure', 'Kure', 'Kure'), 132.55, 34.24),
+  chitoseAir: airBase(town('Chitose', 'Chitose', 'Csitosze'), 141.67, 42.79),
+  jinhaeNaval: naval(town('Jinhae', 'Jinhae', 'Csinhe'), 128.67, 35.14),
+  gunsanAir: airBase(town('Gunsan', 'Gunsan', 'Kunszan'), 126.62, 35.9),
+  cheongjuAir: airBase(town('Cheongju', 'Cheongju', 'Cshongdzsu'), 127.5, 36.72),
+  pineGap: named('Joint defence facility near Alice Springs', 'Gemeinsame Verteidigungsanlage bei Alice Springs', 'Közös védelmi létesítmény Alice Springs közelében', 133.74, -23.8),
+  stirlingNaval: naval(town('Rockingham'), 115.69, -32.23),
+  tindalAir: airBase(town('Katherine'), 132.38, -14.52),
+  amberleyAir: airBase(town('Ipswich, Queensland', 'Ipswich (Queensland)', 'Ipswich (Queensland)'), 152.71, -27.64),
+  subicNaval: naval(town('Subic Bay', 'Subic Bay', 'Subic-öböl'), 120.28, 14.8),
+} satisfies Record<string, Place>;
+
+/** Middle East sites; the missile bases of Türkiye and Saudi Arabia are fictional. */
+export const MIDEAST_SITE = {
+  konyaAir: airBase(town('Konya'), 32.56, 37.98),
+  eskisehirAir: airBase(town('Eskişehir'), 30.58, 39.78),
+  golcukNaval: naval(town('Gölcük'), 29.82, 40.72),
+  sivasMissile: missileBase(town('Sivas', 'Sivas', 'Szivasz'), 37.0, 39.75),
+  watahMissile: missileBase(town('Al-Watah', 'Al-Watah', 'al-Vatah'), 44.75, 24.0),
+  kharjAir: airBase(town('Al-Kharj', 'Al-Chardsch', 'al-Hardzs'), 47.58, 24.06),
+  khamisAir: airBase(town('Khamis Mushait', 'Chamis Muschait', 'Hamisz Musajt'), 42.8, 18.3),
+  jubailNaval: naval(town('Jubail', 'Dschubail', 'Dzsubail'), 49.66, 27.0),
+  dhafraAir: airBase(MIDEAST_CITY.abuDhabi.name, 54.55, 24.25),
+  rasTanura: named('Oil terminal at Ras Tanura', 'Ölterminal Ras Tanura', 'Ras Tanura-i olajterminál', 50.16, 26.64),
+} satisfies Record<string, Place>;
+
+/** South Atlantic sites; Brazil's missile submarines are fictional. */
+export const SOUTH_SITE = {
+  itaguaiNaval: naval(town('Itaguaí'), -43.84, -22.93),
+  anapolisAir: airBase(town('Anápolis'), -48.96, -16.23),
+  aramarNuclear: nuclear(town('Iperó'), -47.69, -23.4),
+  rioGallegosAir: airBase(town('Río Gallegos'), -69.31, -51.61),
+  mountPleasantAir: airBase(town('Mount Pleasant, Falkland Islands', 'Mount Pleasant (Falklandinseln)', 'Mount Pleasant (Falkland-szigetek)'), -58.45, -51.82),
+  ascensionAir: airBase(town('Wideawake, Ascension Island', 'Wideawake (Ascension)', 'Wideawake (Ascension-sziget)'), -14.39, -7.97),
+} satisfies Record<string, Place>;
