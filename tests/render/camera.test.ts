@@ -69,6 +69,35 @@ describe('CameraDirector', () => {
     expect(flights).toEqual([{ center: [10, 50], zoom: 4, durationSec: 3 }]);
   });
 
+  it('reports take-over changes (once per change) so the UI can offer "follow scenario camera"', () => {
+    const { deck, userMoves } = fakeDeck();
+    const cam = new CameraDirector(deck, meta);
+    const seen: boolean[] = [];
+    const off = cam.onTakeoverChange((v) => seen.push(v));
+    userMoves();
+    userMoves(); // a continuing drag reports no new change
+    expect(seen).toEqual([true]);
+    cam.resume();
+    expect(seen).toEqual([true, false]);
+    cam.resume(); // already following
+    expect(seen).toEqual([true, false]);
+    off();
+    userMoves();
+    expect(seen).toEqual([true, false]);
+  });
+
+  it('resume(t) on restart flies to the camera event in force at t, and the following seek does not jump again', () => {
+    const { deck, flights, userMoves } = fakeDeck();
+    const cam = new CameraDirector(deck, meta);
+    cam.update(120);
+    userMoves();
+    cam.resume(60);
+    expect(flights.at(-1)).toEqual({ center: [0, 0], zoom: 2, durationSec: 2 });
+    const n = flights.length;
+    cam.update(60, true);
+    expect(flights).toHaveLength(n);
+  });
+
   it('dispose() removes its user-interaction listener', () => {
     const { deck, listeners, userMoves } = fakeDeck();
     const cam = new CameraDirector(deck, meta);

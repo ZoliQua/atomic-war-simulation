@@ -22,20 +22,26 @@ export class CameraDirector {
   private lastT: number | null = null;
   private applied: CameraEvent | null = null;
   private readonly offInteract: () => void;
+  private readonly takeoverListeners = new Set<(tookOver: boolean) => void>();
 
   constructor(
     private readonly deck: DeckHandle,
     meta: ScenarioEvent[],
   ) {
     this.events = meta.filter((e): e is CameraEvent => e.kind === 'camera').sort((a, b) => a.t - b.t);
-    this.offInteract = deck.onUserInteract(() => {
-      this.userTookOver = true;
-    });
+    this.offInteract = deck.onUserInteract(() => this.setTookOver(true));
+  }
+
+  /** Called with the new value whenever `userTookOver` changes (user moved the map / `resume()`). Returns an unsubscribe. */
+  onTakeoverChange(cb: (tookOver: boolean) => void): () => void {
+    this.takeoverListeners.add(cb);
+    return () => this.takeoverListeners.delete(cb);
   }
 
   /** Unsubscribes from the map's user-interaction events; call before replacing this director. */
   dispose(): void {
     this.offInteract();
+    this.takeoverListeners.clear();
   }
 
   /** `seeked`: the move came from an explicit seek, so jump even if it looks like a playback step. */
@@ -49,11 +55,21 @@ export class CameraDirector {
     this.go(target, playing ? target.durationSec : 0);
   }
 
-  resume(): void {
-    this.userTookOver = false;
-    const target = this.lastT === null ? null : this.latestAt(this.lastT);
+  /**
+   * Hands the camera back to the scenario: flies to the camera event in force at `atT` (default: the last updated
+   * time). Pass the seek target when resuming as part of a seek (e.g. Restart), so the seek itself does not jump again.
+   */
+  resume(atT: number | null = this.lastT): void {
+    this.setTookOver(false);
+    const target = atT === null ? null : this.latestAt(atT);
     if (target) this.go(target, Math.max(RESUME_MIN_SEC, target.durationSec));
     else this.applied = null;
+  }
+
+  private setTookOver(v: boolean): void {
+    if (this.userTookOver === v) return;
+    this.userTookOver = v;
+    for (const cb of [...this.takeoverListeners]) cb(v);
   }
 
   private go(e: CameraEvent, durationSec: number): void {
