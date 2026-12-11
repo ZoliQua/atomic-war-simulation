@@ -77,6 +77,8 @@ export interface AppHandle {
   onPick(cb: (layerId: string, object: unknown) => boolean): () => void;
   /** Current top-bar mode. */
   mode(): AppMode;
+  /** Switches the top-bar mode as if the viewer had picked it. */
+  setMode(m: AppMode): void;
   /**
    * Subscribes to the "Playback | Decision" mode: `cb` runs immediately with the current mode, then after every
    * switch (after the app has swapped the left panel). Returns an unsubscribe. This is the hook for the Decision
@@ -592,6 +594,7 @@ export function startApp(root: HTMLElement): AppHandle {
       };
     },
     mode: () => mode,
+    setMode,
     onMode(cb) {
       modeListeners.add(cb);
       cb(mode, handle);

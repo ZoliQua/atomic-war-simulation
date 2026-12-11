@@ -62,6 +62,9 @@ export interface DecisionController {
   stop(): void;
   readonly decisions: Decision[];
   readonly run: GameRun | null;
+  /** Id and player side of the current (or last started) run; null when stopped. */
+  readonly crisisId: string | null;
+  readonly sideId: string | null;
 }
 
 /** 10x while any warhead is in flight or launches within the next 10 sim-minutes, else 60x. Allocation-free. */
@@ -254,6 +257,12 @@ export function createDecisionController(app: Pick<AppHandle, 'showScenario' | '
     },
     get run() {
       return run;
+    },
+    get crisisId() {
+      return crisis?.id ?? null;
+    },
+    get sideId() {
+      return crisis ? sideId : null;
     },
   };
 }

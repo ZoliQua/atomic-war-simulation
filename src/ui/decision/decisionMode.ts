@@ -1,7 +1,12 @@
 // Decision mode shell: crisis panel (left), decision dialog (over the map), target picker (left, while picking),
 // one shared casualty session, all bound to the game controller and the top-bar mode switch.
 import type { Layer } from '@deck.gl/core';
+import { mildestPath, adversaryEscalated } from '../../decision/autoplay';
+import { getCrisis } from '../../decision/crises';
 import type { GameRun, Decision } from '../../decision/types';
+import { expandScenario } from '../../sim/expand';
+import { computeState } from '../../sim/timeline';
+import type { CasualtyResult, ExpandedScenario, Stats } from '../../sim/types';
 import { onLocaleChange } from '../../i18n';
 import { DECISION_SITES_LAYER_ID, type SiteMarker } from '../../render/decisionLayers';
 import { createCasualtySession, type CasualtySession } from '../../workers/casualtySession';
@@ -11,6 +16,7 @@ import { h } from '../dom';
 import { createDecisionController, type DecisionController } from './controller';
 import { createCrisisPanel } from './crisisPanel';
 import { createDecisionDialog, type DecisionDialog } from './decisionDialog';
+import { createReviewPanel } from './reviewPanel';
 import { createTargetPicker, type TargetPicker } from './targetPicker';
 
 export interface DecisionModeEnv {
@@ -33,6 +39,11 @@ export function mountDecisionMode(app: AppHandle, env: DecisionModeEnv): Decisio
   let session: CasualtySession | null = null;
   const sess = (): CasualtySession => (session ??= (env.createSession ?? createCasualtySession)());
   const countdown = createCountdown();
+  /** The latest casualty result per scenario object: the review reuses the run's own result when it is still the newest. */
+  let lastResult: { scenario: object; x: ExpandedScenario; res: CasualtyResult } | null = null;
+  const finalStats = (x: ExpandedScenario, res: CasualtyResult): Stats => computeState(x, res, x.scenario.durationSec).stats;
+  /** Bumped when a review is left or superseded: a late comparison result is then dropped. */
+  let reviewToken = 0;
 
   /** Current picker layers; the provider hands out this same array until the picker replaces it. */
   let pickerLayers: Layer[] = [];
@@ -46,7 +57,15 @@ export function mountDecisionMode(app: AppHandle, env: DecisionModeEnv): Decisio
   const panel = h('div', 'dm', {}, [pickerHost, crisisPanel.el]);
 
   const controller = createDecisionController(app, {
-    session: { compute: (x, onProgress) => sess().compute(x, onProgress) },
+    session: {
+      compute: (x, onProgress) =>
+        sess()
+          .compute(x, onProgress)
+          .then((res) => {
+            lastResult = { scenario: x.scenario, x, res };
+            return res;
+          }),
+    },
     dialog: (hooks) => {
       const d = createDecisionDialog({ countdown, noLimit: loadNoLimit, ...hooks, cue: env.cue });
       env.host.append(d.el);
@@ -89,9 +108,79 @@ export function mountDecisionMode(app: AppHandle, env: DecisionModeEnv): Decisio
       };
     },
     countdown,
-    onRunning: (id) => crisisPanel.setRunning(id),
-    onEnded: (run, decisions) => env.onEnded?.(run, decisions),
+    onRunning: (id) => {
+      crisisPanel.setRunning(id);
+      if (id) leaveReview(); // a new run started (e.g. "Play again")
+    },
+    onEnded: (run, decisions) => {
+      showReview(run, decisions);
+      env.onEnded?.(run, decisions);
+    },
   });
+
+  // The review replaces the crisis list in the left panel; the map and the timeline stay free.
+  const review = createReviewPanel({
+    onReplay: () => {
+      const { crisisId, sideId } = controller;
+      if (crisisId && sideId) controller.start(crisisId, sideId);
+    },
+    onOpenScenario: (id) => {
+      reviewToken++;
+      controller.stop();
+      app.setMode('playback');
+      app.loadScenario(id).catch((err: unknown) => console.error(err));
+    },
+    onClose: () => leaveReview(),
+    onBack: () => {
+      controller.stop();
+      leaveReview();
+    },
+  });
+
+  function leaveReview(): void {
+    reviewToken++;
+    review.close();
+    if (app.mode() === 'decision') app.setLeftPanel(panel);
+  }
+
+  function showReview(run: GameRun, decisions: Decision[]): void {
+    const crisisId = controller.crisisId;
+    const crisis = crisisId ? getCrisis(crisisId) : undefined;
+    const sideId = controller.sideId;
+    if (!crisis || !sideId || app.mode() !== 'decision') return;
+    const my = ++reviewToken;
+    const x = expandScenario(run.scenario);
+    const base = { points: run.points, decisions, adversaryLevels: run.adversaryLevels, scenarioId: crisis.scenarioId };
+    const stale = (): boolean => my !== reviewToken;
+    const mild = mildestPath(crisis, sideId);
+    const mx = expandScenario(mild.run.scenario);
+    const escalated = adversaryEscalated(mild.run);
+    const withFinal = (final: Stats): void => {
+      review.show({ ...base, final, comparison: null });
+      app.setLeftPanel(review.el);
+      // The comparison runs after the main result, in the same (supersede-safe) session.
+      sess()
+        .compute(mx)
+        .then(
+          (res) => {
+            if (!stale()) review.show({ ...base, final, comparison: { deaths: finalStats(mx, res).deaths, escalated } });
+          },
+          () => {
+            if (!stale()) review.show({ ...base, final, comparison: null, comparisonUnavailable: true });
+          },
+        );
+    };
+    if (lastResult && lastResult.scenario === run.scenario) withFinal(finalStats(lastResult.x, lastResult.res));
+    else
+      sess()
+        .compute(x)
+        .then(
+          (res) => {
+            if (!stale()) withFinal(finalStats(x, res));
+          },
+          () => undefined,
+        );
+  }
 
   const offMode = app.onMode((m) => {
     if (m === 'decision') {
@@ -99,12 +188,15 @@ export function mountDecisionMode(app: AppHandle, env: DecisionModeEnv): Decisio
       offLayers ??= app.addLayers(() => pickerLayers);
     } else {
       controller.stop();
+      reviewToken++;
+      review.close();
       offLayers?.();
       offLayers = null;
     }
   });
   const offLocale = onLocaleChange(() => {
     crisisPanel.relabel();
+    review.relabel();
     dialog?.relabel();
     picker?.relabel();
   });
@@ -117,6 +209,7 @@ export function mountDecisionMode(app: AppHandle, env: DecisionModeEnv): Decisio
       controller.stop();
       offLayers?.();
       offLayers = null;
+      reviewToken++;
       dialog?.el.remove();
       session?.dispose();
       session = null;

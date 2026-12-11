@@ -1,0 +1,112 @@
+// End-of-run review (left panel): one row per decision point, the final counters and a neutral comparison with the
+// mildest path (hold at every point). No score, grade or verdict; numbers only.
+import { comparisonText } from '../../decision/autoplay';
+import { LEVELS } from '../../decision/ladder';
+import type { Decision, DecisionPoint, Level } from '../../decision/types';
+import { fmtDuration, fmtNumber, t } from '../../i18n';
+import type { Stats } from '../../sim/types';
+import { h } from '../dom';
+
+export interface ReviewData {
+  points: DecisionPoint[];
+  decisions: Decision[];
+  adversaryLevels: Level[];
+  final: Stats;
+  /** Mildest path totals; null while computing. */
+  comparison: { deaths: number; escalated: boolean } | null;
+  /** The comparison failed: show the sentence without a number. */
+  comparisonUnavailable?: boolean;
+  /** Mode A scenario of this crisis. */
+  scenarioId: string;
+}
+
+export interface ReviewPanel {
+  readonly el: HTMLElement;
+  show(r: ReviewData): void;
+  relabel(): void;
+  close(): void;
+}
+
+const levelName = (l: Level): string => t(`decision.level.${LEVELS[l]!.key}`);
+
+export function createReviewPanel(opts: {
+  onReplay(): void;
+  onOpenScenario(scenarioId: string): void;
+  /** Leaves the review open-ended: timeline free to seek. */
+  onClose(): void;
+  /** Back to the crisis list (the caller also stops the run). */
+  onBack?(): void;
+}): ReviewPanel {
+  const el = h('div', 'rv');
+  el.hidden = true;
+  let data: ReviewData | null = null;
+
+  const btn = (act: string, onClick: () => void, cls = 'rv-btn'): HTMLButtonElement => {
+    const b = h('button', cls, { type: 'button', 'data-act': act });
+    b.addEventListener('click', onClick);
+    return b;
+  };
+
+  function render(): void {
+    const r = data;
+    if (!r) return;
+    const rows = r.points.map((p, i) => {
+      const d = r.decisions[i];
+      const a = r.adversaryLevels[i];
+      return h('li', 'rv-row', {}, [
+        h('span', 'rv-t', {}, [fmtDuration(p.t)]),
+        h('span', 'rv-you', {}, [`${t('review.you')}: ${d ? levelName(d.level) : '–'}`]),
+        a === undefined ? null : h('span', 'rv-adv', {}, [`${t('review.adversary')}: ${levelName(a)}`]),
+      ]);
+    });
+    let cmp: string;
+    if (r.comparison) {
+      const c = comparisonText({ deaths: r.final.deaths }, r.comparison);
+      cmp = t(c.key, { mild: fmtNumber(Math.round(c.params.mild!)), mine: fmtNumber(Math.round(c.params.mine!)) });
+    } else cmp = r.comparisonUnavailable ? t('review.unavailable') : t('review.computing');
+    const stat = (k: string, v: number): HTMLElement =>
+      h('div', 'rv-stat', {}, [h('span', 'rv-stat-k', {}, [t(k)]), h('span', 'rv-stat-v', {}, [fmtNumber(Math.round(v))])]);
+    const scrub = btn('scrub', () => {
+      close();
+      opts.onClose();
+    });
+    scrub.textContent = t('review.scrub');
+    const watch = btn('watch', () => opts.onOpenScenario(r.scenarioId));
+    watch.textContent = t('review.watch');
+    const replay = btn('replay', () => opts.onReplay());
+    replay.textContent = t('review.replay');
+    const back = btn('back', () => opts.onBack?.());
+    back.textContent = t('review.back');
+    el.replaceChildren(
+      h('section', 'pn-section', {}, [
+        h('h2', 'pn-heading', {}, [t('review.heading')]),
+        h('p', 'cp-intro', {}, [t('review.intro')]),
+        h('ol', 'rv-rows', {}, rows),
+        h('h3', 'rv-sub', {}, [t('review.final')]),
+        h('div', 'rv-stats', {}, [
+          stat('stats.deaths', r.final.deaths),
+          stat('stats.injured', r.final.injured),
+          stat('stats.detonations', r.final.detonations),
+        ]),
+        h('h3', 'rv-sub', {}, [t('review.compareHeading')]),
+        h('p', 'rv-compare', {}, [cmp]),
+        h('div', 'rv-actions', {}, [scrub, watch, replay, back]),
+      ]),
+    );
+  }
+
+  function close(): void {
+    el.hidden = true;
+  }
+
+  return {
+    el,
+    show(r) {
+      data = r;
+      el.hidden = false;
+      render();
+    },
+    relabel: render,
+    close,
+  };
+}

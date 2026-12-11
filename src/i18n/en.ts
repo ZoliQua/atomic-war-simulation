@@ -288,6 +288,18 @@ export const en = {
     },
   },
   review: {
+    heading: 'Review of your game',
+    intro: 'Each decision point, your choice and the answer that followed.',
+    you: 'You',
+    adversary: 'Adversary',
+    final: 'At the end',
+    compareHeading: 'Compared with holding at every point',
+    computing: 'Computing the comparison…',
+    unavailable: 'The comparison could not be computed.',
+    scrub: 'Scrub through your game',
+    watch: 'Watch the scripted scenario',
+    replay: 'Play again',
+    back: 'Back to crises',
     compare: {
       calm: 'On this path: {mild} deaths. On your path: {mine}.',
       escalated: 'On this path there was escalation too: {mild} deaths. On your path: {mine}.',

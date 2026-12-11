@@ -290,6 +290,18 @@ export const hu: Dict = {
     },
   },
   review: {
+    heading: 'A játék áttekintése',
+    intro: 'Minden döntési pont, az Ön választása és a rá adott válasz.',
+    you: 'Ön',
+    adversary: 'Ellenfél',
+    final: 'A végén',
+    compareHeading: 'Összevetés azzal, ha minden ponton vár',
+    computing: 'Az összevetés számítása…',
+    unavailable: 'Az összevetést nem sikerült kiszámítani.',
+    scrub: 'Végigpörgetés a játékon',
+    watch: 'A forgatókönyv megtekintése',
+    replay: 'Újrajátszás',
+    back: 'Vissza a válságokhoz',
     compare: {
       calm: 'Ezen az úton: {mild} halott. Az Ön útján: {mine}.',
       escalated: 'Ezen az úton is volt eszkaláció: {mild} halott. Az Ön útján: {mine}.',

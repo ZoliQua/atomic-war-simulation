@@ -1,0 +1,91 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { de } from '../../src/i18n/de';
+import { en } from '../../src/i18n/en';
+import { hu } from '../../src/i18n/hu';
+import { setLocale } from '../../src/i18n';
+import type { DecisionPoint } from '../../src/decision/types';
+import { createReviewPanel, type ReviewData } from '../../src/ui/decision/reviewPanel';
+
+const BANNED = /win|lose|success|fail|better|worse|score|grade|victory|gewonnen|verloren|besser|schlechter|nyert|vesztett|jobb|rosszabb/i;
+const collect = (n: unknown, out: string[] = []): string[] => {
+  if (typeof n === 'string') out.push(n);
+  else if (n && typeof n === 'object') for (const v of Object.values(n)) collect(v, out);
+  return out;
+};
+
+const pt = (index: number, t: number): DecisionPoint => ({
+  index,
+  t,
+  timeSec: 60,
+  prompt: { en: 'p', de: 'p', hu: 'p' },
+  levels: [0, 1, 2],
+  incoming: 0,
+});
+const data = (over: Partial<ReviewData> = {}): ReviewData => ({
+  points: [pt(0, 3600), pt(1, 7200)],
+  decisions: [{ level: 1 }, { level: 0 }],
+  adversaryLevels: [0, 2],
+  final: { detonations: 3, megatons: 0.1, deaths: 1234, injured: 99, affected: 5 },
+  comparison: null,
+  scenarioId: 'india-pakistan',
+  ...over,
+});
+const mk = () => {
+  const o = { onReplay: vi.fn(), onOpenScenario: vi.fn(), onClose: vi.fn(), onBack: vi.fn() };
+  return { o, p: createReviewPanel(o) };
+};
+afterEach(() => setLocale('en'));
+
+describe('review panel', () => {
+  it('has one row per decision with both levels', () => {
+    const { p } = mk();
+    p.show(data());
+    const rows = p.el.querySelectorAll('.rv-row');
+    expect(rows).toHaveLength(2);
+    expect(rows[0]!.textContent).toContain('T+01:00:00');
+    expect(rows[0]!.textContent).toContain('Raise alert');
+    expect(rows[0]!.textContent).toContain('Hold');
+    expect(rows[1]!.textContent).toContain('Demonstration');
+  });
+  it('shows final counters', () => {
+    const { p } = mk();
+    p.show(data());
+    expect(p.el.textContent).toContain('1,234');
+  });
+  it('comparison: computing, then calm/escalated text, or unavailable', () => {
+    const { p } = mk();
+    p.show(data());
+    expect(p.el.querySelector('.rv-compare')!.textContent).toContain('…');
+    p.show(data({ comparison: { deaths: 500, escalated: false } }));
+    expect(p.el.querySelector('.rv-compare')!.textContent).toContain('On this path: 500 deaths. On your path: 1,234.');
+    p.show(data({ comparison: { deaths: 500, escalated: true } }));
+    expect(p.el.querySelector('.rv-compare')!.textContent).toContain('escalation too');
+    p.show(data({ comparisonUnavailable: true }));
+    expect(p.el.querySelector('.rv-compare')!.textContent).not.toMatch(/\d/);
+    expect(p.el.querySelector('.rv-compare')!.textContent).not.toContain('…');
+  });
+  it('buttons call the callbacks', () => {
+    const { o, p } = mk();
+    p.show(data());
+    const btn = (k: string) => p.el.querySelector<HTMLButtonElement>(`button[data-act="${k}"]`)!;
+    btn('watch').click();
+    expect(o.onOpenScenario).toHaveBeenCalledWith('india-pakistan');
+    btn('replay').click();
+    expect(o.onReplay).toHaveBeenCalled();
+    btn('scrub').click();
+    expect(o.onClose).toHaveBeenCalledTimes(1);
+    btn('back').click();
+    expect(o.onBack).toHaveBeenCalled();
+  });
+  it('relabels on locale change', () => {
+    const { p } = mk();
+    p.show(data());
+    setLocale('de');
+    p.relabel();
+    expect(p.el.textContent).toContain('Alarmstufe');
+  });
+  it('has no evaluative words in review.* (EN/DE/HU)', () => {
+    for (const d of [en, de, hu]) for (const s of collect((d as unknown as { review: unknown }).review)) expect(s).not.toMatch(BANNED);
+  });
+});

@@ -290,6 +290,18 @@ export const de: Dict = {
     },
   },
   review: {
+    heading: 'Rückblick auf Ihr Spiel',
+    intro: 'Jeder Entscheidungspunkt, Ihre Wahl und die darauf folgende Antwort.',
+    you: 'Sie',
+    adversary: 'Gegenseite',
+    final: 'Am Ende',
+    compareHeading: 'Im Vergleich dazu, an jedem Punkt abzuwarten',
+    computing: 'Der Vergleich wird berechnet…',
+    unavailable: 'Der Vergleich konnte nicht berechnet werden.',
+    scrub: 'Durch Ihr Spiel scrubben',
+    watch: 'Das vorgegebene Szenario ansehen',
+    replay: 'Noch einmal spielen',
+    back: 'Zurück zu den Krisen',
     compare: {
       calm: 'Auf diesem Verlauf: {mild} Tote. Auf Ihrem Verlauf: {mine}.',
       escalated: 'Auch auf diesem Verlauf kam es zur Eskalation: {mild} Tote. Auf Ihrem Verlauf: {mine}.',
