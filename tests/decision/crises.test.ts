@@ -19,9 +19,11 @@ function texts(x: unknown, out: unknown[] = []): unknown[] {
 const validLngLat = (p: readonly number[]) => p.length === 2 && Math.abs(p[0]!) <= 180 && Math.abs(p[1]!) <= 90;
 
 describe('crisis registry', () => {
-  it('lists the two crises and looks them up by id', () => {
-    expect(CRISES.map((c) => c.id)).toEqual(['false-alarm', 'india-pakistan']);
+  it('lists the four crises in order and looks them up by id', () => {
+    expect(CRISES).toHaveLength(4);
+    expect(CRISES.map((c) => c.id)).toEqual(['false-alarm', 'india-pakistan', 'taiwan-strait', 'nato-russia']);
     expect(getCrisis('india-pakistan')).toBe(CRISES[1]);
+    expect(getCrisis('nato-russia')).toBe(CRISES[3]);
     expect(getCrisis('nope')).toBeUndefined();
   });
 });
