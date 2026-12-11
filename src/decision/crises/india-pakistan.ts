@@ -58,7 +58,7 @@ const india: CrisisSide = {
     // K-15 class sea-launched missile (about 700 km) from the Arabian Sea.
     { id: 'k15', kind: 'slbm', maxRangeKm: 700, yields: [12], from: [PATROL.indiaArabianSea] },
   ],
-  // Open Arabian Sea off Gujarat: uninhabited water in India's exclusive economic zone.
+  // Open Arabian Sea off Gujarat: open ocean, uninhabited, off the Indian coast.
   demoSite: [68.0, 19.0],
   doctrine: {
     // 3 (limited): India's 2003 doctrine is no first use, so it does not cross the nuclear line until struck.
@@ -88,7 +88,7 @@ const pakistan: CrisisSide = {
     // Babur class sea-launched cruise missile (about 450 km) from the Arabian Sea.
     { id: 'babur', kind: 'cruise', maxRangeKm: 450, yields: [12], from: [PATROL.pakistanArabianSea] },
   ],
-  // Arabian Sea south of the Makran coast: uninhabited water in Pakistan's exclusive economic zone.
+  // Arabian Sea south of the Makran coast: open ocean, uninhabited, off the Pakistani coast.
   demoSite: [64.0, 23.0],
   doctrine: {
     // 2 (demonstration): "full-spectrum deterrence", with an explicit first-use option against a conventional invasion.

@@ -99,11 +99,24 @@ describe('pickToLaunch', () => {
 });
 
 describe('demoLaunch', () => {
-  it('uses the smallest yield of the first weapon in range, air burst', () => {
-    const s = side([weapon({ id: 'far', maxRangeKm: 10 }), weapon({ id: 'ok', yields: [40, 5, 12] })]);
+  it('uses the smallest yield across all weapons in range, air burst', () => {
+    const s = side([weapon({ id: 'far', maxRangeKm: 10, yields: [1] }), weapon({ id: 'ok', yields: [40, 5, 12] })]);
     const ev = demoLaunch(s, 7);
     expect(ev.kind === 'launch' && ev.yieldKt).toBe(5);
     expect(ev.kind === 'launch' && ev.burst).toBe('air');
     expect(ev.t).toBe(7);
+  });
+
+  it('prefers a smaller yield from a later weapon over a larger one listed first', () => {
+    const s = side([weapon({ id: 'icbm', kind: 'missile', yields: [300] }), weapon({ id: 'slbm', kind: 'slbm', yields: [100] })]);
+    const ev = demoLaunch(s, 0);
+    expect(ev.kind === 'launch' && ev.yieldKt).toBe(100);
+    expect(ev.kind === 'launch' && ev.carrier).toBe('slbm');
+  });
+
+  it('on equal yields uses the first weapon in list order', () => {
+    const s = side([weapon({ id: 'a', kind: 'slbm', yields: [50] }), weapon({ id: 'b', kind: 'cruise', yields: [50] })]);
+    const ev = demoLaunch(s, 0);
+    expect(ev.kind === 'launch' && ev.carrier).toBe('slbm');
   });
 });

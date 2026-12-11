@@ -58,9 +58,14 @@ export function pickToLaunch(side: CrisisSide, p: StrikePick, t: number): Scenar
   return launchFrom(side, w, site.place.at, p.yieldKt, p.burst, t, site.place.name);
 }
 
-/** Demonstration shot: smallest yield of the first weapon in range of `demoSite`, air burst. */
+/** Demonstration shot: the smallest yield across all of the side's weapons in range of `demoSite` (ties go to the
+ * first weapon in list order), air burst. */
 export function demoLaunch(side: CrisisSide, t: number): ScenarioEvent {
-  const w = weaponsInRange(side.weapons, side.demoSite)[0];
-  if (!w) throw new Error('no weapon in range of the demonstration site');
-  return launchFrom(side, w, side.demoSite, Math.min(...w.yields), 'air', t);
+  let best: { w: Weapon; kt: number } | undefined;
+  for (const w of weaponsInRange(side.weapons, side.demoSite)) {
+    const kt = Math.min(...w.yields);
+    if (!best || kt < best.kt) best = { w, kt };
+  }
+  if (!best) throw new Error('no weapon in range of the demonstration site');
+  return launchFrom(side, best.w, side.demoSite, best.kt, 'air', t);
 }

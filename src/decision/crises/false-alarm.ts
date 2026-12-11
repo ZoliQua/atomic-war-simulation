@@ -61,7 +61,7 @@ const usa: CrisisSide = {
     // Trident II class from three patrol areas; W76/W88-class yields (FAS).
     { id: 'slbm', kind: 'slbm', maxRangeKm: 12000, yields: [90, 455], from: [PATROL.usAtlantic, PATROL.usNorwegianSea, PATROL.usPacific] },
   ],
-  // Open Pacific west of California: uninhabited water inside the US exclusive economic zone.
+  // Open Pacific west of California: open ocean, uninhabited, off the US coast.
   demoSite: [-135.0, 36.0],
   doctrine: {
     // 3 (limited): the US declares nuclear use only in "extreme circumstances" (2022 Nuclear Posture Review) but keeps flexible, limited options.
@@ -92,7 +92,7 @@ const russia: CrisisSide = {
     // Bulava / Sineva class from the Barents and Okhotsk Seas.
     { id: 'slbm', kind: 'slbm', maxRangeKm: 8300, yields: [100, 455], from: [PATROL.ruBarentsSea, PATROL.ruOkhotsk] },
   ],
-  // Open Barents Sea north-east of Murmansk: uninhabited water in the Russian exclusive economic zone.
+  // Open Barents Sea north-east of Murmansk: open ocean, uninhabited, off the Russian coast.
   demoSite: [42.0, 73.0],
   doctrine: {
     // 2 (demonstration): the 2020 and 2024 doctrine texts allow nuclear use in response to conventional attacks that threaten the state.
@@ -157,9 +157,9 @@ export const falseAlarmCrisis: Crisis = {
               'Éjszaka, moszkvai idő szerint. Rutinügyelet a korai előrejelző központban.',
             )
           : L(
-              'Late evening, Colorado. A routine watch at the early-warning centre.',
-              'Später Abend, Colorado. Eine Routineschicht im Frühwarnzentrum.',
-              'Késő este, Colorado. Rutinügyelet a korai előrejelző központban.',
+              'Early evening, Colorado. A routine watch at the early-warning centre.',
+              'Früher Abend, Colorado. Eine Routineschicht im Frühwarnzentrum.',
+              'Kora este, Colorado. Rutinügyelet a korai előrejelző központban.',
             ),
       },
       { kind: 'log', t: 120, severity: 'warn', text: ALARM },
