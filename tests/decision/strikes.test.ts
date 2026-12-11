@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CITY_POINTS, cityCount, demoLaunch, fullStrikePlan, pickToLaunch, weaponsInRange } from '../../src/decision/strikes';
 import type { CrisisSide, Weapon } from '../../src/decision/types';
 import { indiaPakistan } from '../../src/scenarios/india-pakistan';
-import { SITE } from '../../src/scenarios/places';
+import { EU_CITY_2, SITE } from '../../src/scenarios/places';
 import type { ScenarioEvent } from '../../src/sim/types';
 
 const launchesOf = (evs: ScenarioEvent[], actor: string) => evs.filter((e) => e.kind === 'launch' && e.actor === actor);
@@ -49,6 +49,10 @@ describe('cityCount', () => {
   it('counts cities hit by the India plan', () => {
     expect(CITY_POINTS.length).toBeGreaterThan(50);
     expect(cityCount(fullStrikePlan(indiaPakistan, 'india'))).toBeGreaterThan(0);
+  });
+  it('counts cities from numbered exports such as EU_CITY_2 (Vienna)', () => {
+    const ev: ScenarioEvent = { kind: 'launch', t: 0, actor: 'x', carrier: 'icbm', from: [0, 0], to: { at: EU_CITY_2.vienna.at }, yieldKt: 100, burst: 'air' };
+    expect(cityCount([ev])).toBe(1);
   });
   it('is 0 for a base far from any city (sargodhaAir is ~3 km from Sargodha city, so it counts as 1)', () => {
     const s = side([weapon()]);

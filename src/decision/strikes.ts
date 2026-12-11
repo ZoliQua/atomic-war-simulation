@@ -10,12 +10,13 @@ const CITY_RADIUS_KM = 15;
 
 type LaunchEvent = Extract<ScenarioEvent, { kind: 'launch' }>;
 
-/** Every city centre in places.ts: `CITY` and every export whose name ends in `_CITY`. */
+/** Every city centre in places.ts: `CITY` and every `*_CITY` / `*_CITY_<n>` export. */
 export const CITY_POINTS: readonly LngLat[] = Object.entries(PLACES)
-  .filter(([name]) => name === 'CITY' || name.endsWith('_CITY'))
+  .filter(([name]) => /^CITY$|_CITY(_\d+)?$/.test(name))
   .flatMap(([, group]) => Object.values(group as Record<string, PLACES.Place>).map((p) => p.at));
 
-/** The actor's launch events, re-timed so the first is at t = 0. Throws if there are none. */
+/** Only `launch` events are kept; salvo events are ignored because scenarios emit per-warhead launches.
+ * The actor's launch events, re-timed so the first is at t = 0. Throws if there are none. */
 export function fullStrikePlan(s: Scenario, actorId: string): ScenarioEvent[] {
   const launches = s.events.filter((e): e is LaunchEvent => e.kind === 'launch' && e.actor === actorId);
   if (launches.length === 0) throw new Error(`fullStrikePlan: actor "${actorId}" has no launch events in ${s.id}`);
