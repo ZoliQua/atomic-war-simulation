@@ -293,6 +293,12 @@ export const en = {
         extended: '{actor} answers with an extended strike on military targets. Warheads: {n}.',
         full: '{actor} launches a full nuclear strike. Warheads: {n}.',
       },
+      end: {
+        ceasefire: 'Neither side has escalated at two consecutive decision points. The crisis passes into a ceasefire.',
+        exchange: 'The last warheads have detonated. No further decisions follow.',
+        rounds: 'No further decision point follows. The crisis remains unresolved.',
+        time: 'The modelled period has ended. The crisis remains unresolved.',
+      },
     },
   },
   review: {
@@ -308,6 +314,12 @@ export const en = {
     watch: 'Watch the scripted scenario',
     replay: 'Play again',
     back: 'Back to crises',
+    end: {
+      ceasefire: 'The run ended in a ceasefire: neither side escalated at two consecutive decision points.',
+      exchange: 'The run ended in a nuclear exchange.',
+      rounds: 'The run ended after the last decision point, with the crisis unresolved.',
+      time: 'The run ended when the modelled period ran out, with the crisis unresolved.',
+    },
     compare: {
       calm: 'On this path: {mild} deaths. On your path: {mine}.',
       escalated: 'On this path there was escalation too: {mild} deaths. On your path: {mine}.',

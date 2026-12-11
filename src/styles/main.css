@@ -1618,6 +1618,13 @@ button:focus-visible,
   display: none;
 }
 
+.rv-end {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
 .rv-rows {
   margin: 0 0 12px;
   padding: 0;

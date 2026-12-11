@@ -4,6 +4,7 @@ import type { Decision, StrikePick } from '../../src/decision/types';
 import { SITE } from '../../src/scenarios/places';
 import { expandScenario } from '../../src/sim/expand';
 import type { ScenarioEvent } from '../../src/sim/types';
+import { en } from '../../src/i18n/en';
 import { makeCrisis } from '../fixtures/crisis';
 
 type Launch = Extract<ScenarioEvent, { kind: 'launch' }>;
@@ -61,6 +62,44 @@ describe('playGame', () => {
     expect(run.adversaryLevels).toEqual([0, 0]);
     expect(launches(run.scenario.events)).toHaveLength(0);
     expect(run.scenario.events.filter((e) => e.kind === 'log').length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('holding at alert counts as quiet: two consecutive quiet points end in a ceasefire', () => {
+    const c = makeCrisis({ adversary: { deescalation: 0, initiative: 0 } }); // the adversary stays on alert
+    expect(playGame(c, 'india', [ALERT, HOLD]).pending).not.toBeNull(); // raising the alert is not quiet
+    const run = playGame(c, 'india', [ALERT, HOLD, HOLD]);
+    expect(run.adversaryLevels).toEqual([1, 1, 1]);
+    expect(run.ended).toBe('ceasefire');
+    expect(run.points).toHaveLength(3);
+  });
+
+  it('a point is not quiet when either side escalates or a strike level is used', () => {
+    // The adversary steps up (hold -> alert -> demonstration): no ceasefire although the player holds.
+    const up = makeCrisis({ adversary: { deescalation: 0, initiative: 1 } });
+    expect(playGame(up, 'india', [HOLD, HOLD]).ended).toBeNull();
+    // The player steps up from hold to alert: that point is not quiet, so the count starts again.
+    const c = makeCrisis({ adversary: { deescalation: 0, initiative: 0 } });
+    expect(playGame(c, 'india', [ALERT, HOLD, ALERT, HOLD]).ended).toBeNull();
+    expect(playGame(c, 'india', [ALERT, HOLD, ALERT, HOLD, HOLD]).ended).toBe('ceasefire');
+    // Staying at level 1 is "not higher than before and at most 1" (ruling on spec 8.5), so it is quiet too.
+    expect(playGame(c, 'india', [ALERT, ALERT, ALERT]).ended).toBe('ceasefire');
+  });
+
+  it('appends one closing log line at the end time, inside the scenario', () => {
+    const c = makeCrisis({ adversary: { deescalation: 1, initiative: 0 } });
+    const run = playGame(c, 'india', [HOLD, HOLD]);
+    const last = run.scenario.events[run.scenario.events.length - 1]!;
+    expect(last.kind).toBe('log');
+    expect(last.kind === 'log' && last.text.en).toBe(en.decision.log.end.ceasefire);
+    expect(last.t).toBe(600 + 2 * 1800);
+    expect(run.scenario.durationSec).toBe(last.t + 2 * 3600);
+    expect(playGame(c, 'india', [HOLD]).scenario.events.some((e) => e.kind === 'log' && e.text.en === en.decision.log.end.ceasefire)).toBe(false);
+
+    const ex = playGame(makeCrisis({ defcon: 2 }), 'india', [{ level: 5 }]);
+    const end = ex.scenario.events.filter((e) => e.kind === 'log' && e.text.en === en.decision.log.end.exchange);
+    expect(end).toHaveLength(1);
+    const lastDet = Math.max(...expandScenario(ex.scenario).warheads.map((w) => w.detT));
+    expect(end[0]!.t).toBeCloseTo(lastDet, 6);
   });
 
   it('a limited strike with 2 picks launches exactly 2 player warheads at those sites, 20 s apart', () => {
@@ -192,8 +231,9 @@ describe('playGame', () => {
   });
 
   it('the round cap does not cut off the answer point owed after an adversary full strike', () => {
-    const c = makeCrisis({ defcon: 2, adversary: { launchOnWarning: 1, deescalation: 0, initiative: 0 } });
-    const ds: Decision[] = [ALERT, HOLD, HOLD, HOLD, HOLD, HOLD, HOLD, { level: 4 }];
+    const c = makeCrisis({ adversary: { launchOnWarning: 1, deescalation: 0, initiative: 0 } });
+    // Alternating alert/hold never gives two quiet points in a row; the fourth alert reaches DEFCON 1.
+    const ds: Decision[] = [ALERT, HOLD, ALERT, HOLD, ALERT, HOLD, ALERT, { level: 4 }];
     const run = playGame(c, 'india', ds);
     expect(run.adversaryLevels[7]).toBe(5);
     expect(run.ended).toBeNull();

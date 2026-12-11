@@ -2,7 +2,7 @@
 // mildest path (hold at every point). No score, grade or verdict; numbers only.
 import { comparisonText } from '../../decision/autoplay';
 import { LEVELS } from '../../decision/ladder';
-import type { Decision, DecisionPoint, Level } from '../../decision/types';
+import type { Decision, DecisionPoint, EndReason, Level } from '../../decision/types';
 import { fmtDuration, fmtNumber, t } from '../../i18n';
 import type { Stats } from '../../sim/types';
 import { h } from '../dom';
@@ -18,6 +18,8 @@ export interface ReviewData {
   comparisonUnavailable?: boolean;
   /** Mode A scenario of this crisis. */
   scenarioId: string;
+  /** How the run ended (null only for a run that was never finished). */
+  ended: EndReason | null;
 }
 
 export interface ReviewPanel {
@@ -80,6 +82,7 @@ export function createReviewPanel(opts: {
     el.replaceChildren(
       h('section', 'pn-section', {}, [
         h('h2', 'pn-heading', {}, [t('review.heading')]),
+        r.ended ? h('p', 'rv-end', {}, [t(`review.end.${r.ended}`)]) : null,
         h('p', 'cp-intro', {}, [t('review.intro')]),
         h('ol', 'rv-rows', {}, rows),
         h('h3', 'rv-sub', {}, [t('review.final')]),

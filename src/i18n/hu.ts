@@ -295,6 +295,12 @@ export const hu: Dict = {
         extended: '{actor} kiterjesztett csapással válaszol katonai célpontokra. Robbanófejek: {n}.',
         full: '{actor} teljes atomcsapást indít. Robbanófejek: {n}.',
       },
+      end: {
+        ceasefire: 'Két egymást követő döntési ponton egyik fél sem lépett feljebb. A válság tűzszünetbe megy át.',
+        exchange: 'Az utolsó robbanófejek is felrobbantak. További döntés nem következik.',
+        rounds: 'További döntési pont nem következik. A válság megoldatlan marad.',
+        time: 'A modellezett időszak véget ért. A válság megoldatlan marad.',
+      },
     },
   },
   review: {
@@ -310,6 +316,12 @@ export const hu: Dict = {
     watch: 'A forgatókönyv megtekintése',
     replay: 'Újrajátszás',
     back: 'Vissza a válságokhoz',
+    end: {
+      ceasefire: 'A lefutás tűzszünettel ért véget: két egymást követő döntési ponton egyik fél sem lépett feljebb.',
+      exchange: 'A lefutás nukleáris csapásváltással ért véget.',
+      rounds: 'A lefutás az utolsó döntési pont után ért véget; a válság megoldatlan maradt.',
+      time: 'A lefutás a modellezett időszak végén ért véget; a válság megoldatlan maradt.',
+    },
     compare: {
       calm: 'Ezen az úton: {mild} halott. Az Ön útján: {mine}.',
       escalated: 'Ezen az úton is volt eszkaláció: {mild} halott. Az Ön útján: {mine}.',

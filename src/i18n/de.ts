@@ -295,6 +295,12 @@ export const de: Dict = {
         extended: '{actor} antwortet mit einem erweiterten Schlag auf militärische Ziele. Sprengköpfe: {n}.',
         full: '{actor} führt einen vollen Atomschlag aus. Sprengköpfe: {n}.',
       },
+      end: {
+        ceasefire: 'Keine Seite hat an zwei aufeinanderfolgenden Entscheidungspunkten eskaliert. Die Krise geht in eine Waffenruhe über.',
+        exchange: 'Die letzten Sprengköpfe sind detoniert. Es folgen keine weiteren Entscheidungen.',
+        rounds: 'Es folgt kein weiterer Entscheidungspunkt. Die Krise bleibt ungelöst.',
+        time: 'Der modellierte Zeitraum ist zu Ende. Die Krise bleibt ungelöst.',
+      },
     },
   },
   review: {
@@ -310,6 +316,12 @@ export const de: Dict = {
     watch: 'Das vorgegebene Szenario ansehen',
     replay: 'Noch einmal spielen',
     back: 'Zurück zu den Krisen',
+    end: {
+      ceasefire: 'Der Ablauf endete mit einer Waffenruhe: Keine Seite eskalierte an zwei aufeinanderfolgenden Entscheidungspunkten.',
+      exchange: 'Der Ablauf endete mit einem nuklearen Schlagabtausch.',
+      rounds: 'Der Ablauf endete nach dem letzten Entscheidungspunkt; die Krise blieb ungelöst.',
+      time: 'Der Ablauf endete mit dem Ende des modellierten Zeitraums; die Krise blieb ungelöst.',
+    },
     compare: {
       calm: 'Auf diesem Verlauf: {mild} Tote. Auf Ihrem Verlauf: {mine}.',
       escalated: 'Auch auf diesem Verlauf kam es zur Eskalation: {mild} Tote. Auf Ihrem Verlauf: {mine}.',

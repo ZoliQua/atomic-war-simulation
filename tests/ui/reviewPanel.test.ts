@@ -29,6 +29,7 @@ const data = (over: Partial<ReviewData> = {}): ReviewData => ({
   final: { detonations: 3, megatons: 0.1, deaths: 1234, injured: 99, affected: 5 },
   comparison: null,
   scenarioId: 'india-pakistan',
+  ended: 'rounds',
   ...over,
 });
 const mk = () => {
@@ -47,6 +48,18 @@ describe('review panel', () => {
     expect(rows[0]!.textContent).toContain('Raise alert');
     expect(rows[0]!.textContent).toContain('Hold');
     expect(rows[1]!.textContent).toContain('Demonstration');
+  });
+  it('names how the run ended, right under the heading', () => {
+    const { p } = mk();
+    for (const k of ['ceasefire', 'exchange', 'rounds', 'time'] as const) {
+      p.show(data({ ended: k }));
+      const end = p.el.querySelector('.rv-end')!;
+      expect(end.textContent).toBe(en.review.end[k]);
+      expect(end.previousElementSibling!.classList.contains('pn-heading')).toBe(true);
+    }
+    setLocale('hu');
+    p.relabel();
+    expect(p.el.querySelector('.rv-end')!.textContent).toBe(hu.review.end.time);
   });
   it('shows final counters', () => {
     const { p } = mk();

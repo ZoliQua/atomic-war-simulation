@@ -14,7 +14,7 @@ import type { Crisis, CrisisSide, CrisisSite, Decision, DecisionPoint, EndReason
 type Defcon = 1 | 2 | 3 | 4 | 5;
 type LaunchEvent = Extract<ScenarioEvent, { kind: 'launch' }>;
 
-/** Rounds after which the game ends ('rounds'). */
+/** Rounds after which the run ends ('rounds'); a safety cap behind the ceasefire rule. */
 const MAX_ROUNDS = 8;
 /** Spacing between the launches of a limited or extended strike. */
 const STRIKE_SPACING_SEC = 20;
@@ -135,7 +135,8 @@ export function playGame(c: Crisis, sideId: string, decisions: Decision[]): Game
   const adversaryLevels: Level[] = [];
   let t = c.firstDecisionT;
   let struck = false;
-  let adv: Level = 0;
+  let adv: Level = 0; // the adversary's previous level
+  let lastMine: Level = 0; // the player's previous level
   let quietRounds = 0;
   let incoming = 0; // adversary warheads of the previous round already launched when the next point opens
   let heavy = false; // the adversary's previous move was level >= 4 with launches
@@ -221,18 +222,27 @@ export function playGame(c: Crisis, sideId: string, decisions: Decision[]): Game
 
     // ---- next point
     const fullAnswered = enemyFullAnswerDue;
+    // Quiet point (spec 8.5, "neither side escalates"): each side's level is at most its previous level and at most 1,
+    // so holding at alert counts as quiet.
+    const quiet = d.level <= lastMine && d.level <= 1 && level <= adv && level <= 1;
+    lastMine = d.level;
     adv = level;
     heavy = level >= 4 && theirs.length > 0;
     t = theirs.length > 0 ? Math.min(...theirs.map((e) => e.t)) + DETECTION_SEC : t + c.quietSec;
     // Warheads in flight at the next point: those launched by then (a full strike keeps launching for up to 30 min).
     incoming = theirs.filter((e) => e.t <= t).length;
-    quietRounds = d.level === 0 && level === 0 ? quietRounds + 1 : 0;
+    quietRounds = quiet ? quietRounds + 1 : 0;
     if (level === 5) enemyFullAnswerDue = true;
 
     if (quietRounds === 2) { ended = 'ceasefire'; break; }
     if (d.level === 5 || fullAnswered) { ended = 'exchange'; break; }
   }
 
+  if (ended) {
+    // One closing line once everything launched has detonated (and no earlier than the point that did not open).
+    const endT = events.reduce((m, e) => Math.max(m, endOf(e)), t);
+    events.push({ kind: 'log', t: endT, severity: ended === 'exchange' ? 'critical' : 'info', text: tAll(`decision.log.end.${ended}`) });
+  }
   events.sort((a, b) => a.t - b.t);
   const lastT = events.reduce((m, e) => Math.max(m, endOf(e)), 0);
   const scenario: Scenario = {

@@ -150,7 +150,7 @@ export function mountDecisionMode(app: AppHandle, env: DecisionModeEnv): Decisio
     if (!crisis || !sideId || app.mode() !== 'decision') return;
     const my = ++reviewToken;
     const x = expandScenario(run.scenario);
-    const base = { points: run.points, decisions, adversaryLevels: run.adversaryLevels, scenarioId: crisis.scenarioId };
+    const base = { points: run.points, decisions, adversaryLevels: run.adversaryLevels, scenarioId: crisis.scenarioId, ended: run.ended };
     const stale = (): boolean => my !== reviewToken;
     const mild = mildestPath(crisis, sideId);
     const mx = expandScenario(mild.run.scenario);
