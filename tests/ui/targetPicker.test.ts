@@ -72,6 +72,47 @@ describe('target picker', () => {
     expect(picks![0]!.burst).toBe(side.targets[0]!.burst);
   });
 
+  it('labels same-kind weapons distinctly by range', () => {
+    const at = side.targets[0]!.place.at;
+    const two: CrisisSide = { ...side, weapons: [
+      { id: 'a', kind: 'missile', maxRangeKm: 500, yields: [10], from: [at] },
+      { id: 'b', kind: 'missile', maxRangeKm: 12000, yields: [10], from: [at] },
+    ] };
+    let click: (id: string) => void = () => {};
+    const p = createTargetPicker({ side: two, estimate: async () => ({ deaths: 1 }), setLayers: () => {}, onSiteClick: (cb) => (click = cb) });
+    document.body.append(p.el);
+    void p.pick(3);
+    click(two.targets[0]!.id);
+    const labels = [...document.body.querySelectorAll('.tp-weapon option')].map((o) => o.textContent);
+    expect(labels).toHaveLength(2);
+    expect(new Set(labels).size).toBe(2);
+  });
+
+  it('shows an explicit message when the estimate fails', async () => {
+    const setLayers = vi.fn();
+    let click: (id: string) => void = () => {};
+    const p = createTargetPicker({ side, estimate: async () => { throw new Error('x'); }, setLayers, onSiteClick: (cb) => (click = cb) });
+    document.body.append(p.el);
+    void p.pick(3);
+    click(side.targets[0]!.id);
+    await new Promise((res) => setTimeout(res, 0));
+    expect(document.body.querySelector('.tp-estimate')!.textContent).toContain('unavailable');
+  });
+
+  it('clears the layers on Confirm and on Back', async () => {
+    const { p, click, setLayers } = setup();
+    const r = p.pick(3);
+    click(side.targets[0]!.id);
+    btn('.tp-confirm').click();
+    await r;
+    expect(setLayers).toHaveBeenLastCalledWith([]);
+    setLayers.mockClear();
+    const r2 = p.pick(3);
+    btn('.tp-back').click();
+    await r2;
+    expect(setLayers).toHaveBeenLastCalledWith([]);
+  });
+
   it('cancel resolves null', async () => {
     const { p } = setup();
     const r = p.pick(3);

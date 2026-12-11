@@ -1,8 +1,8 @@
 // Mode B target picker: up to three of the side's own sites, a weapon / yield / burst per site, an estimate, Confirm / Back.
 import { buildDecisionLayers } from '../../render/decisionLayers';
 import { pickToLaunch, weaponsInRange } from '../../decision/strikes';
-import type { CrisisSide, StrikePick } from '../../decision/types';
-import { fmtCompact, fmtYield, loc, t } from '../../i18n';
+import type { CrisisSide, StrikePick, Weapon } from '../../decision/types';
+import { fmtCompact, fmtNumber, fmtYield, loc, t } from '../../i18n';
 import { expandScenario } from '../../sim/expand';
 import type { Burst } from '../../sim/effects';
 import type { Warhead } from '../../sim/types';
@@ -36,6 +36,11 @@ export function pickWarhead(side: CrisisSide, p: StrikePick): Warhead {
     startUtc: '2000-01-01T00:00:00Z', durationSec: 1, seed: 1, actors: [side.actor], events: [ev],
   });
   return x.warheads[0]!;
+}
+
+/** Kind plus maximum range, so same-kind weapons read differently. */
+export function weaponLabel(w: Weapon): string {
+  return t('decision.picker.weaponLabel', { kind: t(`decision.picker.kind.${w.kind}`), km: fmtNumber(w.maxRangeKm) });
 }
 
 const BURSTS: Burst[] = ['air', 'surface'];
@@ -105,7 +110,7 @@ export function createTargetPicker(opts: TargetPickerOptions): TargetPicker {
       remove.addEventListener('click', () => toggle(p.siteId));
       const row = h('div', 'tp-site', { 'data-site': p.siteId }, [
         h('div', 'tp-site-head', {}, [h('span', 'tp-site-name', {}, [loc(site.place.name)]), remove]),
-        sel('tp-weapon', t('decision.picker.weapon'), inRange.map((x) => x.id), w.id, (id) => t(`decision.picker.kind.${inRange.find((x) => x.id === id)!.kind}`), (v) => edit(p.siteId, { weaponId: v, yieldKt: inRange.find((x) => x.id === v)!.yields[0]! })),
+        sel('tp-weapon', t('decision.picker.weapon'), inRange.map((x) => x.id), w.id, (id) => weaponLabel(inRange.find((x) => x.id === id)!), (v) => edit(p.siteId, { weaponId: v, yieldKt: inRange.find((x) => x.id === v)!.yields[0]! })),
         sel('tp-yield', t('decision.picker.yield'), w.yields, p.yieldKt, (v) => fmtYield(v), (v) => edit(p.siteId, { yieldKt: Number(v) })),
         sel('tp-burst', t('decision.picker.burst'), BURSTS, p.burst, (v) => t(`burst.${v}`), (v) => edit(p.siteId, { burst: v as Burst })),
       ]);
@@ -144,7 +149,7 @@ export function createTargetPicker(opts: TargetPickerOptions): TargetPicker {
     refresh();
   }
 
-  function renderSummary(deaths: number | null): void {
+  function renderSummary(deaths: number | null | 'error'): void {
     const n = picks.length;
     confirm.disabled = n === 0;
     if (n === 0) {
@@ -153,6 +158,11 @@ export function createTargetPicker(opts: TargetPickerOptions): TargetPicker {
       return;
     }
     const kt = fmtYield(picks.reduce((s, p) => s + p.yieldKt, 0));
+    if (deaths === 'error') {
+      est.textContent = t('decision.picker.unavailable');
+      summary.textContent = t('decision.picker.summaryNoEstimate', { n, kt });
+      return;
+    }
     const d = deaths === null ? '…' : fmtCompact(Math.round(deaths));
     est.textContent = t('decision.picker.estimate', { deaths: d });
     summary.textContent = t('decision.picker.summary', { n, kt, deaths: d });
@@ -179,7 +189,7 @@ export function createTargetPicker(opts: TargetPickerOptions): TargetPicker {
         if (mine === seq) renderSummary(ds.reduce((s, v) => s + v, 0));
       })
       .catch(() => {
-        if (mine === seq) renderSummary(null);
+        if (mine === seq) renderSummary('error');
       });
   }
 
