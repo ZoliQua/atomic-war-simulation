@@ -62,17 +62,17 @@ Mode B puts the viewer in the position of one side of a crisis. Switch to **Deci
 | Taiwan Strait | United States / China |
 | NATO–Russia | NATO (United States) / Russia |
 
-**Escalation ladder.** The same six levels apply everywhere: hold, raise alert, demonstration, limited strike (one to three military sites you choose), extended strike (a wide set of military sites) and full strike. Which levels are offered depends on the alert level (DEFCON), on whether your side has been struck and on the warheads left. The full strike follows the scripted plan of the matching Mode A scenario and also hits cities; you never choose cities. Before you confirm, the dialog states how many cities are hit and an estimate of the deaths.
+**Escalation ladder.** The same six levels apply everywhere: hold, raise alert, demonstration, limited strike (one to three military sites you choose), extended strike (a wide set of military sites) and full strike. Which levels are offered depends on the alert level (DEFCON), on whether your side has been struck and on the warheads left. The full strike follows the scripted plan of the matching Mode A scenario, compressed in time, without its warning shot, and also hits cities; you never choose cities. Before you confirm, the dialog states how many cities are hit and an estimate of the deaths.
 
 **Timer.** Each decision has a countdown (45 to 90 seconds). When it runs out, the default step is to hold, and the dialog says so beforehand. The timer pauses while the browser tab is hidden. **No time limit** switches the countdown off.
 
 ![Choosing targets with a preview of effect radii and estimated deaths](docs/screens/decision-targets.png)
 
-For a limited strike you click marked military sites on the map, pick a weapon, yield and burst type for each, and see effect rings and a single-detonation estimate before you confirm. The adversary follows simple, illustrative doctrine rules with seeded randomness; the same crisis, side and decisions always give the same game. It is not a prediction.
+For a limited strike you click marked military sites on the map, pick a weapon, yield and burst type for each, and see effect rings and a single-detonation estimate before you confirm. The adversary follows simple, illustrative doctrine rules with seeded randomness; the same crisis, side and decisions always give the same run. It is not a prediction.
 
-**Review.** At the end, the review panel lists every decision point, your choice and the answer that followed, the final figures and a scrubbable timeline of the whole game. It compares the result with a path of holding at every decision point (a text comparison, not an assessment), and links to the matching scripted scenario.
+**Review.** At the end, the review panel lists every decision point, your choice and the answer that followed, the final figures and a scrubbable timeline of the whole run. It compares the result with a path of holding at every decision point (a text comparison, not an assessment), and links to the matching scripted scenario.
 
-![The review panel at the end of a game](docs/screens/decision-review.png)
+![The review panel at the end of a crisis](docs/screens/decision-review.png)
 
 ![A short playthrough of Decision mode](docs/screens/decision_playthrough.gif)
 
@@ -81,10 +81,10 @@ For a limited strike you click marked military sites on the map, pick a weapon, 
 | Input | Action |
 | --- | --- |
 | Mode switch (top bar) | Playback / Decision mode |
-| Crisis panel | Choose a crisis, a side and, optionally, *No time limit* |
+| Crisis panel | Choose a crisis, a side and, optionally, *No time limit*; *End this crisis* while a run is in progress |
 | Decision dialog | Choose a level; `Confirm` or `Back` |
 | Marked sites on the map | Click to add or remove a target (at most three) |
-| Review panel | Scrub the timeline, watch the scripted scenario, play again or go back to the crises |
+| Review panel | Scrub the timeline, watch the scripted scenario, run the crisis again or go back to the crises |
 | `Esc` | Close the opening notice |
 
 ## Screenshots

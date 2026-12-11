@@ -62,17 +62,17 @@ A B mód a nézőt egy válsághelyzet egyik felének helyzetébe állítja. A f
 | Tajvani-szoros | Egyesült Államok / Kína |
 | NATO–Oroszország | NATO (Egyesült Államok) / Oroszország |
 
-**Eszkalációs létra.** Mindenhol ugyanaz a hat szint érvényes: várakozás, készültség emelése, figyelmeztető robbantás, korlátozott csapás (egy–három általad választott katonai helyszín), kiterjesztett csapás (katonai helyszínek széles köre) és teljes csapás. Hogy mely szintek érhetők el, azt a készültségi szint (DEFCON), az határozza meg, hogy az oldaladat érte-e már csapás, és hogy hány robbanófej maradt. A teljes csapás az A módú megfelelő forgatókönyv terve szerint zajlik, és városokat is ér; városokat soha nem te jelölsz ki. A megerősítés előtt az ablak kimondja, hány várost érint, és mennyi a becsült halottszám.
+**Eszkalációs létra.** Mindenhol ugyanaz a hat szint érvényes: várakozás, készültség emelése, figyelmeztető robbantás, korlátozott csapás (egy–három általad választott katonai helyszín), kiterjesztett csapás (katonai helyszínek széles köre) és teljes csapás. Hogy mely szintek érhetők el, azt a készültségi szint (DEFCON), az határozza meg, hogy az oldaladat érte-e már csapás, és hogy hány robbanófej maradt. A teljes csapás az A módú megfelelő forgatókönyv terve szerint zajlik, időben sűrítve, a figyelmeztető lövés nélkül, és városokat is ér; városokat soha nem te jelölsz ki. A megerősítés előtt az ablak kimondja, hány várost érint, és mennyi a becsült halottszám.
 
 **Időkorlát.** Minden döntéshez tartozik egy visszaszámláló (45–90 másodperc). Ha lejár, az alapértelmezett lépés a várakozás, és az ablak ezt előre jelzi. A számláló megáll, amíg a böngészőlap rejtve van. A **Nincs időkorlát** beállítás kikapcsolja a visszaszámlálót.
 
 ![Célpontok választása a hatássugarak és a becsült halottak előnézetével](docs/screens/decision-targets.png)
 
-Korlátozott csapásnál a térképen megjelölt katonai helyszínekre kattintasz, célpontonként fegyvert, robbanóerőt és robbanási módot választasz, és a megerősítés előtt látod a hatásgyűrűket és egy egyetlen robbanásra szóló becslést. Az ellenfél egyszerű, illusztratív doktrínaszabályokat követ magolt véletlennel; ugyanaz a válsághelyzet, oldal és döntéssor mindig ugyanazt a játékot adja. Ez nem előrejelzés.
+Korlátozott csapásnál a térképen megjelölt katonai helyszínekre kattintasz, célpontonként fegyvert, robbanóerőt és robbanási módot választasz, és a megerősítés előtt látod a hatásgyűrűket és egy egyetlen robbanásra szóló becslést. Az ellenfél egyszerű, illusztratív doktrínaszabályokat követ magolt véletlennel; ugyanaz a válsághelyzet, oldal és döntéssor mindig ugyanazt a lefutást adja. Ez nem előrejelzés.
 
-**Áttekintés.** A végén az áttekintő panel felsorolja az összes döntési pontot, a te választásodat és a rá adott választ, a végső számokat és a teljes játék tekerhető idővonalát. Összeveti az eredményt azzal az úttal, amikor minden döntési pontnál várakozol (szöveges összevetés, nem értékelés), és hivatkozik a megfelelő forgatókönyvezett szcenárióra.
+**Áttekintés.** A végén az áttekintő panel felsorolja az összes döntési pontot, a te választásodat és a rá adott választ, a végső számokat és a teljes lefutás tekerhető idővonalát. Összeveti az eredményt azzal az úttal, amikor minden döntési pontnál várakozol (szöveges összevetés, nem értékelés), és hivatkozik a megfelelő forgatókönyvezett szcenárióra.
 
-![Az áttekintő panel egy játék végén](docs/screens/decision-review.png)
+![Az áttekintő panel egy válság végén](docs/screens/decision-review.png)
 
 ![A döntési mód rövid végigjátszása](docs/screens/decision_playthrough.gif)
 
@@ -81,10 +81,10 @@ Korlátozott csapásnál a térképen megjelölt katonai helyszínekre kattintas
 | Bemenet | Hatás |
 | --- | --- |
 | Módváltó (felső sáv) | Lejátszás / Döntési mód |
-| Válsághelyzet-panel | Válsághelyzet, oldal és szükség esetén *Nincs időkorlát* |
+| Válsághelyzet-panel | Válsághelyzet, oldal és szükség esetén *Nincs időkorlát*; futó lefutás közben *A válság befejezése* |
 | Döntési ablak | Szint választása; `Megerősítés` vagy `Vissza` |
 | Megjelölt helyszínek a térképen | Kattintással célpont hozzáadása vagy eltávolítása (legfeljebb három) |
-| Áttekintő panel | Az idővonal tekerése, a forgatókönyvezett szcenárió megnézése, újrajátszás vagy vissza a válsághelyzetekhez |
+| Áttekintő panel | Az idővonal tekerése, a forgatókönyvezett szcenárió megnézése, a válság újrafuttatása vagy vissza a válsághelyzetekhez |
 | `Esc` | A nyitó figyelmeztetés bezárása |
 
 ## Képernyőképek

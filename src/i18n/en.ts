@@ -175,9 +175,9 @@ export const en = {
     },
     decision: {
       h: 'Decision mode',
-      p1: 'In Decision mode the other side follows a simple, illustrative rule set with doctrine parameters taken from public descriptions. It is not a prediction of how any real state would act, and it is not real doctrine. At each decision point it draws one random number (seeded, never from the wall clock) to choose its answer, and a few more to pick the sites of a limited strike; the runs are deterministic: the same crisis, side and sequence of decisions always give the same game.',
+      p1: 'In Decision mode the other side follows a simple, illustrative rule set with doctrine parameters taken from public descriptions. It is not a prediction of how any real state would act, and it is not real doctrine. At each decision point it draws one random number (seeded, never from the wall clock) to choose its answer, and a few more to pick the sites of a limited strike; the runs are deterministic: the same crisis, side and sequence of decisions always give the same run.',
       p2: 'The previews in the target picker are single-detonation estimates: each one is computed as if it were the only detonation, without overlap with the other chosen sites, without fallout from earlier strikes and without earlier damage.',
-      p3: 'The full strike follows the scripted plan of the matching Mode A scenario and hits cities as well; you never choose cities. The estimate shown before you confirm counts only your own launches. It assumes no interceptions and does not account for overlap with damage already done, so it is a rough figure.',
+      p3: 'The full strike follows the scripted plan of the matching Mode A scenario, compressed in time and without its warning shot, and hits cities as well; you never choose cities. The estimate shown before you confirm counts only your own launches, including 48 hours of fallout. It assumes no interceptions and does not account for overlap with damage already done, so it is a rough figure.',
       p4: 'When the decision time runs out, the choice is recorded as an ordinary "hold" decision. The wall clock affects only the interface, never the simulation or the seed. With "No time limit" the timer is switched off.',
       p5: 'The comparison in the review replays the same crisis with the same adversary rules, but with "hold" at every decision point. It is a text comparison of model figures, not an assessment of your choices.',
     },
@@ -305,7 +305,7 @@ export const en = {
     },
   },
   review: {
-    heading: 'Review of your game',
+    heading: 'Review of this crisis',
     intro: 'Each decision point, your choice and the answer that followed.',
     you: 'You',
     adversary: 'Adversary',
@@ -314,9 +314,9 @@ export const en = {
     computing: 'Computing the comparison…',
     unavailable: 'The comparison could not be computed.',
     finalUnavailable: 'The final figures could not be computed.',
-    scrub: 'Scrub through your game',
+    scrub: 'Go through the timeline',
     watch: 'Watch the scripted scenario',
-    replay: 'Play again',
+    replay: 'Run the crisis again',
     back: 'Back to crises',
     end: {
       ceasefire: 'The run ended in a ceasefire: neither side escalated at two consecutive decision points.',

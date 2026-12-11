@@ -177,9 +177,9 @@ export const de: Dict = {
     },
     decision: {
       h: 'Entscheidungsmodus',
-      p1: 'Im Entscheidungsmodus folgt die Gegenseite einem einfachen, illustrativen Regelwerk mit Doktrinparametern aus öffentlichen Beschreibungen. Es ist keine Vorhersage, wie ein reales Land handeln würde, und keine reale Doktrin. An jedem Entscheidungspunkt wird eine Zufallszahl gezogen (mit Seed, nie aus der Uhrzeit), um die Antwort zu bestimmen, und bei einem begrenzten Schlag einige weitere für die Wahl der Ziele; die Abläufe sind deterministisch: dieselbe Krise, Seite und Entscheidungsfolge ergibt immer dasselbe Spiel.',
+      p1: 'Im Entscheidungsmodus folgt die Gegenseite einem einfachen, illustrativen Regelwerk mit Doktrinparametern aus öffentlichen Beschreibungen. Es ist keine Vorhersage, wie ein reales Land handeln würde, und keine reale Doktrin. An jedem Entscheidungspunkt wird eine Zufallszahl gezogen (mit Seed, nie aus der Uhrzeit), um die Antwort zu bestimmen, und bei einem begrenzten Schlag einige weitere für die Wahl der Ziele; die Abläufe sind deterministisch: dieselbe Krise, Seite und Entscheidungsfolge ergibt immer denselben Ablauf.',
       p2: 'Die Vorschauen bei der Zielauswahl sind Schätzungen für eine einzelne Detonation: Jede wird so berechnet, als wäre sie die einzige, ohne Überlappung mit den anderen gewählten Orten, ohne Fallout früherer Schläge und ohne frühere Schäden.',
-      p3: 'Der volle Schlag folgt dem Skriptplan des passenden Szenarios aus Modus A und trifft auch Städte; Städte wählen Sie nie selbst. Die Schätzung vor der Bestätigung zählt nur Ihre eigenen Starts. Sie nimmt keine Abfangung an und berücksichtigt keine Überlappung mit bereits entstandenen Schäden; sie ist daher nur eine grobe Größenordnung.',
+      p3: 'Der volle Schlag folgt dem Skriptplan des passenden Szenarios aus Modus A, zeitlich gerafft und ohne dessen Warnschuss, und trifft auch Städte; Städte wählen Sie nie selbst. Die Schätzung vor der Bestätigung zählt nur Ihre eigenen Starts, einschließlich 48 Stunden Fallout. Sie nimmt keine Abfangung an und berücksichtigt keine Überlappung mit bereits entstandenen Schäden; sie ist daher nur eine grobe Größenordnung.',
       p4: 'Läuft die Entscheidungszeit ab, wird die Wahl als gewöhnliche Entscheidung „Abwarten“ gespeichert. Die Uhrzeit wirkt nur auf die Oberfläche, nie auf Simulation oder Seed. Mit „Kein Zeitlimit“ ist der Zähler ausgeschaltet.',
       p5: 'Der Vergleich in der Auswertung spielt dieselbe Krise mit denselben Gegner-Regeln durch, aber mit „Abwarten“ an jedem Entscheidungspunkt. Es ist ein Textvergleich von Modellzahlen, keine Bewertung Ihrer Entscheidungen.',
     },
@@ -307,7 +307,7 @@ export const de: Dict = {
     },
   },
   review: {
-    heading: 'Rückblick auf Ihr Spiel',
+    heading: 'Rückblick auf diese Krise',
     intro: 'Jeder Entscheidungspunkt, Ihre Wahl und die darauf folgende Antwort.',
     you: 'Sie',
     adversary: 'Gegenseite',
@@ -316,9 +316,9 @@ export const de: Dict = {
     computing: 'Der Vergleich wird berechnet…',
     unavailable: 'Der Vergleich konnte nicht berechnet werden.',
     finalUnavailable: 'Die Zahlen am Ende konnten nicht berechnet werden.',
-    scrub: 'Durch Ihr Spiel scrubben',
+    scrub: 'Die Zeitleiste durchgehen',
     watch: 'Das vorgegebene Szenario ansehen',
-    replay: 'Noch einmal spielen',
+    replay: 'Die Krise erneut durchlaufen',
     back: 'Zurück zu den Krisen',
     end: {
       ceasefire: 'Der Ablauf endete mit einer Waffenruhe: Keine Seite eskalierte an zwei aufeinanderfolgenden Entscheidungspunkten.',

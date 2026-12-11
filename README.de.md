@@ -62,17 +62,17 @@ Modus B versetzt die Betrachtenden in die Lage einer Seite in einer Krise. In de
 | Taiwanstraße | Vereinigte Staaten / China |
 | NATO–Russland | NATO (Vereinigte Staaten) / Russland |
 
-**Eskalationsleiter.** Überall gelten dieselben sechs Stufen: Abwarten, Alarmstufe erhöhen, Demonstration, begrenzter Schlag (ein bis drei militärische Orte nach Ihrer Wahl), erweiterter Schlag (viele militärische Orte) und voller Schlag. Welche Stufen angeboten werden, hängt von der Alarmstufe (DEFCON), davon, ob die eigene Seite getroffen wurde, und von den verbleibenden Sprengköpfen ab. Der volle Schlag folgt dem Skriptplan des passenden Szenarios aus Modus A und trifft auch Städte; Städte wählen Sie nie selbst. Vor der Bestätigung nennt der Dialog, wie viele Städte getroffen werden, und eine Schätzung der Todesopfer.
+**Eskalationsleiter.** Überall gelten dieselben sechs Stufen: Abwarten, Alarmstufe erhöhen, Demonstration, begrenzter Schlag (ein bis drei militärische Orte nach Ihrer Wahl), erweiterter Schlag (viele militärische Orte) und voller Schlag. Welche Stufen angeboten werden, hängt von der Alarmstufe (DEFCON), davon, ob die eigene Seite getroffen wurde, und von den verbleibenden Sprengköpfen ab. Der volle Schlag folgt dem Skriptplan des passenden Szenarios aus Modus A, zeitlich gerafft, ohne dessen Warnschuss, und trifft auch Städte; Städte wählen Sie nie selbst. Vor der Bestätigung nennt der Dialog, wie viele Städte getroffen werden, und eine Schätzung der Todesopfer.
 
 **Zeitlimit.** Jede Entscheidung hat einen Countdown (45 bis 90 Sekunden). Läuft er ab, gilt standardmäßig „Abwarten“; der Dialog weist vorher darauf hin. Der Zähler pausiert, solange der Browser-Tab verborgen ist. **Kein Zeitlimit** schaltet den Countdown aus.
 
 ![Zielauswahl mit Vorschau der Wirkungsradien und geschätzter Todesopfer](docs/screens/decision-targets.png)
 
-Für einen begrenzten Schlag klicken Sie markierte militärische Orte auf der Karte an, wählen je Ziel Waffe, Sprengkraft und Detonationsart und sehen vor der Bestätigung Wirkungsringe und eine Schätzung für eine einzelne Detonation. Der Gegner folgt einfachen, illustrativen Doktrinregeln mit Seed-Zufall; dieselbe Krise, Seite und Entscheidungsfolge ergibt immer dasselbe Spiel. Es ist keine Vorhersage.
+Für einen begrenzten Schlag klicken Sie markierte militärische Orte auf der Karte an, wählen je Ziel Waffe, Sprengkraft und Detonationsart und sehen vor der Bestätigung Wirkungsringe und eine Schätzung für eine einzelne Detonation. Der Gegner folgt einfachen, illustrativen Doktrinregeln mit Seed-Zufall; dieselbe Krise, Seite und Entscheidungsfolge ergibt immer denselben Ablauf. Es ist keine Vorhersage.
 
-**Auswertung.** Am Ende listet das Auswertungsfenster jeden Entscheidungspunkt, Ihre Wahl und die darauf folgende Antwort, die Endzahlen und eine spulbare Zeitleiste des ganzen Spiels. Es vergleicht das Ergebnis mit einem Verlauf, bei dem an jedem Entscheidungspunkt abgewartet wird (ein Textvergleich, keine Bewertung), und verlinkt auf das passende geskriptete Szenario.
+**Auswertung.** Am Ende listet das Auswertungsfenster jeden Entscheidungspunkt, Ihre Wahl und die darauf folgende Antwort, die Endzahlen und eine spulbare Zeitleiste des ganzen Ablaufs. Es vergleicht das Ergebnis mit einem Verlauf, bei dem an jedem Entscheidungspunkt abgewartet wird (ein Textvergleich, keine Bewertung), und verlinkt auf das passende geskriptete Szenario.
 
-![Das Auswertungsfenster am Ende eines Spiels](docs/screens/decision-review.png)
+![Das Auswertungsfenster am Ende einer Krise](docs/screens/decision-review.png)
 
 ![Ein kurzer Durchlauf des Entscheidungsmodus](docs/screens/decision_playthrough.gif)
 
@@ -81,10 +81,10 @@ Für einen begrenzten Schlag klicken Sie markierte militärische Orte auf der Ka
 | Eingabe | Wirkung |
 | --- | --- |
 | Modusumschalter (Kopfleiste) | Wiedergabe / Entscheidungsmodus |
-| Krisenfenster | Krise, Seite und optional *Kein Zeitlimit* wählen |
+| Krisenfenster | Krise, Seite und optional *Kein Zeitlimit* wählen; *Diese Krise beenden*, solange ein Ablauf läuft |
 | Entscheidungsdialog | Stufe wählen; `Bestätigen` oder `Zurück` |
 | Markierte Orte auf der Karte | Anklicken, um ein Ziel hinzuzufügen oder zu entfernen (höchstens drei) |
-| Auswertungsfenster | Zeitleiste spulen, geskriptetes Szenario ansehen, erneut spielen oder zu den Krisen zurück |
+| Auswertungsfenster | Zeitleiste spulen, geskriptetes Szenario ansehen, die Krise erneut durchlaufen oder zu den Krisen zurück |
 | `Esc` | Eingangshinweis schließen |
 
 ## Screenshots

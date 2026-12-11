@@ -79,7 +79,10 @@ export function autoSpeed(warheads: readonly Pick<Warhead, 'launchT' | 'detT'>[]
 
 const isSuperseded = (err: unknown): boolean => err instanceof Error && err.message === 'superseded';
 
-/** Total deaths of a casualty result: prompt plus 48 h fallout (same as the stats panel at the end). */
+/**
+ * Total deaths of a casualty result: prompt effects plus 48 h of fallout. Used for the full-strike estimate, which
+ * covers only the player's own launches, so it differs from the stats panel (both sides, overlap, earlier damage).
+ */
 const totalDeaths = (r: CasualtyResult): number =>
   r.impacts.reduce((s, i) => s + i.deaths + (i.falloutDeathsByHour[i.falloutDeathsByHour.length - 1] ?? 0), 0);
 

@@ -145,9 +145,9 @@ export const taiwanStraitCrisis: Crisis = {
       {
         kind: 'caption', t: 20, durationSec: 400,
         text: L(
-          'The Taiwan Strait, night. A "customs quarantine" has turned into open fighting: anti-ship missiles have hit a US carrier group, and thousands of sailors are dead. The weapons are conventional.',
-          'Die Taiwanstraße, Nacht. Aus einer „Zollquarantäne“ sind offene Kämpfe geworden: Seezielflugkörper haben einen US-Trägerverband getroffen, tausende Seeleute sind tot. Die Waffen sind konventionell.',
-          'A Tajvani-szoros, éjszaka. A „vámkarantén” nyílt harcokká vált: hajó elleni rakéták találták el egy amerikai hordozókötelék egységeit, matrózok ezrei haltak meg. A fegyverek hagyományosak.',
+          'The Taiwan Strait, dawn. A "customs quarantine" has turned into open fighting: anti-ship missiles have hit a US carrier group, and thousands of sailors are dead. The weapons are conventional.',
+          'Die Taiwanstraße, Morgendämmerung. Aus einer „Zollquarantäne“ sind offene Kämpfe geworden: Seezielflugkörper haben einen US-Trägerverband getroffen, tausende Seeleute sind tot. Die Waffen sind konventionell.',
+          'A Tajvani-szoros, hajnal. A „vámkarantén” nyílt harcokká vált: hajó elleni rakéták találták el egy amerikai hordozókötelék egységeit, matrózok ezrei haltak meg. A fegyverek hagyományosak.',
         ),
       },
       { kind: 'defcon', t: 200, level: 3 },

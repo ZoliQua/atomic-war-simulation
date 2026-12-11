@@ -109,6 +109,12 @@ describe('review panel', () => {
     p.relabel();
     expect(p.el.textContent).toContain('Alarmstufe');
   });
+  it('has no game framing in review.* (EN/DE/HU)', () => {
+    for (const d of [en, de, hu]) for (const s of collect((d as unknown as { review: unknown }).review)) expect(s).not.toMatch(/\bgame|\bspiel|scrub|játék/i);
+    expect(en.review.heading).toBe('Review of this crisis');
+    expect(en.review.scrub).toBe('Go through the timeline');
+    expect(en.review.replay).toBe('Run the crisis again');
+  });
   it('has no evaluative words in review.* (EN/DE/HU)', () => {
     for (const d of [en, de, hu]) for (const s of collect((d as unknown as { review: unknown }).review)) expect(s).not.toMatch(BANNED);
   });

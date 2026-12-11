@@ -177,9 +177,9 @@ export const hu: Dict = {
     },
     decision: {
       h: 'Döntési mód',
-      p1: 'A döntési módban az ellenfél egyszerű, illusztratív szabályrendszert követ, amelynek doktrínaparaméterei nyilvános leírásokból származnak. Ez nem előrejelzés arról, hogyan lépne egy valódi állam, és nem valódi doktrína. Minden döntési pontnál egy véletlenszámot húz (magolt, soha nem a pontos időből) a válasza kiválasztásához, korlátozott csapásnál pedig néhányat a helyszínek kiválasztásához; a lefutások determinisztikusak: ugyanaz a válsághelyzet, oldal és döntéssor mindig ugyanazt a játékot adja.',
+      p1: 'A döntési módban az ellenfél egyszerű, illusztratív szabályrendszert követ, amelynek doktrínaparaméterei nyilvános leírásokból származnak. Ez nem előrejelzés arról, hogyan lépne egy valódi állam, és nem valódi doktrína. Minden döntési pontnál egy véletlenszámot húz (magolt, soha nem a pontos időből) a válasza kiválasztásához, korlátozott csapásnál pedig néhányat a helyszínek kiválasztásához; a lefutások determinisztikusak: ugyanaz a válsághelyzet, oldal és döntéssor mindig ugyanazt a lefutást adja.',
       p2: 'A célpontválasztó előnézetei egyetlen robbanásra szóló becslések: mindegyik úgy készül, mintha ez lenne az egyetlen robbanás, a többi kijelölt hellyel való átfedés, a korábbi csapások csapadéka és a korábbi károk nélkül.',
-      p3: 'A teljes csapás az A módú megfelelő forgatókönyv terve szerint zajlik, és városokat is ér; városokat soha nem Ön jelöl ki. A megerősítés előtti becslés csak az Ön saját indításait számolja. Nem számol elfogással, és nem veszi figyelembe a már okozott károkkal való átfedést, ezért csak durva nagyságrend.',
+      p3: 'A teljes csapás az A módú megfelelő forgatókönyv terve szerint zajlik, időben sűrítve és a figyelmeztető lövés nélkül, és városokat is ér; városokat soha nem Ön jelöl ki. A megerősítés előtti becslés csak az Ön saját indításait számolja, 48 óra radioaktív csapadékkal együtt. Nem számol elfogással, és nem veszi figyelembe a már okozott károkkal való átfedést, ezért csak durva nagyságrend.',
       p4: 'Ha a döntési idő lejár, a választás közönséges „várakozás” döntésként rögzül. A pontos idő csak a felületet érinti, a szimulációt és a magot soha. A „Nincs időkorlát” beállítással a számláló ki van kapcsolva.',
       p5: 'Az áttekintés összevetése ugyanazt a válsághelyzetet számolja ugyanazokkal az ellenfél-szabályokkal, de minden döntési pontnál „várakozással”. Modellszámok szöveges összevetése, nem az Ön döntéseinek értékelése.',
     },
@@ -257,7 +257,7 @@ export const hu: Dict = {
       held: '{actor} nem tett újabb katonai lépést. A válság nem oldódott meg. Mit rendel el?',
       alerted: '{actor} megemelte nukleáris erőinek készültségét. Mit rendel el?',
       incoming: 'A korai előrejelzés indítást jelez ({actor}). Úton lévő robbanófejek: {n}. Mit rendel el?',
-      struck: 'Az ön területére eddig indított nukleáris robbanófejek ({actor}): {n}. Mit rendel el?',
+      struck: 'Az Ön területére eddig indított nukleáris robbanófejek ({actor}): {n}. Mit rendel el?',
     },
     picker: {
       title: 'Célpontok kiválasztása',
@@ -307,7 +307,7 @@ export const hu: Dict = {
     },
   },
   review: {
-    heading: 'A játék áttekintése',
+    heading: 'A válság áttekintése',
     intro: 'Minden döntési pont, az Ön választása és a rá adott válasz.',
     you: 'Ön',
     adversary: 'Ellenfél',
@@ -316,9 +316,9 @@ export const hu: Dict = {
     computing: 'Az összevetés számítása…',
     unavailable: 'Az összevetést nem sikerült kiszámítani.',
     finalUnavailable: 'A végső számokat nem sikerült kiszámítani.',
-    scrub: 'Végigpörgetés a játékon',
+    scrub: 'Az idővonal végigjárása',
     watch: 'A forgatókönyv megtekintése',
-    replay: 'Újrajátszás',
+    replay: 'A válság újrafuttatása',
     back: 'Vissza a válságokhoz',
     end: {
       ceasefire: 'A lefutás tűzszünettel ért véget: két egymást követő döntési ponton egyik fél sem lépett feljebb.',
