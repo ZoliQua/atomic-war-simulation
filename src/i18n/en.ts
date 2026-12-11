@@ -195,4 +195,30 @@ export const en = {
     air: 'Air burst',
     surface: 'Surface burst',
   },
+  decision: {
+    prompt: {
+      held: '{actor} has made no new military move. The crisis is unresolved. What do you order?',
+      alerted: '{actor} has raised the readiness of its nuclear forces. What do you order?',
+      incoming: 'Early warning reports {n} warheads launched by {actor}. They are in flight. What do you order?',
+      struck: '{actor} has launched {n} nuclear warheads at your territory so far. What do you order?',
+    },
+    log: {
+      player: {
+        hold: 'Decision ({actor}): hold and wait.',
+        alert: 'Decision ({actor}): nuclear forces placed on higher alert.',
+        demo: 'Decision ({actor}): a single demonstration detonation away from populated areas.',
+        limited: 'Decision ({actor}): limited nuclear strike on military targets, {n} warheads.',
+        extended: 'Decision ({actor}): extended strike on military targets, {n} warheads.',
+        full: 'Decision ({actor}): full nuclear strike, {n} warheads.',
+      },
+      adversary: {
+        hold: '{actor} holds back and makes no new military move.',
+        alert: '{actor} keeps its nuclear forces on high alert.',
+        demo: '{actor} carries out a demonstration detonation.',
+        limited: '{actor} answers with a limited nuclear strike, {n} warheads.',
+        extended: '{actor} answers with an extended strike on military targets, {n} warheads.',
+        full: '{actor} launches its full nuclear strike, {n} warheads.',
+      },
+    },
+  },
 };

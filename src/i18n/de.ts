@@ -197,4 +197,30 @@ export const de: Dict = {
     air: 'Luftdetonation',
     surface: 'Bodendetonation',
   },
+  decision: {
+    prompt: {
+      held: '{actor} hat keinen neuen militärischen Schritt unternommen. Die Krise ist ungelöst. Was ordnen Sie an?',
+      alerted: '{actor} hat die Bereitschaft seiner Nuklearstreitkräfte erhöht. Was ordnen Sie an?',
+      incoming: 'Die Frühwarnung meldet {n} von {actor} gestartete Sprengköpfe. Sie sind im Anflug. Was ordnen Sie an?',
+      struck: '{actor} hat bisher {n} nukleare Sprengköpfe auf Ihr Gebiet gestartet. Was ordnen Sie an?',
+    },
+    log: {
+      player: {
+        hold: 'Entscheidung ({actor}): abwarten.',
+        alert: 'Entscheidung ({actor}): Nuklearstreitkräfte in höhere Alarmbereitschaft versetzt.',
+        demo: 'Entscheidung ({actor}): eine einzelne Demonstrationsdetonation abseits bewohnter Gebiete.',
+        limited: 'Entscheidung ({actor}): begrenzter Atomschlag auf militärische Ziele, {n} Sprengköpfe.',
+        extended: 'Entscheidung ({actor}): erweiterter Schlag auf militärische Ziele, {n} Sprengköpfe.',
+        full: 'Entscheidung ({actor}): voller Atomschlag, {n} Sprengköpfe.',
+      },
+      adversary: {
+        hold: '{actor} hält sich zurück und unternimmt keinen neuen militärischen Schritt.',
+        alert: '{actor} hält seine Nuklearstreitkräfte in hoher Alarmbereitschaft.',
+        demo: '{actor} führt eine Demonstrationsdetonation durch.',
+        limited: '{actor} antwortet mit einem begrenzten Atomschlag, {n} Sprengköpfe.',
+        extended: '{actor} antwortet mit einem erweiterten Schlag auf militärische Ziele, {n} Sprengköpfe.',
+        full: '{actor} startet seinen vollen Atomschlag, {n} Sprengköpfe.',
+      },
+    },
+  },
 };

@@ -197,4 +197,30 @@ export const hu: Dict = {
     air: 'Légrobbanás',
     surface: 'Felszíni robbanás',
   },
+  decision: {
+    prompt: {
+      held: '{actor} nem tett újabb katonai lépést. A válság nem oldódott meg. Mit rendel el?',
+      alerted: '{actor} megemelte nukleáris erőinek készültségét. Mit rendel el?',
+      incoming: 'A korai előrejelzés {n} indított robbanófejet jelez ({actor}). Úton vannak. Mit rendel el?',
+      struck: '{actor} eddig {n} nukleáris robbanófejet indított az ön területére. Mit rendel el?',
+    },
+    log: {
+      player: {
+        hold: 'Döntés ({actor}): várakozás.',
+        alert: 'Döntés ({actor}): a nukleáris erők magasabb készültségbe helyezve.',
+        demo: 'Döntés ({actor}): egyetlen figyelmeztető robbantás lakott területtől távol.',
+        limited: 'Döntés ({actor}): korlátozott atomcsapás katonai célpontokra, {n} robbanófej.',
+        extended: 'Döntés ({actor}): kiterjesztett csapás katonai célpontokra, {n} robbanófej.',
+        full: 'Döntés ({actor}): teljes atomcsapás, {n} robbanófej.',
+      },
+      adversary: {
+        hold: '{actor} visszafogja magát, nem tesz újabb katonai lépést.',
+        alert: '{actor} magas készültségben tartja nukleáris erőit.',
+        demo: '{actor} figyelmeztető robbantást hajt végre.',
+        limited: '{actor} korlátozott atomcsapással válaszol, {n} robbanófej.',
+        extended: '{actor} kiterjesztett csapással válaszol katonai célpontokra, {n} robbanófej.',
+        full: '{actor} elindítja teljes atomcsapását, {n} robbanófej.',
+      },
+    },
+  },
 };

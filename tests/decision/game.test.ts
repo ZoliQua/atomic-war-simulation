@@ -1,0 +1,149 @@
+import { describe, expect, it } from 'vitest';
+import { decisionSeed, playGame } from '../../src/decision/game';
+import type { Decision, StrikePick } from '../../src/decision/types';
+import { SITE } from '../../src/scenarios/places';
+import type { ScenarioEvent } from '../../src/sim/types';
+import { makeCrisis } from '../fixtures/crisis';
+
+type Launch = Extract<ScenarioEvent, { kind: 'launch' }>;
+const launches = (evs: ScenarioEvent[], actor?: string): Launch[] =>
+  evs.filter((e): e is Launch => e.kind === 'launch' && (actor === undefined || e.actor === actor));
+
+const pick = (siteId: string, weaponId = 'agni', yieldKt = 40): StrikePick => ({ siteId, weaponId, yieldKt, burst: 'surface' });
+const HOLD: Decision = { level: 0 };
+const ALERT: Decision = { level: 1 };
+
+describe('decisionSeed', () => {
+  it('is a uint32 that depends on the decisions', () => {
+    const a = decisionSeed(4242, [HOLD]);
+    const b = decisionSeed(4242, [ALERT]);
+    expect(a).not.toBe(b);
+    expect(Number.isInteger(a) && a >= 0 && a <= 0xffffffff).toBe(true);
+    expect(decisionSeed(4242, [HOLD])).toBe(a);
+  });
+});
+
+describe('playGame', () => {
+  it('is deterministic', () => {
+    const c = makeCrisis({ defcon: 3 });
+    const ds: Decision[] = [ALERT, { level: 3, picks: [pick('sargodha'), pick('kamra')] }, HOLD];
+    expect(playGame(c, 'india', ds)).toEqual(playGame(c, 'india', ds));
+  });
+
+  it('without decisions the first point is pending', () => {
+    const c = makeCrisis();
+    const run = playGame(c, 'india', []);
+    expect(run.pending?.index).toBe(0);
+    expect(run.pending?.t).toBe(c.firstDecisionT);
+    expect(run.pending?.prompt).toEqual(c.firstPrompt('india'));
+    expect(run.pending?.levels).toEqual([0, 1]);
+    expect(run.pending?.timeSec).toBe(90);
+    expect(run.ended).toBeNull();
+    expect(run.points).toHaveLength(1);
+    expect(run.adversaryLevels).toEqual([]);
+    expect(run.arsenalLeft).toEqual({ india: 180, pakistan: 170 });
+    expect(run.scenario.id).toBe('decision-test-crisis');
+    expect(run.scenario.year).toBe(2027);
+    expect(run.scenario.actors.map((a) => a.id)).toEqual(['india', 'pakistan']);
+  });
+
+  it('initial DEFCON comes from the opening', () => {
+    expect(playGame(makeCrisis({ defcon: 3 }), 'india', []).pending?.levels).toEqual([0, 1, 2, 3]);
+    expect(playGame(makeCrisis({ defcon: 2 }), 'india', []).pending?.levels).toEqual([0, 1, 2, 3, 4, 5]);
+  });
+
+  it('two holds against a fully de-escalating adversary end in a ceasefire', () => {
+    const c = makeCrisis({ adversary: { deescalation: 1, initiative: 0 } });
+    const run = playGame(c, 'india', [HOLD, HOLD]);
+    expect(run.ended).toBe('ceasefire');
+    expect(run.pending).toBeNull();
+    expect(run.adversaryLevels).toEqual([0, 0]);
+    expect(launches(run.scenario.events)).toHaveLength(0);
+    expect(run.scenario.events.filter((e) => e.kind === 'log').length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('a limited strike with 2 picks launches exactly 2 player warheads at those sites, 20 s apart', () => {
+    const c = makeCrisis({ defcon: 3 });
+    const run = playGame(c, 'india', [{ level: 3, picks: [pick('sargodha'), pick('kamra', 'agni', 200)] }]);
+    const mine = launches(run.scenario.events, 'india');
+    expect(mine).toHaveLength(2);
+    expect(mine.map((e) => e.to.at)).toEqual([SITE.sargodhaAir.at, SITE.kamraAir.at]);
+    expect(mine.map((e) => e.t)).toEqual([600, 620]);
+    expect(mine[1]!.yieldKt).toBe(200);
+    expect(run.arsenalLeft.india).toBe(178);
+  });
+
+  it('a full strike ends in an exchange with every plan warhead (capped by the arsenal)', () => {
+    const c = makeCrisis({ defcon: 2 });
+    const run = playGame(c, 'india', [{ level: 5 }]);
+    expect(run.ended).toBe('exchange');
+    expect(run.pending).toBeNull();
+    const plan = c.sides[0].fullStrike;
+    const mine = launches(run.scenario.events, 'india');
+    expect(mine).toHaveLength(Math.min(plan.length, 180));
+    expect(mine[0]!.t).toBe(c.firstDecisionT);
+
+    const small = makeCrisis({ defcon: 2, indiaWarheads: 10 });
+    const run2 = playGame(small, 'india', [{ level: 5 }]);
+    expect(launches(run2.scenario.events, 'india')).toHaveLength(10);
+    expect(run2.arsenalLeft.india).toBe(0);
+  });
+
+  it('an empty arsenal removes every strike level', () => {
+    const c = makeCrisis({ defcon: 3, indiaWarheads: 3 });
+    const run = playGame(c, 'india', [{ level: 3, picks: [pick('sargodha'), pick('kamra'), pick('khushab')] }]);
+    expect(run.arsenalLeft.india).toBe(0);
+    expect(run.pending).not.toBeNull();
+    expect(run.pending!.levels.every((l) => l < 2)).toBe(true);
+    expect(launches(run.scenario.events, 'india').length).toBeLessThanOrEqual(3);
+  });
+
+  it('an illegal level throws', () => {
+    const c = makeCrisis();
+    expect(() => playGame(c, 'india', [{ level: 5 }])).toThrow();
+  });
+
+  it('missing or invalid picks throw', () => {
+    const c = makeCrisis({ defcon: 3 });
+    expect(() => playGame(c, 'india', [{ level: 3 }])).toThrow();
+    expect(() => playGame(c, 'india', [{ level: 3, picks: [] }])).toThrow();
+    expect(() => playGame(c, 'india', [{ level: 3, picks: [pick('nowhere')] }])).toThrow();
+    expect(() => playGame(c, 'india', [{ level: 3, picks: [pick('sargodha', 'agni', 999)] }])).toThrow();
+    expect(() => playGame(c, 'india', [{ level: 3, picks: [pick('karachi-air', 'prithvi', 12)] }])).toThrow();
+  });
+
+  it('8 rounds of alternating alert/hold end by rounds', () => {
+    const c = makeCrisis({ adversary: { initiative: 0, deescalation: 0 } });
+    const ds: Decision[] = [ALERT, HOLD, ALERT, HOLD, ALERT, HOLD, ALERT, HOLD];
+    const run = playGame(c, 'india', ds);
+    expect(run.ended).toBe('rounds');
+    expect(run.pending).toBeNull();
+    expect(run.points).toHaveLength(8);
+    expect(run.adversaryLevels).toHaveLength(8);
+    expect(launches(run.scenario.events)).toHaveLength(0);
+  });
+
+  it('the adversary answers a nuclear strike, which opens a shorter decision point', () => {
+    const c = makeCrisis({ defcon: 3, adversary: { nuclearThreshold: 2, proportionality: 0, launchOnWarning: 0 } });
+    const run = playGame(c, 'india', [{ level: 3, picks: [pick('sargodha')] }]);
+    expect(run.adversaryLevels).toEqual([3]);
+    const theirs = launches(run.scenario.events, 'pakistan');
+    expect(theirs).toHaveLength(2);
+    expect(new Set(theirs.map((e) => e.to.at.join())).size).toBe(2);
+    expect(theirs[0]!.t).toBe(600 + 300);
+    expect(run.pending!.t).toBe(600 + 300 + 60);
+    expect(run.pending!.incoming).toBe(2);
+    expect(run.pending!.timeSec).toBe(60);
+    expect(run.pending!.levels).toEqual([0, 2, 3, 4, 5]);
+    expect(run.scenario.events.some((e) => e.kind === 'defcon' && e.level === 1)).toBe(true);
+  });
+
+  it('events are sorted by t and the duration covers the last detonation', () => {
+    const c = makeCrisis({ defcon: 2 });
+    const run = playGame(c, 'india', [{ level: 5 }]);
+    const ts = run.scenario.events.map((e) => e.t);
+    expect([...ts].sort((a, b) => a - b)).toEqual(ts);
+    expect(run.scenario.durationSec).toBeGreaterThan(ts[ts.length - 1]! + 2 * 3600 - 1);
+    expect(run.scenario.durationSec).toBeLessThanOrEqual(c.maxDurationSec + 2 * 3600);
+  });
+});
