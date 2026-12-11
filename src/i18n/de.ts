@@ -245,6 +245,22 @@ export const de: Dict = {
       incoming: 'Die Frühwarnung meldet einen Start durch {actor}. Sprengköpfe im Anflug: {n}. Was ordnen Sie an?',
       struck: 'Bisher von {actor} auf Ihr Gebiet gestartete nukleare Sprengköpfe: {n}. Was ordnen Sie an?',
     },
+    picker: {
+      title: 'Ziele wählen',
+      hint: 'Klicken Sie auf der Karte bis zu {max} markierte Standorte an.',
+      max: 'Es können höchstens {max} Standorte gewählt werden.',
+      empty: 'Kein Standort gewählt.',
+      weapon: 'Waffe',
+      yield: 'Sprengkraft',
+      burst: 'Detonation',
+      remove: 'Entfernen',
+      kind: { missile: 'Ballistische Rakete', bomber: 'Bomber', slbm: 'U-Boot-gestützte Rakete', cruise: 'Marschflugkörper' },
+      estimate: 'Schätzung (einzelne Detonation, ohne Überlagerung): etwa {deaths} Tote',
+      summary: '{n} Sprengköpfe, {kt}, Schätzung: etwa {deaths} Tote',
+      confirm: 'Bestätigen',
+      back: 'Zurück',
+    },
+    confirmFull: 'Dieser Schlag trifft auch {cities} Städte. Schätzung: etwa {deaths} Tote.',
     log: {
       player: {
         hold: 'Entscheidung ({actor}): abwarten.',

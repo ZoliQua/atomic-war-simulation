@@ -245,6 +245,22 @@ export const hu: Dict = {
       incoming: 'A korai előrejelzés indítást jelez ({actor}). Úton lévő robbanófejek: {n}. Mit rendel el?',
       struck: 'Az ön területére eddig indított nukleáris robbanófejek ({actor}): {n}. Mit rendel el?',
     },
+    picker: {
+      title: 'Célpontok kiválasztása',
+      hint: 'Kattintson a térképen legfeljebb {max} megjelölt telephelyre.',
+      max: 'Legfeljebb {max} telephely választható.',
+      empty: 'Nincs kiválasztott telephely.',
+      weapon: 'Fegyver',
+      yield: 'Robbanóerő',
+      burst: 'Robbantás',
+      remove: 'Eltávolítás',
+      kind: { missile: 'Ballisztikus rakéta', bomber: 'Bombázó', slbm: 'Tengeralattjáróról indított rakéta', cruise: 'Robotrepülőgép' },
+      estimate: 'Becslés (egyetlen robbanás, átfedés nélkül): kb. {deaths} halott',
+      summary: '{n} robbanófej, {kt}, becslés: kb. {deaths} halott',
+      confirm: 'Megerősítés',
+      back: 'Vissza',
+    },
+    confirmFull: 'Ez a csapás {cities} várost is eltalál. Becslés: kb. {deaths} halott.',
     log: {
       player: {
         hold: 'Döntés ({actor}): várakozás.',

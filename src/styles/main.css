@@ -1529,3 +1529,27 @@ button:focus-visible,
 .dd.is-compact .dd-time {
   margin: 0;
 }
+
+/* Mode B target picker (Task 12) */
+.tp {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  font-size: 12px;
+}
+.tp[hidden] { display: none; }
+.tp-title { margin: 0; font-size: 13px; }
+.tp-hint, .tp-note, .tp-empty, .tp-estimate { margin: 0; color: var(--muted, inherit); }
+.tp-site { display: grid; gap: 4px; padding: 8px; border: 1px solid var(--line-strong); }
+.tp-site-head { display: flex; justify-content: space-between; gap: 8px; }
+.tp-field { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 6px; }
+.tp-field select { background: transparent; color: inherit; border: 1px solid var(--line-strong); font: inherit; }
+.tp-field option { background: #10151c; }
+.tp-summary { margin: 0; font-weight: 600; }
+.tp-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.tp-back, .tp-confirm, .tp-remove { background: transparent; border: 1px solid var(--line-strong); color: var(--text); font: inherit; padding: 6px 12px; cursor: pointer; }
+.tp-back:hover, .tp-confirm:hover:not(:disabled), .tp-remove:hover { background: rgba(255, 255, 255, 0.06); }
+.tp-confirm:disabled { opacity: 0.45; cursor: default; }

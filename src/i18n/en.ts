@@ -243,6 +243,22 @@ export const en = {
       incoming: 'Early warning reports a launch by {actor}. Warheads in flight: {n}. What do you order?',
       struck: 'Nuclear warheads launched by {actor} at your territory so far: {n}. What do you order?',
     },
+    picker: {
+      title: 'Choose targets',
+      hint: 'Click up to {max} marked sites on the map.',
+      max: 'At most {max} sites can be chosen.',
+      empty: 'No site selected.',
+      weapon: 'Weapon',
+      yield: 'Yield',
+      burst: 'Burst',
+      remove: 'Remove',
+      kind: { missile: 'Ballistic missile', bomber: 'Bomber', slbm: 'Submarine-launched missile', cruise: 'Cruise missile' },
+      estimate: 'Estimate (single detonation, no overlap): about {deaths} deaths',
+      summary: '{n} warheads, {kt}, estimate: about {deaths} deaths',
+      confirm: 'Confirm',
+      back: 'Back',
+    },
+    confirmFull: 'This strike also hits {cities} cities. Estimate: about {deaths} deaths.',
     log: {
       player: {
         hold: 'Decision ({actor}): hold and wait.',
