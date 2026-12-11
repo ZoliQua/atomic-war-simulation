@@ -19,6 +19,14 @@ import { createDecisionDialog, type DecisionDialog } from './decisionDialog';
 import { createReviewPanel } from './reviewPanel';
 import { createTargetPicker, type TargetPicker } from './targetPicker';
 
+/** End-of-run figures for the review: a failed computation becomes null (logged), so the review still opens. */
+export function finalOrNull<T>(p: Promise<T>): Promise<T | null> {
+  return p.catch((err: unknown) => {
+    console.error(err);
+    return null;
+  });
+}
+
 export interface DecisionModeEnv {
   /** Element the dialog is placed in (the map stage, so it never covers the panels or the timeline). */
   host: HTMLElement;
@@ -52,7 +60,7 @@ export function mountDecisionMode(app: AppHandle, env: DecisionModeEnv): Decisio
   let dialog: DecisionDialog | null = null;
 
   const pickerHost = h('div', 'dm-picker');
-  const crisisPanel = createCrisisPanel({ onStart: (id, side) => controller.start(id, side) });
+  const crisisPanel = createCrisisPanel({ onStart: (id, side) => controller.start(id, side), onStop: () => controller.stop() });
   // The picker sits above the crisis list, so it is in view while targets are chosen.
   const panel = h('div', 'dm', {}, [pickerHost, crisisPanel.el]);
 
@@ -155,7 +163,13 @@ export function mountDecisionMode(app: AppHandle, env: DecisionModeEnv): Decisio
     const mild = mildestPath(crisis, sideId);
     const mx = expandScenario(mild.run.scenario);
     const escalated = adversaryEscalated(mild.run);
-    const withFinal = (final: Stats): void => {
+    const withFinal = (final: Stats | null): void => {
+      if (!final) {
+        // Without our own figures there is nothing to compare; the rows and the end reason still stand.
+        review.show({ ...base, final: null, comparison: null, comparisonUnavailable: true });
+        app.setLeftPanel(review.el);
+        return;
+      }
       review.show({ ...base, final, comparison: null });
       app.setLeftPanel(review.el);
       // The comparison runs after the main result, in the same (supersede-safe) session.
@@ -172,14 +186,9 @@ export function mountDecisionMode(app: AppHandle, env: DecisionModeEnv): Decisio
     };
     if (lastResult && lastResult.scenario === run.scenario) withFinal(finalStats(lastResult.x, lastResult.res));
     else
-      sess()
-        .compute(x)
-        .then(
-          (res) => {
-            if (!stale()) withFinal(finalStats(x, res));
-          },
-          () => undefined,
-        );
+      void finalOrNull(sess().compute(x)).then((res) => {
+        if (!stale()) withFinal(res ? finalStats(x, res) : null);
+      });
   }
 
   const offMode = app.onMode((m) => {

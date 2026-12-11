@@ -245,6 +245,7 @@ export const hu: Dict = {
       start: '{actor} szerepének átvétele',
       noLimit: 'Nincs időkorlát',
       running: 'Egy válság folyamatban van.',
+      stop: 'A válság befejezése',
     },
     warning: {
       heading: 'Mielőtt elkezdi',
@@ -268,9 +269,11 @@ export const hu: Dict = {
       burst: 'Robbantás',
       remove: 'Eltávolítás',
       kind: { missile: 'Ballisztikus rakéta', bomber: 'Bombázó', slbm: 'Tengeralattjáróról indított rakéta', cruise: 'Robotrepülőgép' },
+      kindShort: { missile: 'Ballisztikus', bomber: 'Bombázó', slbm: 'Tengeralattjáró', cruise: 'Robotrepülő' },
       estimate: 'Becslés (egyetlen robbanás, átfedés nélkül): kb. {deaths} halott',
       summary: '{n} robbanófej, {kt}, becslés: kb. {deaths} halott',
-      weaponLabel: '{kind} (legfeljebb {km} km)',
+      weaponLabel: '{km} km · {kind}',
+      weaponTitle: '{kind} (legfeljebb {km} km)',
       unavailable: 'A becslés nem elérhető.',
       summaryNoEstimate: '{n} robbanófej, {kt}',
       confirm: 'Megerősítés',
@@ -312,6 +315,7 @@ export const hu: Dict = {
     compareHeading: 'Összevetés azzal, ha minden ponton vár',
     computing: 'Az összevetés számítása…',
     unavailable: 'Az összevetést nem sikerült kiszámítani.',
+    finalUnavailable: 'A végső számokat nem sikerült kiszámítani.',
     scrub: 'Végigpörgetés a játékon',
     watch: 'A forgatókönyv megtekintése',
     replay: 'Újrajátszás',
@@ -324,7 +328,8 @@ export const hu: Dict = {
     },
     compare: {
       calm: 'Ezen az úton: {mild} halott. Az Ön útján: {mine}.',
-      escalated: 'Ezen az úton is volt eszkaláció: {mild} halott. Az Ön útján: {mine}.',
+      escalated: 'Ezen az úton az ellenfél atomfegyvert vetett be. Halottak: {mild}. Az Ön útján: {mine}.',
+      held: 'Ön minden ponton várt; az Ön útja éppen ez: {mine} halott.',
     },
   },
 };

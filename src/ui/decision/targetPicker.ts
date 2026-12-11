@@ -38,9 +38,14 @@ export function pickWarhead(side: CrisisSide, p: StrikePick): Warhead {
   return x.warheads[0]!;
 }
 
-/** Kind plus maximum range, so same-kind weapons read differently. */
+/** Maximum range first, then a short kind name, so same-kind weapons read differently even in a narrow select. */
 export function weaponLabel(w: Weapon): string {
-  return t('decision.picker.weaponLabel', { kind: t(`decision.picker.kind.${w.kind}`), km: fmtNumber(w.maxRangeKm) });
+  return t('decision.picker.weaponLabel', { kind: t(`decision.picker.kindShort.${w.kind}`), km: fmtNumber(w.maxRangeKm) });
+}
+
+/** The full label (long kind name and range), used as the select's tooltip. */
+export function weaponTitle(w: Weapon): string {
+  return t('decision.picker.weaponTitle', { kind: t(`decision.picker.kind.${w.kind}`), km: fmtNumber(w.maxRangeKm) });
 }
 
 const BURSTS: Burst[] = ['air', 'surface'];
@@ -88,8 +93,8 @@ export function createTargetPicker(opts: TargetPickerOptions): TargetPicker {
     return { siteId, weaponId: w.id, yieldKt: w.yields[0]!, burst: site.burst };
   };
 
-  function sel<T extends string | number>(cls: string, label: string, values: T[], cur: T, text: (v: T) => string, onChange: (v: string) => void): HTMLElement {
-    const s = h('select', cls, { 'aria-label': label });
+  function sel<T extends string | number>(cls: string, label: string, values: T[], cur: T, text: (v: T) => string, onChange: (v: string) => void, title?: string): HTMLElement {
+    const s = h('select', cls, { 'aria-label': label, ...(title ? { title } : {}) });
     for (const v of values) {
       const o = h('option', undefined, { value: String(v) }, [text(v)]);
       if (v === cur) o.selected = true;
@@ -110,7 +115,7 @@ export function createTargetPicker(opts: TargetPickerOptions): TargetPicker {
       remove.addEventListener('click', () => toggle(p.siteId));
       const row = h('div', 'tp-site', { 'data-site': p.siteId }, [
         h('div', 'tp-site-head', {}, [h('span', 'tp-site-name', {}, [loc(site.place.name)]), remove]),
-        sel('tp-weapon', t('decision.picker.weapon'), inRange.map((x) => x.id), w.id, (id) => weaponLabel(inRange.find((x) => x.id === id)!), (v) => edit(p.siteId, { weaponId: v, yieldKt: inRange.find((x) => x.id === v)!.yields[0]! })),
+        sel('tp-weapon', t('decision.picker.weapon'), inRange.map((x) => x.id), w.id, (id) => weaponLabel(inRange.find((x) => x.id === id)!), (v) => edit(p.siteId, { weaponId: v, yieldKt: inRange.find((x) => x.id === v)!.yields[0]! }), weaponTitle(w)),
         sel('tp-yield', t('decision.picker.yield'), w.yields, p.yieldKt, (v) => fmtYield(v), (v) => edit(p.siteId, { yieldKt: Number(v) })),
         sel('tp-burst', t('decision.picker.burst'), BURSTS, p.burst, (v) => t(`burst.${v}`), (v) => edit(p.siteId, { burst: v as Burst })),
       ]);

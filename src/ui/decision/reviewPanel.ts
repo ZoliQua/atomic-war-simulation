@@ -11,7 +11,8 @@ export interface ReviewData {
   points: DecisionPoint[];
   decisions: Decision[];
   adversaryLevels: Level[];
-  final: Stats;
+  /** Final counters; null when the end-of-run computation failed. */
+  final: Stats | null;
   /** Mildest path totals; null while computing. */
   comparison: { deaths: number; escalated: boolean } | null;
   /** The comparison failed: show the sentence without a number. */
@@ -61,11 +62,14 @@ export function createReviewPanel(opts: {
         a === undefined ? null : h('span', 'rv-adv', {}, [`${t('review.adversary')}: ${levelName(a)}`]),
       ]);
     });
+    const final = r.final;
     let cmp: string;
-    if (r.comparison) {
-      const c = comparisonText({ deaths: r.final.deaths }, r.comparison);
-      cmp = t(c.key, { mild: fmtNumber(Math.round(c.params.mild!)), mine: fmtNumber(Math.round(c.params.mine!)) });
-    } else cmp = r.comparisonUnavailable ? t('review.unavailable') : t('review.computing');
+    if (final && r.comparison) {
+      const allHeld = r.decisions.length > 0 && r.decisions.every((d) => d.level === 0);
+      const c = comparisonText({ deaths: final.deaths, allHeld }, r.comparison);
+      const n = (k: string): string => fmtNumber(Math.round(c.params[k] ?? 0));
+      cmp = t(c.key, { mild: n('mild'), mine: n('mine') });
+    } else cmp = r.comparisonUnavailable || !final ? t('review.unavailable') : t('review.computing');
     const stat = (k: string, v: number): HTMLElement =>
       h('div', 'rv-stat', {}, [h('span', 'rv-stat-k', {}, [t(k)]), h('span', 'rv-stat-v', {}, [fmtNumber(Math.round(v))])]);
     const scrub = btn('scrub', () => {
@@ -86,11 +90,13 @@ export function createReviewPanel(opts: {
         h('p', 'cp-intro', {}, [t('review.intro')]),
         h('ol', 'rv-rows', {}, rows),
         h('h3', 'rv-sub', {}, [t('review.final')]),
-        h('div', 'rv-stats', {}, [
-          stat('stats.deaths', r.final.deaths),
-          stat('stats.injured', r.final.injured),
-          stat('stats.detonations', r.final.detonations),
-        ]),
+        final
+          ? h('div', 'rv-stats', {}, [
+              stat('stats.deaths', final.deaths),
+              stat('stats.injured', final.injured),
+              stat('stats.detonations', final.detonations),
+            ])
+          : h('p', 'rv-final-unavailable', {}, [t('review.finalUnavailable')]),
         h('h3', 'rv-sub', {}, [t('review.compareHeading')]),
         h('p', 'rv-compare', {}, [cmp]),
         h('div', 'rv-actions', {}, [scrub, watch, replay, back]),

@@ -19,11 +19,15 @@ export function mildestPath(c: Crisis, sideId: string): { decisions: Decision[];
 /** True if the adversary reached level 2 (demonstration) or higher at any round. */
 export const adversaryEscalated = (run: GameRun): boolean => run.adversaryLevels.some((l) => l >= 2);
 
-/** Neutral comparison line: i18n key plus numeric params ({mild}, {mine}); no evaluation. */
+/**
+ * Neutral comparison line: i18n key plus numeric params ({mild}, {mine}); no evaluation. When the viewer held at
+ * every point, their run is the mildest path itself, so only {mine} is given.
+ */
 export function comparisonText(
-  mine: { deaths: number },
+  mine: { deaths: number; allHeld: boolean },
   mild: { deaths: number; escalated: boolean },
 ): { key: string; params: Record<string, number> } {
+  if (mine.allHeld) return { key: 'review.compare.held', params: { mine: mine.deaths } };
   return {
     key: mild.escalated ? 'review.compare.escalated' : 'review.compare.calm',
     params: { mild: mild.deaths, mine: mine.deaths },

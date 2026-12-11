@@ -243,6 +243,7 @@ export const en = {
       start: 'Take the role of {actor}',
       noLimit: 'No time limit',
       running: 'A crisis is in progress.',
+      stop: 'End this crisis',
     },
     warning: {
       heading: 'Before you begin',
@@ -266,9 +267,11 @@ export const en = {
       burst: 'Burst',
       remove: 'Remove',
       kind: { missile: 'Ballistic missile', bomber: 'Bomber', slbm: 'Submarine-launched missile', cruise: 'Cruise missile' },
+      kindShort: { missile: 'Ballistic', bomber: 'Bomber', slbm: 'SLBM', cruise: 'Cruise' },
       estimate: 'Estimate (single detonation, no overlap): about {deaths} deaths',
       summary: '{n} warheads, {kt}, estimate: about {deaths} deaths',
-      weaponLabel: '{kind} (up to {km} km)',
+      weaponLabel: '{km} km · {kind}',
+      weaponTitle: '{kind} (up to {km} km)',
       unavailable: 'Estimate unavailable.',
       summaryNoEstimate: '{n} warheads, {kt}',
       confirm: 'Confirm',
@@ -310,6 +313,7 @@ export const en = {
     compareHeading: 'Compared with holding at every point',
     computing: 'Computing the comparison…',
     unavailable: 'The comparison could not be computed.',
+    finalUnavailable: 'The final figures could not be computed.',
     scrub: 'Scrub through your game',
     watch: 'Watch the scripted scenario',
     replay: 'Play again',
@@ -322,7 +326,8 @@ export const en = {
     },
     compare: {
       calm: 'On this path: {mild} deaths. On your path: {mine}.',
-      escalated: 'On this path there was escalation too: {mild} deaths. On your path: {mine}.',
+      escalated: 'On this path the other side used nuclear weapons. Deaths: {mild}. On your path: {mine}.',
+      held: 'You held at every point; this is that path: {mine} deaths.',
     },
   },
 };

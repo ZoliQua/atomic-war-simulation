@@ -86,6 +86,10 @@ describe('target picker', () => {
     const labels = [...document.body.querySelectorAll('.tp-weapon option')].map((o) => o.textContent);
     expect(labels).toHaveLength(2);
     expect(new Set(labels).size).toBe(2);
+    // Range first, short kind name, so a narrow select never hides the range; the full label is the title.
+    expect(labels).toEqual(['500 km · Ballistic', '12,000 km · Ballistic']);
+    const select = document.body.querySelector<HTMLSelectElement>('.tp-weapon')!;
+    expect(select.title).toBe('Ballistic missile (up to 500 km)');
   });
 
   it('shows an explicit message when the estimate fails', async () => {

@@ -1416,6 +1416,10 @@ button:focus-visible,
   margin-bottom: 14px;
 }
 
+.cp-stop {
+  margin: 0 0 14px;
+}
+
 .cp-title {
   margin: 0 0 4px;
   font-size: 13px;
@@ -1671,7 +1675,8 @@ button:focus-visible,
   font-variant-numeric: tabular-nums;
 }
 
-.rv-compare {
+.rv-compare,
+.rv-final-unavailable {
   margin: 0 0 12px;
   font-size: 12px;
   line-height: 1.5;

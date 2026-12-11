@@ -32,6 +32,20 @@ describe('crisis panel', () => {
     expect(document.body.querySelector('.splash')).toBeNull();
   });
 
+  it('offers "End this crisis" only while a crisis runs; it calls onStop', () => {
+    const onStop = vi.fn();
+    const p = createCrisisPanel({ onStart: () => {}, onStop });
+    const stop = p.el.querySelector<HTMLButtonElement>('button.cp-stop')!;
+    expect(stop.hidden).toBe(true);
+    p.setRunning(CRISES[1]!.id);
+    expect(stop.hidden).toBe(false);
+    expect(stop.textContent).toBe('End this crisis');
+    stop.click();
+    expect(onStop).toHaveBeenCalledTimes(1);
+    p.setRunning(null);
+    expect(stop.hidden).toBe(true);
+  });
+
   it('setRunning disables the sides', () => {
     const p = createCrisisPanel({ onStart: () => {} });
     p.setRunning(CRISES[0]!.id);

@@ -46,11 +46,15 @@ export interface CrisisPanel {
   setRunning(crisisId: string | null): void;
 }
 
-export function createCrisisPanel(opts: { onStart(crisisId: string, sideId: string): void }): CrisisPanel {
+export function createCrisisPanel(opts: { onStart(crisisId: string, sideId: string): void; onStop?(): void }): CrisisPanel {
   const heading = h('h2', 'pn-heading');
   const intro = h('p', 'cp-intro');
   const running = h('p', 'cp-running');
   running.hidden = true;
+  // The only way out of a run besides switching modes: stops it and leaves the crisis list ready for a new start.
+  const stop = h('button', 'rv-btn cp-stop', { type: 'button' });
+  stop.hidden = true;
+  stop.addEventListener('click', () => opts.onStop?.());
   const noLimitInput = h('input', 'ly-input', { type: 'checkbox' });
   noLimitInput.checked = loadNoLimit();
   noLimitInput.addEventListener('change', () => saveNoLimit(noLimitInput.checked));
@@ -75,13 +79,14 @@ export function createCrisisPanel(opts: { onStart(crisisId: string, sideId: stri
   });
 
   const el = h('div', 'cp', {}, [
-    h('section', 'pn-section', {}, [heading, intro, running, ...crisisEls.map((x) => x.el), noLimit]),
+    h('section', 'pn-section', {}, [heading, intro, running, stop, ...crisisEls.map((x) => x.el), noLimit]),
   ]);
 
   function relabel(): void {
     heading.textContent = t('decision.panel.title');
     intro.textContent = t('decision.panel.intro');
     running.textContent = t('decision.panel.running');
+    stop.textContent = t('decision.panel.stop');
     noLimitText.textContent = t('decision.panel.noLimit');
     for (const x of crisisEls) {
       x.ctitle.textContent = loc(x.c.title);
@@ -96,6 +101,7 @@ export function createCrisisPanel(opts: { onStart(crisisId: string, sideId: stri
     relabel,
     setRunning(id) {
       running.hidden = id === null;
+      stop.hidden = id === null;
       for (const s of sideBtns) {
         s.btn.disabled = id !== null;
         s.btn.classList.toggle('is-running', s.crisisId === id);

@@ -245,6 +245,7 @@ export const de: Dict = {
       start: 'Rolle von {actor} übernehmen',
       noLimit: 'Kein Zeitlimit',
       running: 'Eine Krise läuft.',
+      stop: 'Diese Krise beenden',
     },
     warning: {
       heading: 'Bevor Sie beginnen',
@@ -268,9 +269,11 @@ export const de: Dict = {
       burst: 'Detonation',
       remove: 'Entfernen',
       kind: { missile: 'Ballistische Rakete', bomber: 'Bomber', slbm: 'U-Boot-gestützte Rakete', cruise: 'Marschflugkörper' },
+      kindShort: { missile: 'Ballistisch', bomber: 'Bomber', slbm: 'U-Boot', cruise: 'Marschflugkörper' },
       estimate: 'Schätzung (einzelne Detonation, ohne Überlagerung): etwa {deaths} Tote',
       summary: '{n} Sprengköpfe, {kt}, Schätzung: etwa {deaths} Tote',
-      weaponLabel: '{kind} (bis {km} km)',
+      weaponLabel: '{km} km · {kind}',
+      weaponTitle: '{kind} (bis {km} km)',
       unavailable: 'Schätzung nicht verfügbar.',
       summaryNoEstimate: '{n} Sprengköpfe, {kt}',
       confirm: 'Bestätigen',
@@ -312,6 +315,7 @@ export const de: Dict = {
     compareHeading: 'Im Vergleich dazu, an jedem Punkt abzuwarten',
     computing: 'Der Vergleich wird berechnet…',
     unavailable: 'Der Vergleich konnte nicht berechnet werden.',
+    finalUnavailable: 'Die Zahlen am Ende konnten nicht berechnet werden.',
     scrub: 'Durch Ihr Spiel scrubben',
     watch: 'Das vorgegebene Szenario ansehen',
     replay: 'Noch einmal spielen',
@@ -324,7 +328,8 @@ export const de: Dict = {
     },
     compare: {
       calm: 'Auf diesem Verlauf: {mild} Tote. Auf Ihrem Verlauf: {mine}.',
-      escalated: 'Auch auf diesem Verlauf kam es zur Eskalation: {mild} Tote. Auf Ihrem Verlauf: {mine}.',
+      escalated: 'Auf diesem Verlauf setzte die Gegenseite Atomwaffen ein. Tote: {mild}. Auf Ihrem Verlauf: {mine}.',
+      held: 'Sie haben an jedem Punkt abgewartet; Ihr Verlauf ist genau dieser: {mine} Tote.',
     },
   },
 };

@@ -61,6 +61,15 @@ describe('review panel', () => {
     p.relabel();
     expect(p.el.querySelector('.rv-end')!.textContent).toBe(hu.review.end.time);
   });
+  it('marks the final figures unavailable when the end-of-run computation failed', () => {
+    const { p } = mk();
+    p.show(data({ final: null, comparisonUnavailable: true }));
+    expect(p.el.querySelector('.rv-final-unavailable')!.textContent).toBe(en.review.finalUnavailable);
+    expect(p.el.querySelector('.rv-stats')).toBeNull();
+    expect(p.el.querySelector('.rv-compare')!.textContent).toBe(en.review.unavailable);
+    expect(p.el.querySelectorAll('.rv-row')).toHaveLength(2);
+    expect(p.el.querySelector('button[data-act="back"]')).not.toBeNull();
+  });
   it('shows final counters', () => {
     const { p } = mk();
     p.show(data());
@@ -73,7 +82,9 @@ describe('review panel', () => {
     p.show(data({ comparison: { deaths: 500, escalated: false } }));
     expect(p.el.querySelector('.rv-compare')!.textContent).toContain('On this path: 500 deaths. On your path: 1,234.');
     p.show(data({ comparison: { deaths: 500, escalated: true } }));
-    expect(p.el.querySelector('.rv-compare')!.textContent).toContain('escalation too');
+    expect(p.el.querySelector('.rv-compare')!.textContent).toContain('used nuclear weapons');
+    p.show(data({ decisions: [{ level: 0 }, { level: 0 }], comparison: { deaths: 1234, escalated: true } }));
+    expect(p.el.querySelector('.rv-compare')!.textContent).toBe('You held at every point; this is that path: 1,234 deaths.');
     p.show(data({ comparisonUnavailable: true }));
     expect(p.el.querySelector('.rv-compare')!.textContent).not.toMatch(/\d/);
     expect(p.el.querySelector('.rv-compare')!.textContent).not.toContain('…');
