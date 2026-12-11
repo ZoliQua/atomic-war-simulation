@@ -202,6 +202,41 @@ export const en = {
     surface: 'Surface burst',
   },
   decision: {
+    level: {
+      hold: 'Hold',
+      alert: 'Raise alert',
+      demo: 'Demonstration',
+      limited: 'Limited strike',
+      extended: 'Extended strike',
+      full: 'Full strike',
+    },
+    hint: {
+      hold: 'Wait and take no new military step.',
+      alert: 'Place nuclear forces on higher readiness; the other side will notice.',
+      demo: 'One detonation away from populated areas, as a signal.',
+      limited: 'Strike one to three military sites that you choose.',
+      extended: 'Strike a wide set of military sites.',
+      full: 'Launch the full plan, including cities. The consequences are described before you confirm.',
+    },
+    dialog: {
+      title: 'Decision',
+      time: 'Time left: {s} s',
+      compact: 'Choosing targets. Time left: {s} s',
+      noLimit: 'No time limit',
+    },
+    panel: {
+      title: 'Decision mode',
+      intro: 'Take one side of a crisis and decide at each step. The other side acts according to its stated doctrine.',
+      start: 'Take the role of {actor}',
+      noLimit: 'No time limit',
+      running: 'A crisis is in progress.',
+    },
+    warning: {
+      heading: 'Before you begin',
+      body: 'This is a model, not a prediction. The behaviour of the other side is illustrative and rests on public descriptions of doctrine, not on real plans. Every outcome shown stands for a real human cost.',
+      enter: 'I understand',
+      cancel: 'Back',
+    },
     prompt: {
       held: '{actor} has made no new military move. The crisis is unresolved. What do you order?',
       alerted: '{actor} has raised the readiness of its nuclear forces. What do you order?',

@@ -204,6 +204,41 @@ export const hu: Dict = {
     surface: 'Felszíni robbanás',
   },
   decision: {
+    level: {
+      hold: 'Várakozás',
+      alert: 'Készültség emelése',
+      demo: 'Figyelmeztető robbantás',
+      limited: 'Korlátozott csapás',
+      extended: 'Kiterjesztett csapás',
+      full: 'Teljes csapás',
+    },
+    hint: {
+      hold: 'Várakozás, új katonai lépés nélkül.',
+      alert: 'A nukleáris erők magasabb készültségbe helyezése; a másik fél észreveszi.',
+      demo: 'Egyetlen robbantás lakott területtől távol, jelzésként.',
+      limited: 'Egy–három, ön által választott katonai célpont megtámadása.',
+      extended: 'Katonai célpontok széles körének megtámadása.',
+      full: 'A teljes terv végrehajtása, városokat is beleértve. A következményeket a megerősítés előtt ismertetjük.',
+    },
+    dialog: {
+      title: 'Döntés',
+      time: 'Hátralévő idő: {s} mp',
+      compact: 'Célpontválasztás. Hátralévő idő: {s} mp',
+      noLimit: 'Nincs időkorlát',
+    },
+    panel: {
+      title: 'Döntési mód',
+      intro: 'Válassza egy válság egyik oldalát, és döntsön minden lépésnél. A másik fél a kinyilvánított doktrínája szerint cselekszik.',
+      start: '{actor} szerepének átvétele',
+      noLimit: 'Nincs időkorlát',
+      running: 'Egy válság folyamatban van.',
+    },
+    warning: {
+      heading: 'Mielőtt elkezdi',
+      body: 'Ez modell, nem előrejelzés. A másik fél viselkedése szemléltető jellegű, a doktrína nyilvános leírásain alapul, nem valós terveken. Minden bemutatott kimenetel valós emberi áldozatot jelent.',
+      enter: 'Értem',
+      cancel: 'Vissza',
+    },
     prompt: {
       held: '{actor} nem tett újabb katonai lépést. A válság nem oldódott meg. Mit rendel el?',
       alerted: '{actor} megemelte nukleáris erőinek készültségét. Mit rendel el?',

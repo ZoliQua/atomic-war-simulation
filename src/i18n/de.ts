@@ -204,6 +204,41 @@ export const de: Dict = {
     surface: 'Bodendetonation',
   },
   decision: {
+    level: {
+      hold: 'Abwarten',
+      alert: 'Alarmstufe erhöhen',
+      demo: 'Demonstration',
+      limited: 'Begrenzter Schlag',
+      extended: 'Erweiterter Schlag',
+      full: 'Voller Schlag',
+    },
+    hint: {
+      hold: 'Abwarten, keinen neuen militärischen Schritt unternehmen.',
+      alert: 'Nuklearstreitkräfte in höhere Bereitschaft versetzen; die Gegenseite bemerkt es.',
+      demo: 'Eine Detonation abseits bewohnter Gebiete als Signal.',
+      limited: 'Ein bis drei von Ihnen gewählte militärische Ziele angreifen.',
+      extended: 'Eine breite Auswahl militärischer Ziele angreifen.',
+      full: 'Den vollen Plan ausführen, einschließlich Städten. Die Folgen werden vor der Bestätigung beschrieben.',
+    },
+    dialog: {
+      title: 'Entscheidung',
+      time: 'Verbleibende Zeit: {s} s',
+      compact: 'Zielauswahl. Verbleibende Zeit: {s} s',
+      noLimit: 'Kein Zeitlimit',
+    },
+    panel: {
+      title: 'Entscheidungsmodus',
+      intro: 'Übernehmen Sie eine Seite einer Krise und entscheiden Sie bei jedem Schritt. Die Gegenseite handelt nach ihrer erklärten Doktrin.',
+      start: 'Rolle von {actor} übernehmen',
+      noLimit: 'Kein Zeitlimit',
+      running: 'Eine Krise läuft.',
+    },
+    warning: {
+      heading: 'Bevor Sie beginnen',
+      body: 'Dies ist ein Modell, keine Vorhersage. Das Verhalten der Gegenseite ist veranschaulichend und beruht auf öffentlichen Beschreibungen der Doktrin, nicht auf realen Plänen. Jedes gezeigte Ergebnis steht für reale menschliche Opfer.',
+      enter: 'Verstanden',
+      cancel: 'Zurück',
+    },
     prompt: {
       held: '{actor} hat keinen neuen militärischen Schritt unternommen. Die Krise ist ungelöst. Was ordnen Sie an?',
       alerted: '{actor} hat die Bereitschaft der Nuklearstreitkräfte erhöht. Was ordnen Sie an?',

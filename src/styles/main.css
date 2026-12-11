@@ -1401,3 +1401,131 @@ button:focus-visible,
 .md-link {
   color: var(--cyan);
 }
+
+/* ------------------------------------------------------------------ decision mode: crisis panel, dialog */
+.cp-intro,
+.cp-running,
+.cp-summary {
+  margin: 0 0 10px;
+  color: var(--text-dim, var(--text));
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.cp-crisis {
+  margin-bottom: 14px;
+}
+
+.cp-title {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.cp-sides {
+  display: grid;
+  gap: 6px;
+}
+
+.cp-side,
+.dd-level {
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cp-side {
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.cp-side:hover:not(:disabled),
+.dd-level:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.cp-side:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.dd {
+  position: fixed;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%);
+  z-index: 40;
+  width: min(560px, calc(100vw - 48px));
+  padding: 18px 22px;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+}
+
+.dd[hidden] {
+  display: none;
+}
+
+.dd-title {
+  margin: 0 0 6px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.dd-prompt {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.dd-time {
+  margin: 0 0 12px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+
+.dd-time[hidden] {
+  display: none;
+}
+
+.dd-levels {
+  display: grid;
+  gap: 6px;
+}
+
+.dd-level {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+}
+
+.dd-level-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dd-level-hint {
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.dd.is-compact {
+  bottom: auto;
+  top: 64px;
+  padding: 8px 14px;
+}
+
+.dd.is-compact .dd-title,
+.dd.is-compact .dd-prompt,
+.dd.is-compact .dd-levels {
+  display: none;
+}
+
+.dd.is-compact .dd-time {
+  margin: 0;
+}
