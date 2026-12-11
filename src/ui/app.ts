@@ -133,8 +133,8 @@ export function startApp(root: HTMLElement): AppHandle {
   const layerProviders: Array<() => Layer[]> = [];
   /** Last registry scenario shown in Playback mode; reloaded when switching back from Decision mode. */
   let playbackId: string | null = null;
-  /** Arguments of the latest `showScenario`, for the overlay's Retry. */
-  let lastShow: { scenario: Scenario; opts: ShowScenarioOptions } | null = null;
+  /** Arguments of the latest load (incl. its autoplay predicate, mode-aware for Mode A), for the overlay's Retry. */
+  let lastShow: { scenario: Scenario; opts: ShowScenarioOptions; autoplay: () => boolean } | null = null;
   const audio = createAudio(readAudioPref());
   let cur: Loaded | null = null;
   // One gate for every dialog: holds nest, so playback resumes only after the last dialog closes.
@@ -232,7 +232,7 @@ export function startApp(root: HTMLElement): AppHandle {
   const ovRetry = h('button', 'ov-retry', { type: 'button' });
   ovRetry.hidden = true;
   ovRetry.addEventListener('click', () => {
-    if (lastShow) showScenario(lastShow.scenario, lastShow.opts).catch((err: unknown) => console.error(err));
+    if (lastShow) present(lastShow.scenario, lastShow.opts, lastShow.autoplay).catch((err: unknown) => console.error(err));
   });
   const overlay = h('div', 'overlay', { role: 'status', 'aria-live': 'polite' }, [
     h('div', 'ov-box', {}, [ovText, h('div', 'ov-bar', {}, [ovFill]), ovRetry]),
@@ -452,7 +452,7 @@ export function startApp(root: HTMLElement): AppHandle {
   }
 
   async function present(scenario: Scenario, opts: ShowScenarioOptions, autoplay: () => boolean): Promise<void> {
-    lastShow = { scenario, opts };
+    lastShow = { scenario, opts, autoplay };
     const token = ++loadToken;
     run?.cancel();
     run = null;
