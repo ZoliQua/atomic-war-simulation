@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest';
+import { CITY_POINTS, cityCount, demoLaunch, fullStrikePlan, pickToLaunch, weaponsInRange } from '../../src/decision/strikes';
+import type { CrisisSide, Weapon } from '../../src/decision/types';
+import { indiaPakistan } from '../../src/scenarios/india-pakistan';
+import { SITE } from '../../src/scenarios/places';
+import type { ScenarioEvent } from '../../src/sim/types';
+
+const launchesOf = (evs: ScenarioEvent[], actor: string) => evs.filter((e) => e.kind === 'launch' && e.actor === actor);
+
+const weapon = (over: Partial<Weapon> = {}): Weapon => ({
+  id: 'w1',
+  kind: 'missile',
+  maxRangeKm: 2000,
+  yields: [12, 40],
+  from: [
+    [77.2, 28.6],
+    [72.9, 19.1],
+  ],
+  ...over,
+});
+
+const side = (weapons: Weapon[]): CrisisSide => ({
+  actor: { id: 'india', name: { en: 'India', de: 'Indien', hu: 'India' }, color: [255, 170, 80], countries: ['IND'], warheads: 100 },
+  targets: [
+    { id: 'sargodha', place: SITE.sargodhaAir, burst: 'surface' },
+    { id: 'kamra', place: SITE.kamraAir, burst: 'surface' },
+  ],
+  weapons,
+  demoSite: SITE.sargodhaAir.at,
+  doctrine: { nuclearThreshold: 2, proportionality: 1, launchOnWarning: 0.3, deescalation: 0.6, initiative: 0.2, reactionSec: 300 },
+  fullStrike: [],
+});
+
+describe('fullStrikePlan', () => {
+  it('keeps only the actor launches, re-timed from 0', () => {
+    const plan = fullStrikePlan(indiaPakistan, 'india');
+    const expected = launchesOf(indiaPakistan.events, 'india').length;
+    expect(plan.length).toBe(expected);
+    expect(plan.every((e) => e.kind === 'launch' && e.actor === 'india')).toBe(true);
+    expect(plan[0]!.t).toBe(0);
+    for (let i = 1; i < plan.length; i++) expect(plan[i]!.t).toBeGreaterThanOrEqual(plan[i - 1]!.t);
+  });
+  it('throws when the actor has no launches', () => {
+    expect(() => fullStrikePlan(indiaPakistan, 'nobody')).toThrow();
+  });
+});
+
+describe('cityCount', () => {
+  it('counts cities hit by the India plan', () => {
+    expect(CITY_POINTS.length).toBeGreaterThan(50);
+    expect(cityCount(fullStrikePlan(indiaPakistan, 'india'))).toBeGreaterThan(0);
+  });
+  it('is 0 for a base far from any city (sargodhaAir is ~3 km from Sargodha city, so it counts as 1)', () => {
+    const s = side([weapon()]);
+    expect(cityCount([pickToLaunch(s, { siteId: 'kamra', weaponId: 'w1', yieldKt: 12, burst: 'surface' }, 0)])).toBe(0);
+    expect(cityCount([pickToLaunch(s, { siteId: 'sargodha', weaponId: 'w1', yieldKt: 12, burst: 'surface' }, 0)])).toBe(1);
+  });
+});
+
+describe('weaponsInRange', () => {
+  it('excludes a weapon that cannot reach a target 900 km away', () => {
+    const from: [number, number] = [0, 0];
+    const to: [number, number] = [8.09, 0]; // ~900 km along the equator
+    const short = weapon({ id: 'short', maxRangeKm: 500, from: [from] });
+    const long = weapon({ id: 'long', maxRangeKm: 1500, from: [from] });
+    expect(weaponsInRange([short, long], to).map((w) => w.id)).toEqual(['long']);
+  });
+});
+
+describe('pickToLaunch', () => {
+  it('uses the nearest from, srbm for <= 1000 km, copies yield and burst', () => {
+    const s = side([weapon()]);
+    const ev = pickToLaunch(s, { siteId: 'sargodha', weaponId: 'w1', yieldKt: 40, burst: 'air' }, 123);
+    expect(ev.kind).toBe('launch');
+    if (ev.kind !== 'launch') return;
+    expect(ev.t).toBe(123);
+    expect(ev.actor).toBe('india');
+    expect(ev.from).toEqual([77.2, 28.6]);
+    expect(ev.carrier).toBe('srbm');
+    expect(ev.yieldKt).toBe(40);
+    expect(ev.burst).toBe('air');
+    expect(ev.to.at).toEqual(SITE.sargodhaAir.at);
+  });
+  it('maps non-missile kinds to the same-named carrier', () => {
+    const ev = pickToLaunch(side([weapon({ id: 'b', kind: 'bomber' })]), { siteId: 'sargodha', weaponId: 'b', yieldKt: 12, burst: 'air' }, 0);
+    expect(ev.kind === 'launch' && ev.carrier).toBe('bomber');
+  });
+  it('throws on unknown site, unknown weapon, or out of range', () => {
+    const s = side([weapon()]);
+    expect(() => pickToLaunch(s, { siteId: 'nope', weaponId: 'w1', yieldKt: 12, burst: 'air' }, 0)).toThrow();
+    expect(() => pickToLaunch(s, { siteId: 'sargodha', weaponId: 'zz', yieldKt: 12, burst: 'air' }, 0)).toThrow();
+    const far = side([weapon({ maxRangeKm: 100 })]);
+    expect(() => pickToLaunch(far, { siteId: 'sargodha', weaponId: 'w1', yieldKt: 12, burst: 'air' }, 0)).toThrow();
+  });
+});
+
+describe('demoLaunch', () => {
+  it('uses the smallest yield of the first weapon in range, air burst', () => {
+    const s = side([weapon({ id: 'far', maxRangeKm: 10 }), weapon({ id: 'ok', yields: [40, 5, 12] })]);
+    const ev = demoLaunch(s, 7);
+    expect(ev.kind === 'launch' && ev.yieldKt).toBe(5);
+    expect(ev.kind === 'launch' && ev.burst).toBe('air');
+    expect(ev.t).toBe(7);
+  });
+});
