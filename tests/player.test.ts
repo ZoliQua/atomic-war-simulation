@@ -162,3 +162,74 @@ describe('Player', () => {
     expect(p.seekSeq).toBe(s0 + 1);
   });
 });
+
+describe('Player limits', () => {
+  it('setLimit: playback stops at the limit and is paused there', () => {
+    const p = new Player(1000);
+    p.setLimit(100);
+    p.play();
+    p.step(1); // 60
+    expect(p.t).toBe(60);
+    expect(p.playing).toBe(true);
+    p.step(1); // would be 120
+    expect(p.t).toBe(100);
+    expect(p.playing).toBe(false);
+  });
+
+  it('setLimit: seeking clamps to the limit; setLimit(null) restores the full duration', () => {
+    const p = new Player(1000);
+    p.setLimit(100);
+    p.seek(500);
+    expect(p.t).toBe(100);
+    p.setLimit(null);
+    p.seek(5000);
+    expect(p.t).toBe(1000);
+  });
+
+  it('setLimit below the current time pulls t back to the limit', () => {
+    const p = new Player(1000);
+    p.seek(400);
+    p.setLimit(250);
+    expect(p.t).toBe(250);
+  });
+
+  it('play at the limit stays paused instead of rewinding', () => {
+    const p = new Player(1000);
+    p.setLimit(100);
+    p.seek(100);
+    p.play();
+    expect(p.playing).toBe(false);
+    expect(p.t).toBe(100);
+  });
+
+  it('raising the limit lets playback continue from where it stopped', () => {
+    const p = new Player(1000);
+    p.setLimit(100);
+    p.play();
+    p.step(1);
+    p.step(1);
+    expect(p.t).toBe(100);
+    p.setLimit(400);
+    p.play();
+    p.step(1);
+    expect(p.t).toBe(160);
+  });
+
+  it('a limit beyond the duration is capped by the duration', () => {
+    const p = new Player(300);
+    p.setLimit(1000);
+    p.seek(900);
+    expect(p.t).toBe(300);
+  });
+
+  it('setDuration re-clamps t and extends the seekable range', () => {
+    const p = new Player(1000);
+    p.seek(800);
+    p.setDuration(500);
+    expect(p.t).toBe(500);
+    expect(p.duration).toBe(500);
+    p.setDuration(2000);
+    p.seek(1800);
+    expect(p.t).toBe(1800);
+  });
+});

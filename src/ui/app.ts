@@ -26,11 +26,61 @@ import { createScenarioPanel, DEFAULT_LAYERS, type LayerToggles } from './scenar
 import { createArsenalPanel, createStatsPanel } from './statsPanel';
 import { createPlaybackGate, createSplash, shouldShowSplash } from './splash';
 import { createTimelineBar } from './timelineBar';
+import { loadMode, saveMode, type AppMode } from './modeSwitch';
 import { createTopBar, type Quality } from './topBar';
 
+/**
+ * Where a scenario's casualties come from. Called once per `showScenario`; `onProgress` receives 0..1.
+ * Return either a plain promise (e.g. `CasualtySession.compute`, which rejects a superseded request itself) or a
+ * cancellable run (e.g. the one-shot worker), whose `cancel()` is called when a newer `showScenario` supersedes it.
+ * Either way a superseded result is never applied: every `showScenario` takes a load token and drops stale results.
+ */
+export type CasualtySource = (
+  x: ExpandedScenario,
+  onProgress: (f: number) => void,
+) => Promise<CasualtyResult> | { promise: Promise<CasualtyResult>; cancel(): void };
+
+export interface ShowScenarioOptions {
+  /**
+   * Keep the current player (same `Player` object: its `t`, speed and limit; duration updated) and the camera
+   * takeover state, instead of a fresh player at t = 0.
+   */
+  keepT?: boolean;
+  /** Start playback (through the dialog gate) once casualties are in. Default true. */
+  autoplay?: boolean;
+  casualties: CasualtySource;
+}
+
 export interface AppHandle {
-  /** Loads a scenario from the registry, computes its casualties in the worker, then starts playback. */
+  /** Loads a scenario from the registry, computes its casualties in the one-shot worker, then starts playback. */
   loadScenario(id: string): Promise<void>;
+  /**
+   * Shows any scenario (registry or generated): expands it, binds player, camera and panels, computes casualties
+   * from `opts.casualties`, then plays unless `autoplay` is false. Playback is paused while casualties compute.
+   * Rejects if the casualty source fails; resolves without effect if superseded by a newer call.
+   */
+  showScenario(s: Scenario, opts: ShowScenarioOptions): Promise<void>;
+  /** The current playback clock, or null before the first scenario. Replaced by `showScenario` unless `keepT`. */
+  player(): Player | null;
+  /** Replaces the left panel's content; null restores the scenario panel. */
+  setLeftPanel(el: HTMLElement | null): void;
+  /** Extra deck.gl layers drawn above the sim layers on every render. Returns an unsubscribe. */
+  addLayers(provider: () => Layer[]): () => void;
+  /** Marks the frame dirty so it is re-rendered (and layer providers re-queried) on the next animation frame. */
+  requestRender(): void;
+  /**
+   * Map click handler consulted before the detonation popup, in registration order, with the picked layer's id
+   * ('' if none) and object. Returning true marks the click handled: later handlers and the popup are skipped.
+   */
+  onPick(cb: (layerId: string, object: unknown) => boolean): () => void;
+  /** Current top-bar mode. */
+  mode(): AppMode;
+  /**
+   * Subscribes to the "Playback | Decision" mode: `cb` runs immediately with the current mode, then after every
+   * switch (after the app has swapped the left panel). Returns an unsubscribe. This is the hook for the Decision
+   * controller: on 'decision' it calls `setLeftPanel(itsPanel)` and drives `showScenario`; on 'playback' it tears down.
+   */
+  onMode(cb: (m: AppMode, app: AppHandle) => void): () => void;
   destroy(): void;
 }
 
@@ -77,6 +127,14 @@ function writeQuality(q: Quality): void {
 
 export function startApp(root: HTMLElement): AppHandle {
   let quality: Quality = readQuality();
+  let mode: AppMode = loadMode();
+  const modeListeners = new Set<(m: AppMode, app: AppHandle) => void>();
+  const pickHandlers: Array<(layerId: string, object: unknown) => boolean> = [];
+  const layerProviders: Array<() => Layer[]> = [];
+  /** Last registry scenario shown in Playback mode; reloaded when switching back from Decision mode. */
+  let playbackId: string | null = null;
+  /** Arguments of the latest `showScenario`, for the overlay's Retry. */
+  let lastShow: { scenario: Scenario; opts: ShowScenarioOptions } | null = null;
   const audio = createAudio(readAudioPref());
   let cur: Loaded | null = null;
   // One gate for every dialog: holds nest, so playback resumes only after the last dialog closes.
@@ -126,6 +184,8 @@ export function startApp(root: HTMLElement): AppHandle {
     },
     onAbout: () => splash.open(),
     onMethodology: () => methodology.open(),
+    getMode: () => mode,
+    onMode: (m) => setMode(m),
   });
   // ---- side panels (left: scenarios, parties, layers · right: live counters, event log)
   const layers: LayerToggles = { ...DEFAULT_LAYERS };
@@ -153,6 +213,18 @@ export function startApp(root: HTMLElement): AppHandle {
     partiesEl: arsenal.el,
   });
   const left = h('aside', 'panel panel-left', {}, [scenarioPanel.el]);
+  const setLeftPanel = (el: HTMLElement | null): void => {
+    const next = el ?? scenarioPanel.el;
+    if (left.firstElementChild !== next || left.childElementCount !== 1) left.replaceChildren(next);
+    left.scrollTop = 0;
+  };
+  // Decision mode placeholder until a controller supplies its own panel (Task 13).
+  const decisionHeading = h('h2', 'pn-heading');
+  const decisionPlaceholder = h('div', 'decision-panel', {}, [h('section', 'pn-section', {}, [decisionHeading])]);
+  const relabelPlaceholder = () => {
+    decisionHeading.textContent = t('mode.heading');
+  };
+  relabelPlaceholder();
   const right = h('aside', 'panel panel-right', {}, [stats.el, eventLog.el]);
   const mapEl = h('div', 'map');
   const ovText = h('div', 'ov-text');
@@ -160,7 +232,7 @@ export function startApp(root: HTMLElement): AppHandle {
   const ovRetry = h('button', 'ov-retry', { type: 'button' });
   ovRetry.hidden = true;
   ovRetry.addEventListener('click', () => {
-    if (cur) loadScenario(cur.scenario.id).catch((err: unknown) => console.error(err));
+    if (lastShow) showScenario(lastShow.scenario, lastShow.opts).catch((err: unknown) => console.error(err));
   });
   const overlay = h('div', 'overlay', { role: 'status', 'aria-live': 'polite' }, [
     h('div', 'ov-box', {}, [ovText, h('div', 'ov-bar', {}, [ovFill]), ovRetry]),
@@ -205,6 +277,13 @@ export function startApp(root: HTMLElement): AppHandle {
   });
   popupHost.append(popup.el);
   map.onClick((info) => {
+    const layerId = info.layer?.id ?? '';
+    for (const cb of [...pickHandlers]) {
+      if (cb(layerId, info.object)) {
+        popup.close();
+        return;
+      }
+    }
     if (!cur || !info.coordinate || !info.viewport) return;
     const vp = info.viewport;
     const s = computeState(cur.x, cur.casualties, cur.player.t);
@@ -242,7 +321,10 @@ export function startApp(root: HTMLElement): AppHandle {
   let lodKey = '';
   let base: Layer[] = [];
   let sim: Layer[] = [];
-  const pushLayers = () => map.setLayers([...base, ...sim]);
+  const pushLayers = () => {
+    if (layerProviders.length === 0) map.setLayers([...base, ...sim]);
+    else map.setLayers([...base, ...sim, ...layerProviders.flatMap((p) => p())]);
+  };
   /** Rebuilds the basemap when the zoom LOD bucket changes (or when forced); returns whether it did. */
   const rebuildBase = (force: boolean): boolean => {
     if (!basemap) return false;
@@ -272,7 +354,7 @@ export function startApp(root: HTMLElement): AppHandle {
     });
 
   // ---- frame loop: renders only when the player emitted (step/seek/play/speed) or something else changed
-  let run: CasualtyRun | null = null;
+  let run: { cancel(): void } | null = null;
   let loadToken = 0;
   let dirty = false;
   let prevT = 0;
@@ -343,28 +425,60 @@ export function startApp(root: HTMLElement): AppHandle {
     captions.relabel();
     popup.relabel();
     follow.relabel();
+    relabelPlaceholder();
     paintOverlay();
     if (rebuildBase(true)) pushLayers();
   });
   document.documentElement.lang = getLocale();
   document.title = t('app.title');
 
+  /** Mode A source: one dedicated worker per run, terminated when superseded. */
+  const oneShotCasualties: CasualtySource = (x, onProgress) => {
+    const r: CasualtyRun = runCasualtiesInWorker(x);
+    r.onProgress(onProgress);
+    return r;
+  };
+
   async function loadScenario(id: string): Promise<void> {
     const scenario = getScenario(id);
     if (!scenario) throw new Error(`Unknown scenario id: "${id}"`);
+    playbackId = id;
+    // Autoplay is decided when casualties arrive: a Mode A load finishing after a switch to Decision stays paused.
+    await present(scenario, { casualties: oneShotCasualties }, () => mode === 'playback');
+  }
+
+  function showScenario(scenario: Scenario, opts: ShowScenarioOptions): Promise<void> {
+    return present(scenario, opts, () => opts.autoplay !== false);
+  }
+
+  async function present(scenario: Scenario, opts: ShowScenarioOptions, autoplay: () => boolean): Promise<void> {
+    lastShow = { scenario, opts };
     const token = ++loadToken;
     run?.cancel();
-    cur?.unbind();
+    run = null;
+    const prev = cur;
+    const keep = opts.keepT === true && prev !== null;
+    prev?.unbind();
 
     resetSimLayerCaches();
     const x = expandScenario(scenario);
-    const player = new Player(scenario.durationSec);
+    let player: Player;
+    if (keep) {
+      player = prev.player;
+      // The limit (if any) is the caller's to manage and carries over.
+      player.pause();
+      player.setDuration(scenario.durationSec);
+    } else {
+      player = new Player(scenario.durationSec);
+    }
     const camera = new CameraDirector(map, x.meta);
+    // Keep a user's map takeover across a same-timeline refresh (set before follow.bind reads it).
+    if (keep && prev.camera.userTookOver) camera.userTookOver = true;
     const offPlayer = player.on(() => {
       dirty = true;
     });
     const offLocale = bindLocaleRerender(player, renderAt);
-    cur = {
+    const loaded: Loaded = {
       scenario,
       x,
       casualties: null,
@@ -378,6 +492,7 @@ export function startApp(root: HTMLElement): AppHandle {
         camera.dispose();
       },
     };
+    cur = loaded;
     // Tint (or clear the tint of) the blocs' countries for the new scenario.
     if (rebuildBase(true)) pushLayers();
     popup.close();
@@ -385,24 +500,25 @@ export function startApp(root: HTMLElement): AppHandle {
     stats.reset();
     arsenal.setScenario(scenario);
     eventLog.setScenario(Date.parse(scenario.startUtc));
-    scenarioPanel.setLoaded(scenario.id);
+    scenarioPanel.setLoaded(getScenario(scenario.id) === scenario ? scenario.id : null);
     follow.bind(camera);
-    prevT = 0;
-    prevDefcon = 5;
+    // With keepT, start the flash/sound edge detection at the kept time so nothing already passed replays.
+    prevT = player.t;
+    prevDefcon = keep ? computeState(x, null, player.t).defcon : 5;
     prevSeekSeq = player.seekSeq;
     timeline.setScenario(player, scenario.durationSec, x.warheads.map((w) => w.detT), (tt) => nextEventTime(x, tt));
     timeline.setEnabled(false);
     setStatus({ casualties: { kind: 'computing', f: 0 } });
     dirty = true;
 
-    const thisRun = runCasualtiesInWorker(x);
-    run = thisRun;
-    thisRun.onProgress((f) => {
+    const source = opts.casualties(x, (f) => {
       if (token === loadToken) setStatus({ casualties: { kind: 'computing', f } });
     });
+    const promise = 'promise' in source ? source.promise : source;
+    if ('cancel' in source) run = source;
     let result: CasualtyResult;
     try {
-      result = await thisRun.promise;
+      result = await promise;
     } catch (err) {
       if (token !== loadToken) return; // superseded by a newer load
       run = null;
@@ -413,15 +529,63 @@ export function startApp(root: HTMLElement): AppHandle {
     }
     if (token !== loadToken) return;
     run = null;
-    cur.casualties = result;
+    loaded.casualties = result;
     setStatus({ casualties: { kind: 'ok' } });
     timeline.setEnabled(true);
     dirty = true;
-    gate.requestPlay();
+    if (autoplay()) gate.requestPlay();
   }
 
-  return {
+  function setMode(m: AppMode): void {
+    if (m === mode) return;
+    mode = m;
+    saveMode(m);
+    topBar.relabel();
+    if (m === 'decision') {
+      cur?.player.pause();
+      setLeftPanel(decisionPlaceholder);
+    } else {
+      setLeftPanel(null);
+      // Back to Mode A: show its last registry scenario again if something else (a Decision run) replaced it.
+      const id = playbackId ?? cur?.scenario.id;
+      if (id && cur?.scenario !== getScenario(id)) loadScenario(id).catch((err: unknown) => console.error(err));
+    }
+    for (const cb of [...modeListeners]) cb(m, handle);
+  }
+  if (mode === 'decision') setLeftPanel(decisionPlaceholder);
+
+  const handle: AppHandle = {
     loadScenario,
+    showScenario,
+    player: () => cur?.player ?? null,
+    setLeftPanel,
+    addLayers(provider) {
+      layerProviders.push(provider);
+      dirty = true;
+      return () => {
+        const i = layerProviders.indexOf(provider);
+        if (i >= 0) layerProviders.splice(i, 1);
+        dirty = true;
+      };
+    },
+    requestRender() {
+      dirty = true;
+    },
+    onPick(cb) {
+      pickHandlers.push(cb);
+      return () => {
+        const i = pickHandlers.indexOf(cb);
+        if (i >= 0) pickHandlers.splice(i, 1);
+      };
+    },
+    mode: () => mode,
+    onMode(cb) {
+      modeListeners.add(cb);
+      cb(mode, handle);
+      return () => {
+        modeListeners.delete(cb);
+      };
+    },
     destroy() {
       cancelAnimationFrame(raf);
       run?.cancel();
@@ -435,8 +599,12 @@ export function startApp(root: HTMLElement): AppHandle {
       map.destroy();
       root.replaceChildren();
       root.classList.remove('shell');
+      modeListeners.clear();
+      pickHandlers.length = 0;
+      layerProviders.length = 0;
     },
   };
+  return handle;
 }
 
 /** DEV-only `?perf` readout: frames per second, sim+layer build time and objects in flight, refreshed once a second. */

@@ -283,6 +283,30 @@ button:focus-visible,
   border-bottom-color: var(--cyan);
 }
 
+.tb-mode {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tb-mode-btn {
+  color: var(--text-dim);
+  padding: 4px 2px;
+  border-bottom: 1px solid transparent;
+}
+
+.tb-mode-btn:hover {
+  color: var(--text);
+}
+
+.tb-mode-btn.is-active {
+  color: var(--cyan);
+  border-bottom-color: var(--cyan);
+}
+
 .tb-toggle {
   display: flex;
   align-items: baseline;

@@ -1,6 +1,7 @@
 import { fmtDuration, fmtUtcDate, getLocale, loc, LOCALES, setLocale, t, type Locale } from '../i18n';
 import type { Scenario, SimState } from '../sim/types';
 import { h, setAttr, TextSlot } from './dom';
+import { createModeSwitch, type AppMode } from './modeSwitch';
 
 export type Quality = 'high' | 'normal';
 
@@ -22,6 +23,9 @@ export interface TopBarOptions {
   onAbout(): void;
   /** Opens the methodology panel. */
   onMethodology(): void;
+  getMode(): AppMode;
+  /** The viewer picked the other mode in the "Playback | Decision" switch. */
+  onMode(m: AppMode): void;
 }
 
 export interface TopBar {
@@ -71,6 +75,8 @@ export function createTopBar(opts: TopBarOptions): TopBar {
     relabel();
   });
 
+  const mode = createModeSwitch({ getMode: opts.getMode, onMode: opts.onMode });
+
   const about = h('button', 'tb-info', { type: 'button' });
   const method = h('button', 'tb-info', { type: 'button' });
   about.addEventListener('click', () => opts.onAbout());
@@ -80,7 +86,7 @@ export function createTopBar(opts: TopBarOptions): TopBar {
     h('div', 'tb-scenario', {}, [h('span', 'tb-dot', { 'aria-hidden': 'true' }), label, title]),
     h('div', 'tb-time', {}, [date, h('span', 'tb-utc-k', {}, ['UTC']), utc, elapsed]),
     defcon,
-    h('div', 'tb-controls', {}, [lang, method, about, quality.b, sound.b]),
+    h('div', 'tb-controls', {}, [mode.el, lang, method, about, quality.b, sound.b]),
   ]);
 
   const titleSlot = new TextSlot(title);
@@ -105,6 +111,7 @@ export function createTopBar(opts: TopBarOptions): TopBar {
       b.classList.toggle('is-active', l === cur);
       setAttr(b, 'aria-pressed', String(l === cur));
     }
+    mode.relabel();
     about.textContent = t('topbar.about');
     method.textContent = t('topbar.methodology');
     const q = opts.getQuality();

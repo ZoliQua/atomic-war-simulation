@@ -24,6 +24,12 @@ export const en = {
     on: 'On',
     off: 'Off',
   },
+  mode: {
+    label: 'Mode',
+    playback: 'Playback',
+    decision: 'Decision',
+    heading: 'Decision mode',
+  },
   timeline: {
     play: 'Play',
     pause: 'Pause',

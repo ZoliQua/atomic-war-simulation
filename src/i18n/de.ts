@@ -26,6 +26,12 @@ export const de: Dict = {
     on: 'Ein',
     off: 'Aus',
   },
+  mode: {
+    label: 'Modus',
+    playback: 'Wiedergabe',
+    decision: 'Entscheidung',
+    heading: 'Entscheidungsmodus',
+  },
   timeline: {
     play: 'Abspielen',
     pause: 'Pause',

@@ -4,7 +4,8 @@ export type Speed = 1 | 10 | 60 | 600;
 const MAX_STEP_SEC = 1;
 
 /**
- * Playback clock for the scripted timeline. `t` is simulated seconds in [0, duration].
+ * Playback clock for the scripted timeline. `t` is simulated seconds in [0, end], where `end` is the duration or a
+ * lower limit set with `setLimit` (Decision mode).
  * The app drives `step` from requestAnimationFrame; listeners receive the current `t`
  * whenever `t` or the playing state changes.
  */
@@ -16,11 +17,44 @@ export class Player {
   seekSeq = 0;
 
   private readonly listeners = new Set<(t: number) => void>();
+  private limitSec: number | null = null;
 
-  constructor(private readonly durationSec: number) {}
+  constructor(private durationSec: number) {}
+
+  /** Length of the timeline in simulated seconds. */
+  get duration(): number {
+    return this.durationSec;
+  }
+
+  /** Furthest reachable time: the limit if one is set (capped by the duration), else the duration. */
+  get end(): number {
+    return this.limitSec === null ? this.durationSec : Math.min(this.limitSec, this.durationSec);
+  }
+
+  /**
+   * Caps playback and seeking at `sec` (null: the full duration again). Playback that reaches the limit stops there,
+   * paused. A limit below the current time pulls `t` back to it (counted as a seek).
+   */
+  setLimit(sec: number | null): void {
+    if (sec !== null && Number.isNaN(sec)) return;
+    this.limitSec = sec === null ? null : Math.max(0, sec);
+    this.reclamp();
+  }
+
+  /** Changes the timeline length; `t` is clamped into the new range (counted as a seek if it moves). */
+  setDuration(sec: number): void {
+    if (Number.isNaN(sec)) return;
+    this.durationSec = Math.max(0, sec);
+    this.reclamp();
+  }
 
   play(): void {
-    if (this.t >= this.durationSec) this.t = 0;
+    const end = this.end;
+    if (this.t >= end) {
+      // At a limit short of the end, wait for the limit to be raised instead of rewinding.
+      if (end < this.durationSec) return;
+      this.t = 0;
+    }
     this.playing = true;
     this.emit();
   }
@@ -42,7 +76,7 @@ export class Player {
 
   seek(t: number): void {
     if (Number.isNaN(t)) return;
-    this.t = clamp(t, 0, this.durationSec);
+    this.t = clamp(t, 0, this.end);
     this.seekSeq++;
     this.emit();
   }
@@ -53,8 +87,9 @@ export class Player {
     const dt = Math.min(realDtSec, MAX_STEP_SEC);
     if (dt === 0) return;
     const next = this.t + dt * this.speed;
-    if (next >= this.durationSec) {
-      this.t = this.durationSec;
+    const end = this.end;
+    if (next >= end) {
+      this.t = end;
       this.playing = false;
     } else {
       this.t = next;
@@ -67,6 +102,15 @@ export class Player {
     return () => {
       this.listeners.delete(cb);
     };
+  }
+
+  private reclamp(): void {
+    const end = this.end;
+    if (this.t <= end) return;
+    this.t = end;
+    this.playing = false;
+    this.seekSeq++;
+    this.emit();
   }
 
   private emit(): void {

@@ -26,6 +26,12 @@ export const hu: Dict = {
     on: 'Be',
     off: 'Ki',
   },
+  mode: {
+    label: 'Mód',
+    playback: 'Lejátszás',
+    decision: 'Döntés',
+    heading: 'Döntési mód',
+  },
   timeline: {
     play: 'Lejátszás',
     pause: 'Szünet',
