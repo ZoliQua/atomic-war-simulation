@@ -223,4 +223,10 @@ export const de: Dict = {
       },
     },
   },
+  review: {
+    compare: {
+      calm: 'Auf diesem Verlauf: {mild} Tote. Auf Ihrem Verlauf: {mine}.',
+      escalated: 'Auch auf diesem Verlauf kam es zur Eskalation: {mild} Tote. Auf Ihrem Verlauf: {mine}.',
+    },
+  },
 };

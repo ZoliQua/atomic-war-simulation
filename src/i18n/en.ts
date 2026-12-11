@@ -221,4 +221,10 @@ export const en = {
       },
     },
   },
+  review: {
+    compare: {
+      calm: 'On this path: {mild} deaths. On your path: {mine}.',
+      escalated: 'On this path there was escalation too: {mild} deaths. On your path: {mine}.',
+    },
+  },
 };

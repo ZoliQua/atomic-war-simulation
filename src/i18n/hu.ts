@@ -223,4 +223,10 @@ export const hu: Dict = {
       },
     },
   },
+  review: {
+    compare: {
+      calm: 'Ezen az úton: {mild} halott. Az Ön útján: {mine}.',
+      escalated: 'Ezen az úton is volt eszkaláció: {mild} halott. Az Ön útján: {mine}.',
+    },
+  },
 };
