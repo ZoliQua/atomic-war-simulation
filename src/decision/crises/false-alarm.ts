@@ -5,6 +5,7 @@ import { ARSENALS } from '../../scenarios/arsenals';
 import { L } from '../../scenarios/build';
 import { falseAlarm } from '../../scenarios/false-alarm';
 import { LAUNCH, PATROL, RU_SITE, US_SITE, type Place } from '../../scenarios/places';
+import type { LngLat } from '../../sim/geo';
 import type { ScenarioEvent } from '../../sim/types';
 import { fullStrikePlan } from '../strikes';
 import type { Crisis, CrisisSide, CrisisSite } from '../types';
@@ -52,6 +53,8 @@ const US_SITES: CrisisSite[] = [
   site('beale', US_SITE.bealeRadar),
 ];
 
+const USA_DEMO: LngLat = [-135.0, 36.0];
+
 const usa: CrisisSide = {
   actor: { id: 'usa', name: L('United States', 'Vereinigte Staaten', 'Egyesült Államok'), color: [110, 170, 255], countries: ['USA'], warheads: ARSENALS.usa },
   targets: RUSSIAN_SITES,
@@ -62,7 +65,7 @@ const usa: CrisisSide = {
     { id: 'slbm', kind: 'slbm', maxRangeKm: 12000, yields: [90, 455], from: [PATROL.usAtlantic, PATROL.usNorwegianSea, PATROL.usPacific] },
   ],
   // Open Pacific west of California: open ocean, uninhabited, off the US coast.
-  demoSite: [-135.0, 36.0],
+  demoSite: USA_DEMO,
   doctrine: {
     // 3 (limited): the US declares nuclear use only in "extreme circumstances" (2022 Nuclear Posture Review) but keeps flexible, limited options.
     nuclearThreshold: 3,
@@ -77,8 +80,10 @@ const usa: CrisisSide = {
     // 240 s: roughly half of the 10-15 minute window between launch detection and impact for an ICBM strike.
     reactionSec: 240,
   },
-  fullStrike: fullStrikePlan(falseAlarm, 'usa'),
+  fullStrike: fullStrikePlan(falseAlarm, 'usa', USA_DEMO),
 };
+
+const RUSSIA_DEMO: LngLat = [42.0, 73.0];
 
 const russia: CrisisSide = {
   actor: { id: 'russia', name: L('Russia', 'Russland', 'Oroszország'), color: [235, 84, 60], countries: ['RUS'], warheads: ARSENALS.russia },
@@ -93,7 +98,7 @@ const russia: CrisisSide = {
     { id: 'slbm', kind: 'slbm', maxRangeKm: 8300, yields: [100, 455], from: [PATROL.ruBarentsSea, PATROL.ruOkhotsk] },
   ],
   // Open Barents Sea north-east of Murmansk: open ocean, uninhabited, off the Russian coast.
-  demoSite: [42.0, 73.0],
+  demoSite: RUSSIA_DEMO,
   doctrine: {
     // 2 (demonstration): the 2020 and 2024 doctrine texts allow nuclear use in response to conventional attacks that threaten the state.
     nuclearThreshold: 2,
@@ -108,7 +113,7 @@ const russia: CrisisSide = {
     // 180 s: the Russian warning-to-launch timeline is shorter, because its early-warning coverage is thinner.
     reactionSec: 180,
   },
-  fullStrike: fullStrikePlan(falseAlarm, 'russia'),
+  fullStrike: fullStrikePlan(falseAlarm, 'russia', RUSSIA_DEMO),
 };
 
 const ALARM = L(

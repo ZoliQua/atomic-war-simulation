@@ -15,14 +15,38 @@ export const CITY_POINTS: readonly LngLat[] = Object.entries(PLACES)
   .filter(([name]) => /^CITY$|_CITY(_\d+)?$/.test(name))
   .flatMap(([, group]) => Object.values(group as Record<string, PLACES.Place>).map((p) => p.at));
 
-/** Only `launch` events are kept; salvo events are ignored because scenarios emit per-warhead launches.
- * The actor's launch events, re-timed so the first is at t = 0. Throws if there are none. */
-export function fullStrikePlan(s: Scenario, actorId: string): ScenarioEvent[] {
-  const launches = s.events.filter((e): e is LaunchEvent => e.kind === 'launch' && e.actor === actorId);
+/** A launch aimed within this distance of the side's demonstration site is a Mode A warning shot, not strike content. */
+const DEMO_EXCLUDE_KM = 25;
+/** Longest pause between consecutive launches of a full strike; Mode A's narrative gaps (hours) are cut to this. */
+const MAX_LAUNCH_GAP_SEC = 120;
+/** Longest span from the first to the last launch of a full strike. */
+const MAX_PLAN_SPAN_SEC = 30 * 60;
+
+/**
+ * The actor's full strike for Mode B: the Mode A scenario's launches by `actorId`, launched promptly.
+ * - Only `launch` events are kept (scenarios emit one launch per warhead; salvo events are ignored).
+ * - Demonstration launches are dropped: every launch aimed within 25 km of `demoSite`, the side's own
+ *   demonstration point (in `nato-russia` this is exactly the Baltic warning shot's aim point).
+ * - Order is kept and every gap between consecutive launches is capped at 120 s, so the waves follow one another
+ *   at once instead of after Mode A's narrative pauses; shorter (intra-wave) spacing is kept as it is.
+ * - If the result still spans more than 30 min (Mode A waves that spread their launches over hours, as in
+ *   `india-pakistan`), all gaps are scaled down by the same factor so that it spans exactly 30 min.
+ * - The first launch is at t = 0. Throws if no launch is left.
+ */
+export function fullStrikePlan(s: Scenario, actorId: string, demoSite: LngLat): ScenarioEvent[] {
+  const launches = s.events.filter(
+    (e): e is LaunchEvent => e.kind === 'launch' && e.actor === actorId && haversineKm(e.to.at, demoSite) > DEMO_EXCLUDE_KM,
+  );
   if (launches.length === 0) throw new Error(`fullStrikePlan: actor "${actorId}" has no launch events in ${s.id}`);
   const sorted = [...launches].sort((a, b) => a.t - b.t);
-  const t0 = sorted[0]!.t;
-  return sorted.map((e) => ({ ...e, t: e.t - t0 }));
+  const gaps = sorted.map((e, i) => (i === 0 ? 0 : Math.min(e.t - sorted[i - 1]!.t, MAX_LAUNCH_GAP_SEC)));
+  const span = gaps.reduce((a, g) => a + g, 0);
+  const scale = span > MAX_PLAN_SPAN_SEC ? MAX_PLAN_SPAN_SEC / span : 1;
+  let cum = 0;
+  return sorted.map((e, i) => {
+    cum += gaps[i]!;
+    return { ...e, t: Math.round(cum * scale * 1000) / 1000 }; // ms steps: the last launch lands on 30 min exactly
+  });
 }
 
 /** Distinct cities with at least one launch target within 15 km. */

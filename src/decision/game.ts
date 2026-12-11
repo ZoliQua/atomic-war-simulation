@@ -137,7 +137,7 @@ export function playGame(c: Crisis, sideId: string, decisions: Decision[]): Game
   let struck = false;
   let adv: Level = 0;
   let quietRounds = 0;
-  let incoming = 0; // adversary warheads launched in the previous round
+  let incoming = 0; // adversary warheads of the previous round already launched when the next point opens
   let heavy = false; // the adversary's previous move was level >= 4 with launches
   let enemyStrikeTotal = 0; // adversary warheads from levels >= 3 (demonstration shots excluded)
   let enemyFullAnswerDue = false;
@@ -222,9 +222,10 @@ export function playGame(c: Crisis, sideId: string, decisions: Decision[]): Game
     // ---- next point
     const fullAnswered = enemyFullAnswerDue;
     adv = level;
-    incoming = theirs.length;
     heavy = level >= 4 && theirs.length > 0;
     t = theirs.length > 0 ? Math.min(...theirs.map((e) => e.t)) + DETECTION_SEC : t + c.quietSec;
+    // Warheads in flight at the next point: those launched by then (a full strike keeps launching for up to 30 min).
+    incoming = theirs.filter((e) => e.t <= t).length;
     quietRounds = d.level === 0 && level === 0 ? quietRounds + 1 : 0;
     if (level === 5) enemyFullAnswerDue = true;
 
@@ -241,7 +242,8 @@ export function playGame(c: Crisis, sideId: string, decisions: Decision[]): Game
     title: c.title,
     summary: c.summary,
     startUtc: c.startUtc,
-    durationSec: Math.min(lastT + TAIL_SEC, c.maxDurationSec + TAIL_SEC),
+    // Never cut: every warhead must detonate (and be counted) before the end, even past maxDurationSec.
+    durationSec: lastT + TAIL_SEC,
     seed: c.seed,
     actors: c.sides.map((s) => s.actor),
     events,

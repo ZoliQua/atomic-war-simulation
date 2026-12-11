@@ -6,6 +6,7 @@ import { ARSENALS } from '../../scenarios/arsenals';
 import { L } from '../../scenarios/build';
 import { LAUNCH, PATROL, CN_SITE, US_SITE, type Place } from '../../scenarios/places';
 import { taiwanStrait } from '../../scenarios/taiwan-strait';
+import type { LngLat } from '../../sim/geo';
 import type { ScenarioEvent } from '../../sim/types';
 import { fullStrikePlan } from '../strikes';
 import type { Crisis, CrisisSide, CrisisSite } from '../types';
@@ -49,6 +50,8 @@ const US_SITES: CrisisSite[] = [
   site('malmstrom', US_SITE.malmstromIcbm, true),
 ];
 
+const USA_DEMO: LngLat = [-150.0, 34.0];
+
 const usa: CrisisSide = {
   actor: { id: 'usa', name: L('United States', 'Vereinigte Staaten', 'Egyesült Államok'), color: [110, 170, 255], countries: ['USA'], warheads: ARSENALS.usa },
   targets: CHINESE_SITES,
@@ -59,7 +62,7 @@ const usa: CrisisSide = {
     { id: 'slbm', kind: 'slbm', maxRangeKm: 12000, yields: [8, 90, 455], from: [PATROL.usPhilippineSea, PATROL.usPacific] },
   ],
   // Open North Pacific between Hawaii and California: open ocean, uninhabited, off the US coast.
-  demoSite: [-150.0, 34.0],
+  demoSite: USA_DEMO,
   doctrine: {
     // 3 (limited): nuclear use only in "extreme circumstances" (2022 Nuclear Posture Review), but with limited options for a regional war.
     nuclearThreshold: 3,
@@ -74,8 +77,10 @@ const usa: CrisisSide = {
     // 300 s: a presidential decision during an ongoing war, with the national security staff already convened.
     reactionSec: 300,
   },
-  fullStrike: fullStrikePlan(taiwanStrait, 'usa'),
+  fullStrike: fullStrikePlan(taiwanStrait, 'usa', USA_DEMO),
 };
+
+const CHINA_DEMO: LngLat = [88.7, 40.5];
 
 const china: CrisisSide = {
   actor: { id: 'china', name: L('China', 'China', 'Kína'), color: [235, 84, 60], countries: ['CHN'], warheads: ARSENALS.china },
@@ -89,7 +94,7 @@ const china: CrisisSide = {
     { id: 'slbm', kind: 'slbm', maxRangeKm: 10000, yields: [250], from: [PATROL.cnWesternPacific] },
   ],
   // Lop Nur basin in Xinjiang: uninhabited desert, close to the former test site.
-  demoSite: [88.7, 40.5],
+  demoSite: CHINA_DEMO,
   doctrine: {
     // 3 (limited): declared no first use, so China stays below the nuclear line until struck.
     nuclearThreshold: 3,
@@ -104,7 +109,7 @@ const china: CrisisSide = {
     // 420 s: the Central Military Commission chain is centralised and slower to convene than a compact command.
     reactionSec: 420,
   },
-  fullStrike: fullStrikePlan(taiwanStrait, 'china'),
+  fullStrike: fullStrikePlan(taiwanStrait, 'china', CHINA_DEMO),
 };
 
 export const taiwanStraitCrisis: Crisis = {

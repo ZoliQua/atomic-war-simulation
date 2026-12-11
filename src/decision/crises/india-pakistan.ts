@@ -5,6 +5,7 @@ import { ARSENALS } from '../../scenarios/arsenals';
 import { L } from '../../scenarios/build';
 import { indiaPakistan } from '../../scenarios/india-pakistan';
 import { LAUNCH, PATROL, SITE, type Place } from '../../scenarios/places';
+import type { LngLat } from '../../sim/geo';
 import type { ScenarioEvent } from '../../sim/types';
 import { fullStrikePlan } from '../strikes';
 import type { Crisis, CrisisSide, CrisisSite } from '../types';
@@ -47,6 +48,8 @@ const INDIAN_SITES: CrisisSite[] = [
   site('mathura', SITE.mathuraGarrison),
 ];
 
+const INDIA_DEMO: LngLat = [68.0, 19.0];
+
 const india: CrisisSide = {
   actor: { id: 'india', name: L('India', 'Indien', 'India'), color: [255, 170, 80], countries: ['IND'], warheads: ARSENALS.india },
   targets: PAKISTANI_SITES,
@@ -59,7 +62,7 @@ const india: CrisisSide = {
     { id: 'k15', kind: 'slbm', maxRangeKm: 700, yields: [12], from: [PATROL.indiaArabianSea] },
   ],
   // Open Arabian Sea off Gujarat: open ocean, uninhabited, off the Indian coast.
-  demoSite: [68.0, 19.0],
+  demoSite: INDIA_DEMO,
   doctrine: {
     // 3 (limited): India's 2003 doctrine is no first use, so it does not cross the nuclear line until struck.
     nuclearThreshold: 3,
@@ -74,8 +77,10 @@ const india: CrisisSide = {
     // 600 s: a civilian Nuclear Command Authority chain has to be convened.
     reactionSec: 600,
   },
-  fullStrike: fullStrikePlan(indiaPakistan, 'india'),
+  fullStrike: fullStrikePlan(indiaPakistan, 'india', INDIA_DEMO),
 };
+
+const PAKISTAN_DEMO: LngLat = [64.0, 23.0];
 
 const pakistan: CrisisSide = {
   actor: { id: 'pakistan', name: L('Pakistan', 'Pakistan', 'Pakisztán'), color: [235, 84, 60], countries: ['PAK'], warheads: ARSENALS.pakistan },
@@ -89,7 +94,7 @@ const pakistan: CrisisSide = {
     { id: 'babur', kind: 'cruise', maxRangeKm: 450, yields: [12], from: [PATROL.pakistanArabianSea] },
   ],
   // Arabian Sea south of the Makran coast: open ocean, uninhabited, off the Pakistani coast.
-  demoSite: [64.0, 23.0],
+  demoSite: PAKISTAN_DEMO,
   doctrine: {
     // 2 (demonstration): "full-spectrum deterrence", with an explicit first-use option against a conventional invasion.
     nuclearThreshold: 2,
@@ -104,7 +109,7 @@ const pakistan: CrisisSide = {
     // 300 s: compact command chain and short flight times (about 5-8 minutes to many Indian targets).
     reactionSec: 300,
   },
-  fullStrike: fullStrikePlan(indiaPakistan, 'pakistan'),
+  fullStrike: fullStrikePlan(indiaPakistan, 'pakistan', PAKISTAN_DEMO),
 };
 
 export const indiaPakistanCrisis: Crisis = {

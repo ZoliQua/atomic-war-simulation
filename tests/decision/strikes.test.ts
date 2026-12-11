@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { CITY_POINTS, cityCount, demoLaunch, fullStrikePlan, pickToLaunch, weaponsInRange } from '../../src/decision/strikes';
 import type { CrisisSide, Weapon } from '../../src/decision/types';
 import { indiaPakistan } from '../../src/scenarios/india-pakistan';
+import { natoRussia } from '../../src/scenarios/nato-russia';
+import { haversineKm } from '../../src/sim/geo';
 import { EU_CITY_2, SITE } from '../../src/scenarios/places';
 import type { ScenarioEvent } from '../../src/sim/types';
 
@@ -31,30 +33,60 @@ const side = (weapons: Weapon[]): CrisisSide => ({
   fullStrike: [],
 });
 
+const IP_DEMO_INDIA: [number, number] = [68.0, 19.0];
+
 describe('fullStrikePlan', () => {
-  it('keeps only the actor launches, re-timed from 0', () => {
-    const plan = fullStrikePlan(indiaPakistan, 'india');
+  it('keeps only the actor launches, in order, re-timed from 0', () => {
+    const plan = fullStrikePlan(indiaPakistan, 'india', IP_DEMO_INDIA);
     const expected = launchesOf(indiaPakistan.events, 'india').length;
     expect(plan.length).toBe(expected);
     expect(plan.every((e) => e.kind === 'launch' && e.actor === 'india')).toBe(true);
     expect(plan[0]!.t).toBe(0);
     for (let i = 1; i < plan.length; i++) expect(plan[i]!.t).toBeGreaterThanOrEqual(plan[i - 1]!.t);
+    const targets = (evs: ScenarioEvent[]) => evs.map((e) => (e.kind === 'launch' ? e.to.at.join() : ''));
+    const src = [...launchesOf(indiaPakistan.events, 'india')].sort((a, b) => a.t - b.t);
+    expect(targets(plan)).toEqual(targets(src));
+  });
+  it('caps every gap at 120 s and scales the whole plan into 30 min when it would still be longer', () => {
+    const plan = fullStrikePlan(indiaPakistan, 'india', IP_DEMO_INDIA);
+    const src = [...launchesOf(indiaPakistan.events, 'india')].sort((a, b) => a.t - b.t);
+    expect(src[src.length - 1]!.t - src[0]!.t).toBeGreaterThan(3600); // the Mode A plan spans hours
+    expect(plan[plan.length - 1]!.t).toBe(30 * 60);
+    // India's Mode A waves space launches > 120 s apart, so every capped gap is 120 s and scales by one factor.
+    const k = plan[1]!.t / Math.min(src[1]!.t - src[0]!.t, 120);
+    for (let i = 1; i < plan.length; i++) {
+      const gap = plan[i]!.t - plan[i - 1]!.t;
+      expect(gap).toBeLessThanOrEqual(120);
+      expect(gap).toBeCloseTo(Math.min(src[i]!.t - src[i - 1]!.t, 120) * k, 2);
+    }
+  });
+  it('keeps short gaps unchanged and cuts long ones to 120 s when the plan fits in 30 min', () => {
+    const mk = (t: number, actor = 'a'): ScenarioEvent => ({ kind: 'launch', t, actor, carrier: 'icbm', from: [0, 0], to: { at: [10, 10] }, yieldKt: 100, burst: 'air' });
+    const s = { ...indiaPakistan, events: [mk(5000), mk(100), mk(110), mk(9000, 'b'), mk(4000), mk(130)] };
+    expect(fullStrikePlan(s, 'a', [50, 50]).map((e) => e.t)).toEqual([0, 10, 30, 150, 270]);
+  });
+  it('drops launches aimed within 25 km of the side demonstration site (the Mode A warning shot)', () => {
+    const all = fullStrikePlan(natoRussia, 'russia', [0, 0]);
+    const plan = fullStrikePlan(natoRussia, 'russia', [19.0, 56.2]);
+    expect(plan.length).toBe(all.length - 1);
+    expect(plan.some((e) => e.kind === 'launch' && e.yieldKt === 10 && haversineKm(e.to.at, [19.0, 56.2]) < 25)).toBe(false);
+    expect(plan[0]!.t).toBe(0);
   });
   it('throws when the actor has no launches', () => {
-    expect(() => fullStrikePlan(indiaPakistan, 'nobody')).toThrow();
+    expect(() => fullStrikePlan(indiaPakistan, 'nobody', IP_DEMO_INDIA)).toThrow();
   });
 });
 
 describe('cityCount', () => {
   it('counts cities hit by the India plan', () => {
     expect(CITY_POINTS.length).toBeGreaterThan(50);
-    expect(cityCount(fullStrikePlan(indiaPakistan, 'india'))).toBeGreaterThan(0);
+    expect(cityCount(fullStrikePlan(indiaPakistan, 'india', IP_DEMO_INDIA))).toBeGreaterThan(0);
   });
   it('counts cities from numbered exports such as EU_CITY_2 (Vienna)', () => {
     const ev: ScenarioEvent = { kind: 'launch', t: 0, actor: 'x', carrier: 'icbm', from: [0, 0], to: { at: EU_CITY_2.vienna.at }, yieldKt: 100, burst: 'air' };
     expect(cityCount([ev])).toBe(1);
   });
-  it('is 0 for a base far from any city (sargodhaAir is ~3 km from Sargodha city, so it counts as 1)', () => {
+  it('is 0 for a base far from any city (Kamra) and 1 for sargodhaAir, ~3 km from Sargodha city', () => {
     const s = side([weapon()]);
     expect(cityCount([pickToLaunch(s, { siteId: 'kamra', weaponId: 'w1', yieldKt: 12, burst: 'surface' }, 0)])).toBe(0);
     expect(cityCount([pickToLaunch(s, { siteId: 'sargodha', weaponId: 'w1', yieldKt: 12, burst: 'surface' }, 0)])).toBe(1);

@@ -43,7 +43,7 @@ export function makeCrisis(o: CrisisOptions = {}): Crisis {
     ],
     demoSite: [66.0, 22.0],
     doctrine: { ...BASE_DOCTRINE, ...o.player },
-    fullStrike: fullStrikePlan(indiaPakistan, 'india'),
+    fullStrike: fullStrikePlan(indiaPakistan, 'india', [66.0, 22.0]),
   };
   const pakistan: CrisisSide = {
     actor: { id: 'pakistan', name: L('Pakistan', 'Pakistan', 'Pakisztán'), color: [235, 84, 60], countries: ['PAK'], warheads: o.pakistanWarheads ?? 170 },
@@ -58,7 +58,7 @@ export function makeCrisis(o: CrisisOptions = {}): Crisis {
     ],
     demoSite: [68.0, 21.5],
     doctrine: { ...BASE_DOCTRINE, ...o.adversary },
-    fullStrike: fullStrikePlan(indiaPakistan, 'pakistan'),
+    fullStrike: fullStrikePlan(indiaPakistan, 'pakistan', [68.0, 21.5]),
   };
   return {
     id: 'test-crisis',

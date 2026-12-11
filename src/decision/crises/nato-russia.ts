@@ -6,6 +6,7 @@ import { ARSENALS } from '../../scenarios/arsenals';
 import { L } from '../../scenarios/build';
 import { natoRussia } from '../../scenarios/nato-russia';
 import { EU_SITE, LAUNCH, PATROL, RU_SITE, type Place } from '../../scenarios/places';
+import type { LngLat } from '../../sim/geo';
 import type { ScenarioEvent } from '../../sim/types';
 import { fullStrikePlan } from '../strikes';
 import type { Crisis, CrisisSide, CrisisSite } from '../types';
@@ -55,6 +56,8 @@ const NATO_SITES: CrisisSite[] = [
   site('ile-longue', EU_SITE.ileLongueSsbn),
 ];
 
+const USA_DEMO: LngLat = [-30.0, 56.0];
+
 const usa: CrisisSide = {
   actor: { id: 'usa', name: L('NATO (United States)', 'NATO (Vereinigte Staaten)', 'NATO (Egyesült Államok)'), color: [110, 170, 255], countries: ['USA'], warheads: ARSENALS.usa },
   targets: RUSSIAN_SITES,
@@ -67,7 +70,7 @@ const usa: CrisisSide = {
     { id: 'b61', kind: 'bomber', maxRangeKm: 1500, yields: [10, 50, 170], from: [LAUNCH.usEuropeAir, LAUNCH.usItalyAir, LAUNCH.ukLakenheathAir] },
   ],
   // North Atlantic south-west of Iceland: open ocean, uninhabited, in the alliance's rear area.
-  demoSite: [-30.0, 56.0],
+  demoSite: USA_DEMO,
   doctrine: {
     // 3 (limited): the alliance keeps nuclear use for "extreme circumstances" but holds limited options in Europe (2022 Nuclear Posture Review, NATO Strategic Concept 2022).
     nuclearThreshold: 3,
@@ -82,8 +85,10 @@ const usa: CrisisSide = {
     // 360 s: a decision that has to be coordinated with allies as well as the president's own staff.
     reactionSec: 360,
   },
-  fullStrike: fullStrikePlan(natoRussia, 'usa'),
+  fullStrike: fullStrikePlan(natoRussia, 'usa', USA_DEMO),
 };
+
+const RUSSIA_DEMO: LngLat = [19.0, 56.2];
 
 const russia: CrisisSide = {
   actor: { id: 'russia', name: L('Russia', 'Russland', 'Oroszország'), color: [235, 84, 60], countries: ['RUS', 'BLR'], warheads: ARSENALS.russia },
@@ -102,7 +107,7 @@ const russia: CrisisSide = {
     { id: 'slbm', kind: 'slbm', maxRangeKm: 8300, yields: [100, 455], from: [PATROL.ruBarentsSea, PATROL.ruOkhotsk] },
   ],
   // Baltic Sea west of Liepaja, off the Kaliningrad coast: open water, uninhabited; the spot Mode A uses for the warning shot.
-  demoSite: [19.0, 56.2],
+  demoSite: RUSSIA_DEMO,
   doctrine: {
     // 2 (demonstration): the 2020 and 2024 doctrine texts allow nuclear use when conventional attack threatens the existence of the state, and the "escalate to de-escalate" debate points to an early warning shot.
     nuclearThreshold: 2,
@@ -117,7 +122,7 @@ const russia: CrisisSide = {
     // 240 s: a short, centralised chain; theatre weapons are already near the front.
     reactionSec: 240,
   },
-  fullStrike: fullStrikePlan(natoRussia, 'russia'),
+  fullStrike: fullStrikePlan(natoRussia, 'russia', RUSSIA_DEMO),
 };
 
 export const natoRussiaCrisis: Crisis = {

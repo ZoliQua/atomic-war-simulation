@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { decisionSeed, playGame } from '../../src/decision/game';
 import type { Decision, StrikePick } from '../../src/decision/types';
 import { SITE } from '../../src/scenarios/places';
+import { expandScenario } from '../../src/sim/expand';
 import type { ScenarioEvent } from '../../src/sim/types';
 import { makeCrisis } from '../fixtures/crisis';
 
@@ -175,7 +176,6 @@ describe('playGame', () => {
     expect(run.ended).toBe('time');
     expect(run.pending).toBeNull();
     expect(run.points).toHaveLength(1);
-    expect(run.scenario.durationSec).toBeLessThanOrEqual(1000 + 2 * 3600);
   });
 
   it('an adversary full strike opens one answer point, then the run ends as an exchange', () => {
@@ -217,6 +217,35 @@ describe('playGame', () => {
     const ts = run.scenario.events.map((e) => e.t);
     expect([...ts].sort((a, b) => a - b)).toEqual(ts);
     expect(run.scenario.durationSec).toBeGreaterThan(ts[ts.length - 1]! + 2 * 3600 - 1);
-    expect(run.scenario.durationSec).toBeLessThanOrEqual(c.maxDurationSec + 2 * 3600);
+    for (const w of expandScenario(run.scenario).warheads) expect(w.detT + 2 * 3600).toBeLessThanOrEqual(run.scenario.durationSec);
+  });
+
+  it('the duration covers the last detonation plus the tail even when it lies past maxDurationSec', () => {
+    const c = makeCrisis({ defcon: 2, maxDurationSec: 700 });
+    const run = playGame(c, 'india', [{ level: 5 }]);
+    const x = expandScenario(run.scenario);
+    expect(x.warheads.length).toBeGreaterThan(200);
+    const lastDet = Math.max(...x.warheads.map((w) => w.detT));
+    expect(lastDet).toBeGreaterThan(700); // a cap at maxDurationSec + tail would cut the tail short
+    expect(run.scenario.durationSec).toBeGreaterThanOrEqual(lastDet + 2 * 3600);
+  });
+
+  it('a full strike launches promptly: every player warhead within 30 min of the decision', () => {
+    const c = makeCrisis({ defcon: 2 });
+    const mine = launches(playGame(c, 'india', [{ level: 5 }]).scenario.events, 'india');
+    expect(mine[mine.length - 1]!.t - mine[0]!.t).toBeLessThanOrEqual(30 * 60);
+  });
+
+  it('the answer point after an adversary full strike counts the warheads already launched, not the whole plan', () => {
+    const c = makeCrisis({ defcon: 2, adversary: { launchOnWarning: 1 } });
+    const run = playGame(c, 'india', [{ level: 4 }]);
+    const theirs = launches(run.scenario.events, 'pakistan');
+    const launched = theirs.filter((e) => e.t <= run.pending!.t).length;
+    expect(launched).toBeGreaterThan(0);
+    expect(launched).toBeLessThan(theirs.length);
+    expect(run.pending!.incoming).toBe(launched);
+    expect(run.pending!.prompt.en).toContain(`Warheads in flight: ${launched}.`);
+    const log = run.scenario.events.find((e) => e.kind === 'log' && e.text.en.startsWith('Pakistan launches a full nuclear strike'));
+    expect(log && log.kind === 'log' && log.text.en).toContain(`Warheads: ${theirs.length}.`);
   });
 });

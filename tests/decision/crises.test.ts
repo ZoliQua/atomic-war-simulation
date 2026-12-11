@@ -3,7 +3,22 @@ import { CRISES, getCrisis } from '../../src/decision/crises';
 import { playGame } from '../../src/decision/game';
 import { CITY_POINTS, demoLaunch, weaponsInRange } from '../../src/decision/strikes';
 import { getScenario } from '../../src/scenarios';
+import { expandScenario } from '../../src/sim/expand';
 import { haversineKm } from '../../src/sim/geo';
+import type { Crisis, Decision, GameRun } from '../../src/decision/types';
+
+/** Plays `sideId` choosing `want(levels)` at every point until the run ends. */
+function playOut(c: Crisis, sideId: string, want: (levels: number[]) => number): { run: GameRun; decisions: Decision[] } {
+  const decisions: Decision[] = [];
+  let run = playGame(c, sideId, decisions);
+  while (run.pending && decisions.length < 32) {
+    decisions.push({ level: want(run.pending.levels) as Decision['level'] });
+    run = playGame(c, sideId, decisions);
+  }
+  return { run, decisions };
+}
+/** Full strike as soon as it is available, else raise the alert (or the highest level offered). */
+const toFull = (ls: number[]): number => (ls.includes(5) ? 5 : ls.includes(1) ? 1 : Math.max(...ls));
 
 const isLoc = (x: unknown): x is { en: string; de: string; hu: string } =>
   typeof x === 'object' && x !== null && 'en' in x && 'de' in x && 'hu' in x;
@@ -89,6 +104,30 @@ describe.each(CRISES)('crisis $id', (c) => {
         expect(e.t).toBeLessThan(c.firstDecisionT);
       }
       expect(ev.map((e) => e.t)).toEqual([...ev.map((e) => e.t)].sort((x, y) => x - y));
+    });
+
+    it('launches its full strike promptly (first to last launch within 30 min), without a demonstration shot', () => {
+      const ts = side.fullStrike.map((e) => e.t);
+      expect(Math.max(...ts) - Math.min(...ts)).toBeLessThanOrEqual(30 * 60);
+      for (const e of side.fullStrike) if (e.kind === 'launch') expect(haversineKm(e.to.at, side.demoSite)).toBeGreaterThan(25);
+    });
+
+    it('renders and counts every warhead when it goes to a full strike (and the other side answers in full)', () => {
+      const { run, decisions } = playOut(c, side.actor.id, toFull);
+      expect(decisions[decisions.length - 1]!.level).toBe(5);
+      expect(run.ended).toBe('exchange');
+      expect(run.adversaryLevels[run.adversaryLevels.length - 1]).toBe(5);
+      const x = expandScenario(run.scenario);
+      expect(x.warheads.length).toBeGreaterThan(side.fullStrike.length);
+      for (const w of x.warheads) expect(w.detT).toBeLessThanOrEqual(run.scenario.durationSec);
+    });
+
+    it('renders and counts every warhead when it answers a full strike by the other side in full', () => {
+      const hot: Crisis = { ...c, sides: c.sides.map((s) => (s === other ? { ...s, doctrine: { ...s.doctrine, launchOnWarning: 1 } } : s)) as Crisis['sides'] };
+      const { run } = playOut(hot, side.actor.id, (ls) => (ls.includes(4) ? 4 : ls.includes(5) ? 5 : ls.includes(1) ? 1 : Math.max(...ls)));
+      expect(run.ended).toBe('exchange');
+      expect(run.adversaryLevels).toContain(5);
+      for (const w of expandScenario(run.scenario).warheads) expect(w.detT).toBeLessThanOrEqual(run.scenario.durationSec);
     });
 
     it('stops at the first decision point without decisions', () => {
