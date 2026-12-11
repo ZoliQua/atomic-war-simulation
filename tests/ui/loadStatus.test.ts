@@ -11,6 +11,10 @@ describe('overlayFor', () => {
   it('shows casualty progress while computing', () => {
     expect(overlayFor(st({ casualties: { kind: 'computing', f: 0.4 } }))).toEqual({ kind: 'computing', f: 0.4 });
   });
+  it('a quiet computation (a same-timeline refresh) shows no overlay', () => {
+    expect(overlayFor(st({ basemap: 'ok', casualties: { kind: 'computing', f: 0.4, quiet: true } }))).toBeNull();
+    expect(overlayFor(st({ casualties: { kind: 'computing', f: 0.4, quiet: true } }))).toEqual({ kind: 'loading' });
+  });
   it('offers a retry when the casualty run failed', () => {
     expect(overlayFor(st({ basemap: 'ok', casualties: { kind: 'failed' } }))).toEqual({ kind: 'error', reason: 'casualties', retry: true });
   });

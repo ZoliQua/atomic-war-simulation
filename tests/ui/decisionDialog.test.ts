@@ -153,4 +153,66 @@ describe('decision dialog', () => {
     expect(nl.onDecide).not.toHaveBeenCalled();
     expect(nl.dlg.isOpen).toBe(true);
   });
+
+  it('without a time limit, the compact bar says that targets are being chosen', async () => {
+    let resolve!: (v: StrikePick[] | null) => void;
+    const { dlg } = setup({ noLimit: () => true, onPickTargets: () => new Promise((r) => (resolve = r)) });
+    dlg.open(point());
+    const time = dlg.el.querySelector<HTMLElement>('.dd-time')!;
+    buttons(dlg.el)[2]!.click();
+    expect(dlg.el.classList.contains('is-compact')).toBe(true);
+    expect(time.hidden).toBe(false);
+    expect(time.textContent).toBe('Choosing targets…');
+    setLocale('hu');
+    dlg.relabel();
+    expect(time.textContent).not.toBe('Choosing targets…');
+    expect(time.textContent!.length).toBeGreaterThan(0);
+    resolve(null);
+    await flush();
+    expect(dlg.el.classList.contains('is-compact')).toBe(false);
+    expect(time.hidden).toBe(true);
+  });
+
+  it('relabel updates the aria-label', () => {
+    const { dlg } = setup();
+    dlg.open(point());
+    expect(dlg.el.getAttribute('aria-label')).toBe('Decision');
+    setLocale('de');
+    dlg.relabel();
+    expect(dlg.el.getAttribute('aria-label')).not.toBe('Decision');
+  });
+
+  it('ask shows a yes/no confirmation in the dialog, waiting for the text first', async () => {
+    let give!: (s: string) => void;
+    const { dlg } = setup();
+    dlg.open(point());
+    const answer = dlg.ask(new Promise<string>((r) => (give = r)));
+    const box = dlg.el.querySelector<HTMLElement>('.dd-confirm')!;
+    const yes = box.querySelector<HTMLButtonElement>('.dd-yes')!;
+    expect(box.hidden).toBe(false);
+    expect(dlg.el.querySelector<HTMLElement>('.dd-levels')!.hidden).toBe(true);
+    expect(yes.disabled).toBe(true);
+    expect(box.textContent).toContain('Estimating');
+    give('This strike also hits 12 cities.');
+    await flush();
+    expect(yes.disabled).toBe(false);
+    expect(box.textContent).toContain('12 cities');
+    yes.click();
+    expect(await answer).toBe(true);
+    expect(box.hidden).toBe(true);
+    expect(dlg.el.querySelector<HTMLElement>('.dd-levels')!.hidden).toBe(false);
+
+    const again = dlg.ask('text');
+    dlg.el.querySelector<HTMLButtonElement>('.dd-no')!.click();
+    expect(await again).toBe(false);
+  });
+
+  it('closing the dialog answers a pending ask with false', async () => {
+    const { dlg } = setup();
+    dlg.open(point());
+    const answer = dlg.ask('text');
+    dlg.close();
+    expect(await answer).toBe(false);
+    expect(dlg.el.querySelector<HTMLElement>('.dd-confirm')!.hidden).toBe(true);
+  });
 });

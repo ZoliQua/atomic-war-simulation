@@ -73,6 +73,7 @@ export const en = {
     affected: 'Affected',
     inFlight: 'In flight',
     pending: 'Casualty estimate still being computed',
+    updating: 'Updating…',
     left: '{n} of {total} left',
   },
   log: {
@@ -222,6 +223,10 @@ export const en = {
       title: 'Decision',
       time: 'Time left: {s} s',
       compact: 'Choosing targets. Time left: {s} s',
+      picking: 'Choosing targets…',
+      estimating: 'Estimating the consequences…',
+      yes: 'Confirm',
+      no: 'Back',
       noLimit: 'No time limit',
     },
     panel: {
@@ -262,6 +267,7 @@ export const en = {
       back: 'Back',
     },
     confirmFull: 'This strike also hits {cities} cities. Estimate: about {deaths} deaths.',
+    confirmFullNoEstimate: 'This strike also hits {cities} cities. Estimate unavailable.',
     log: {
       player: {
         hold: 'Decision ({actor}): hold and wait.',

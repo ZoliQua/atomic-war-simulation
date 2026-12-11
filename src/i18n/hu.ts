@@ -75,6 +75,7 @@ export const hu: Dict = {
     affected: 'Érintettek',
     inFlight: 'Úton',
     pending: 'Az áldozatbecslés számítása még tart',
+    updating: 'Frissítés…',
     left: '{n} / {total} maradt',
   },
   log: {
@@ -224,6 +225,10 @@ export const hu: Dict = {
       title: 'Döntés',
       time: 'Hátralévő idő: {s} mp',
       compact: 'Célpontválasztás. Hátralévő idő: {s} mp',
+      picking: 'Célpontválasztás…',
+      estimating: 'A következmények becslése…',
+      yes: 'Megerősítés',
+      no: 'Vissza',
       noLimit: 'Nincs időkorlát',
     },
     panel: {
@@ -264,6 +269,7 @@ export const hu: Dict = {
       back: 'Vissza',
     },
     confirmFull: 'Ez a csapás {cities} várost is eltalál. Becslés: kb. {deaths} halott.',
+    confirmFullNoEstimate: 'Ez a csapás {cities} várost is eltalál. Becslés nem érhető el.',
     log: {
       player: {
         hold: 'Döntés ({actor}): várakozás.',

@@ -75,6 +75,7 @@ export const de: Dict = {
     affected: 'Betroffene',
     inFlight: 'Im Flug',
     pending: 'Die Opferschätzung wird noch berechnet',
+    updating: 'Wird aktualisiert…',
     left: '{n} von {total} übrig',
   },
   log: {
@@ -224,6 +225,10 @@ export const de: Dict = {
       title: 'Entscheidung',
       time: 'Verbleibende Zeit: {s} s',
       compact: 'Zielauswahl. Verbleibende Zeit: {s} s',
+      picking: 'Zielauswahl…',
+      estimating: 'Folgen werden geschätzt…',
+      yes: 'Bestätigen',
+      no: 'Zurück',
       noLimit: 'Kein Zeitlimit',
     },
     panel: {
@@ -264,6 +269,7 @@ export const de: Dict = {
       back: 'Zurück',
     },
     confirmFull: 'Dieser Schlag trifft auch {cities} Städte. Schätzung: etwa {deaths} Tote.',
+    confirmFullNoEstimate: 'Dieser Schlag trifft auch {cities} Städte. Schätzung nicht verfügbar.',
     log: {
       player: {
         hold: 'Entscheidung ({actor}): abwarten.',

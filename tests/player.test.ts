@@ -202,6 +202,22 @@ describe('Player limits', () => {
     expect(p.t).toBe(100);
   });
 
+  it('play at a limit equal to (or beyond) the duration waits instead of rewinding', () => {
+    const p = new Player(300);
+    p.setLimit(300);
+    p.seek(300);
+    p.play();
+    expect(p.playing).toBe(false);
+    expect(p.t).toBe(300);
+    p.setLimit(1000);
+    p.play();
+    expect(p.t).toBe(300);
+    p.setLimit(null);
+    p.play();
+    expect(p.t).toBe(0); // no limit: Mode A behaviour, play at the end restarts
+    expect(p.playing).toBe(true);
+  });
+
   it('raising the limit lets playback continue from where it stopped', () => {
     const p = new Player(1000);
     p.setLimit(100);

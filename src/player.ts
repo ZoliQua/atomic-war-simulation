@@ -51,8 +51,8 @@ export class Player {
   play(): void {
     const end = this.end;
     if (this.t >= end) {
-      // At a limit short of the end, wait for the limit to be raised instead of rewinding.
-      if (end < this.durationSec) return;
+      // With any limit set (Decision mode), wait at it for the limit to be raised or lifted instead of rewinding.
+      if (this.limitSec !== null) return;
       this.t = 0;
     }
     this.playing = true;

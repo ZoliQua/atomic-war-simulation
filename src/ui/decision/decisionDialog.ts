@@ -18,6 +18,11 @@ export interface DecisionDialog {
   open(p: DecisionPoint): void;
   close(): void;
   relabel(): void;
+  /**
+   * Yes/no confirmation inside the open dialog (replaces the level list until answered). A promised text shows an
+   * "estimating" line with Yes disabled until it arrives. Resolves false on No, or when the dialog closes or re-opens.
+   */
+  ask(text: string | Promise<string>): Promise<boolean>;
   readonly isOpen: boolean;
 }
 
@@ -32,7 +37,12 @@ export function createDecisionDialog(opts: DecisionDialogOptions): DecisionDialo
   const timeEl = h('p', 'dd-time', { role: 'timer' });
   const time = new TextSlot(timeEl);
   const list = h('div', 'dd-levels');
-  const el = h('div', 'dd', { role: 'dialog', 'aria-live': 'polite' }, [title, prompt, timeEl, list]);
+  const askText = h('p', 'dd-confirm-text');
+  const yes = h('button', 'dd-yes', { type: 'button' });
+  const no = h('button', 'dd-no', { type: 'button' });
+  const confirmBox = h('div', 'dd-confirm', {}, [askText, h('div', 'dd-confirm-actions', {}, [no, yes])]);
+  confirmBox.hidden = true;
+  const el = h('div', 'dd', { role: 'dialog', 'aria-live': 'polite' }, [title, prompt, timeEl, list, confirmBox]);
   el.hidden = true;
 
   let point: DecisionPoint | null = null;
@@ -40,6 +50,8 @@ export function createDecisionDialog(opts: DecisionDialogOptions): DecisionDialo
   let isOpen = false;
   let picking = false;
   let busy = false;
+  /** Pending `ask`: its answer callback, and the text once known (null while estimating). */
+  let asking: { answer: (ok: boolean) => void; text: string | null } | null = null;
 
   const unlimited = (): boolean => opts.noLimit();
 
@@ -47,11 +59,40 @@ export function createDecisionDialog(opts: DecisionDialogOptions): DecisionDialo
     time.set(t(picking ? 'decision.dialog.compact' : 'decision.dialog.time', { s: sec }));
   }
 
+  /** The time line: the countdown with a limit; without one, only a "choosing targets" label while picking. */
+  function renderTimeLine(): void {
+    if (!isOpen) return;
+    if (!unlimited()) {
+      timeEl.hidden = false;
+      renderTime(opts.countdown.remaining);
+    } else {
+      timeEl.hidden = !picking;
+      if (picking) time.set(t('decision.dialog.picking'));
+    }
+  }
+
   function setPicking(on: boolean): void {
     picking = on;
     el.classList.toggle('is-compact', on);
-    if (isOpen && !unlimited()) renderTime(opts.countdown.remaining);
+    renderTimeLine();
   }
+
+  function renderAsk(): void {
+    if (!asking) return;
+    askText.textContent = asking.text ?? t('decision.dialog.estimating');
+    yes.disabled = asking.text === null;
+  }
+
+  function endAsk(ok: boolean): void {
+    const a = asking;
+    if (!a) return;
+    asking = null;
+    confirmBox.hidden = true;
+    list.hidden = false;
+    a.answer(ok);
+  }
+  yes.addEventListener('click', () => endAsk(true));
+  no.addEventListener('click', () => endAsk(false));
 
   function finish(d: Decision): void {
     close();
@@ -99,10 +140,14 @@ export function createDecisionDialog(opts: DecisionDialogOptions): DecisionDialo
 
   function relabel(): void {
     title.textContent = t('decision.dialog.title');
+    setAttr(el, 'aria-label', t('decision.dialog.title'));
+    yes.textContent = t('decision.dialog.yes');
+    no.textContent = t('decision.dialog.no');
+    renderAsk();
     if (!point) return;
     prompt.textContent = loc(point.prompt);
     time.invalidate();
-    if (isOpen && !unlimited()) renderTime(opts.countdown.remaining);
+    renderTimeLine();
     // Update level texts in place so focus and click targets survive a locale change.
     const btns = list.querySelectorAll<HTMLButtonElement>('button.dd-level');
     if (btns.length !== point.levels.length) return renderLevels();
@@ -116,6 +161,7 @@ export function createDecisionDialog(opts: DecisionDialogOptions): DecisionDialo
 
   function close(): void {
     if (!isOpen) return;
+    endAsk(false);
     gen++;
     isOpen = false;
     busy = false;
@@ -137,6 +183,7 @@ export function createDecisionDialog(opts: DecisionDialogOptions): DecisionDialo
   return {
     el,
     open(p) {
+      endAsk(false);
       gen++;
       point = p;
       isOpen = true;
@@ -144,7 +191,6 @@ export function createDecisionDialog(opts: DecisionDialogOptions): DecisionDialo
       picking = false;
       el.classList.remove('is-compact');
       el.hidden = false;
-      setAttr(el, 'aria-label', t('decision.dialog.title'));
       renderLevels();
       const lim = !unlimited();
       timeEl.hidden = !lim;
@@ -159,6 +205,25 @@ export function createDecisionDialog(opts: DecisionDialogOptions): DecisionDialo
     },
     close,
     relabel,
+    ask(text) {
+      endAsk(false);
+      if (!isOpen) return Promise.resolve(false);
+      return new Promise<boolean>((resolve) => {
+        const a = { answer: resolve, text: typeof text === 'string' ? text : null };
+        asking = a;
+        list.hidden = true;
+        confirmBox.hidden = false;
+        renderAsk();
+        if (typeof text !== 'string') {
+          void text.then((s) => {
+            if (asking !== a) return;
+            a.text = s;
+            renderAsk();
+          });
+        }
+        yes.focus();
+      });
+    },
     get isOpen() {
       return isOpen;
     },
