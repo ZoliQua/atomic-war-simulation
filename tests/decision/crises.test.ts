@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CRISES, getCrisis } from '../../src/decision/crises';
+import { mildestPath } from '../../src/decision/autoplay';
 import { playGame } from '../../src/decision/game';
 import { CITY_POINTS, demoLaunch, weaponsInRange } from '../../src/decision/strikes';
 import { getScenario } from '../../src/scenarios';
@@ -128,6 +129,10 @@ describe.each(CRISES)('crisis $id', (c) => {
       expect(run.ended).toBe('exchange');
       expect(run.adversaryLevels).toContain(5);
       for (const w of expandScenario(run.scenario).warheads) expect(w.detT).toBeLessThanOrEqual(run.scenario.durationSec);
+    });
+
+    it('holding at every point ends in a ceasefire', () => {
+      expect(mildestPath(c, side.actor.id).run.ended).toBe('ceasefire');
     });
 
     it('stops at the first decision point without decisions', () => {

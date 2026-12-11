@@ -136,7 +136,6 @@ export function playGame(c: Crisis, sideId: string, decisions: Decision[]): Game
   let t = c.firstDecisionT;
   let struck = false;
   let adv: Level = 0; // the adversary's previous level
-  let lastMine: Level = 0; // the player's previous level
   let quietRounds = 0;
   let incoming = 0; // adversary warheads of the previous round already launched when the next point opens
   let heavy = false; // the adversary's previous move was level >= 4 with launches
@@ -222,10 +221,9 @@ export function playGame(c: Crisis, sideId: string, decisions: Decision[]): Game
 
     // ---- next point
     const fullAnswered = enemyFullAnswerDue;
-    // Quiet point (spec 8.5, "neither side escalates"): each side's level is at most its previous level and at most 1,
-    // so holding at alert counts as quiet.
-    const quiet = d.level <= lastMine && d.level <= 1 && level <= adv && level <= 1;
-    lastMine = d.level;
+    // Quiet point (spec 8.5, "neither side escalates"): the player holds (raising the alert again lowers DEFCON, so it
+    // is escalation), and the adversary's level is at most its previous level and at most 1 (keeping alert is quiet).
+    const quiet = d.level === 0 && level <= adv && level <= 1;
     adv = level;
     heavy = level >= 4 && theirs.length > 0;
     t = theirs.length > 0 ? Math.min(...theirs.map((e) => e.t)) + DETECTION_SEC : t + c.quietSec;

@@ -81,8 +81,8 @@ describe('playGame', () => {
     const c = makeCrisis({ adversary: { deescalation: 0, initiative: 0 } });
     expect(playGame(c, 'india', [ALERT, HOLD, ALERT, HOLD]).ended).toBeNull();
     expect(playGame(c, 'india', [ALERT, HOLD, ALERT, HOLD, HOLD]).ended).toBe('ceasefire');
-    // Staying at level 1 is "not higher than before and at most 1" (ruling on spec 8.5), so it is quiet too.
-    expect(playGame(c, 'india', [ALERT, ALERT, ALERT]).ended).toBe('ceasefire');
+    // Raising the alert again lowers DEFCON each time: for the player only hold is quiet.
+    expect(playGame(c, 'india', [ALERT, ALERT, ALERT]).ended).toBeNull();
   });
 
   it('appends one closing log line at the end time, inside the scenario', () => {
