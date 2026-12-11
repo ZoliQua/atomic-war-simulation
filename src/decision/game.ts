@@ -41,9 +41,13 @@ export function fnv1a(s: string): number {
   return h >>> 0;
 }
 
-/** Seed of a round: crisis seed XOR the fingerprint of the decisions up to and including that round. */
+/** Canonical form of the decisions: fixed field order, unknown fields dropped. */
+const canonical = (decisions: Decision[]): string =>
+  JSON.stringify(decisions.map((d) => [d.level, (d.picks ?? []).map((p) => [p.siteId, p.weaponId, p.yieldKt, p.burst])]));
+
+/** Seed of a round: crisis seed XOR the fingerprint of the (canonicalised) decisions up to and including that round. */
 export function decisionSeed(crisisSeed: number, decisions: Decision[]): number {
-  return (crisisSeed ^ fnv1a(JSON.stringify(decisions))) >>> 0;
+  return (crisisSeed ^ fnv1a(canonical(decisions))) >>> 0;
 }
 
 const levelKey = (l: Level): string => LEVELS[l]!.key;
@@ -135,7 +139,7 @@ export function playGame(c: Crisis, sideId: string, decisions: Decision[]): Game
   let quietRounds = 0;
   let incoming = 0; // adversary warheads launched in the previous round
   let heavy = false; // the adversary's previous move was level >= 4 with launches
-  let enemyLaunchedTotal = 0;
+  let enemyStrikeTotal = 0; // adversary warheads from levels >= 3 (demonstration shots excluded)
   let enemyFullAnswerDue = false;
   let pending: DecisionPoint | null = null;
   let ended: EndReason | null = null;
@@ -158,13 +162,14 @@ export function playGame(c: Crisis, sideId: string, decisions: Decision[]): Game
     const actor = enemy.actor.name;
     if (i === 0) return c.firstPrompt(sideId);
     if (incoming > 0) return tAll('decision.prompt.incoming', { actor, n: incoming });
-    if (struck) return tAll('decision.prompt.struck', { actor, n: enemyLaunchedTotal });
+    if (struck) return tAll('decision.prompt.struck', { actor, n: enemyStrikeTotal });
     if (adv >= 1) return tAll('decision.prompt.alerted', { actor });
     return tAll('decision.prompt.held', { actor });
   };
 
   for (let i = 0; ; i++) {
-    if (i === MAX_ROUNDS) { ended = 'rounds'; break; }
+    // The round cap never cuts off the one answer point owed after an adversary full strike.
+    if (i >= MAX_ROUNDS && !enemyFullAnswerDue) { ended = 'rounds'; break; }
     if (t > c.maxDurationSec) { ended = 'time'; break; }
     const levels = availableLevels({
       defcon,
@@ -210,7 +215,7 @@ export function playGame(c: Crisis, sideId: string, decisions: Decision[]): Game
     const theirs = launch(eid, theirPlan);
     log('adversary', enemy, level, tAdv, theirs.length);
     adversaryLevels.push(level);
-    enemyLaunchedTotal += theirs.length;
+    if (level >= 3) enemyStrikeTotal += theirs.length;
     if (level >= 2 && theirs.length > 0) setDefcon(1, tAdv); // any nuclear launch, a demonstration shot included
     if (level >= 3 && theirs.length > 0) struck = true;
 

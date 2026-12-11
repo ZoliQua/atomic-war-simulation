@@ -158,6 +158,59 @@ describe('playGame', () => {
     expect(run.pending!.levels).toEqual([0, 2, 3, 4, 5]);
   });
 
+  it('the seed and the run ignore key order and unknown fields', () => {
+    const c = makeCrisis({ defcon: 3 });
+    const a: Decision[] = [{ level: 3, picks: [{ siteId: 'sargodha', weaponId: 'agni', yieldKt: 40, burst: 'surface' }] }, HOLD];
+    const b = [
+      { picks: [{ burst: 'surface', yieldKt: 40, weaponId: 'agni', siteId: 'sargodha', note: 'x' }], level: 3, extra: true },
+      { level: 0, timedOut: true },
+    ] as unknown as Decision[];
+    expect(decisionSeed(c.seed, b)).toBe(decisionSeed(c.seed, a));
+    expect(playGame(c, 'india', b)).toEqual(playGame(c, 'india', a));
+  });
+
+  it('ends by time once the next point would fall after maxDurationSec', () => {
+    const c = makeCrisis({ maxDurationSec: 1000 });
+    const run = playGame(c, 'india', [HOLD]);
+    expect(run.ended).toBe('time');
+    expect(run.pending).toBeNull();
+    expect(run.points).toHaveLength(1);
+    expect(run.scenario.durationSec).toBeLessThanOrEqual(1000 + 2 * 3600);
+  });
+
+  it('an adversary full strike opens one answer point, then the run ends as an exchange', () => {
+    const c = makeCrisis({ defcon: 2, adversary: { launchOnWarning: 1 } });
+    const run = playGame(c, 'india', [{ level: 4 }]);
+    expect(run.adversaryLevels).toEqual([5]);
+    expect(run.ended).toBeNull();
+    expect(run.pending!.index).toBe(1);
+    expect(run.pending!.timeSec).toBe(45);
+    const answered = playGame(c, 'india', [{ level: 4 }, HOLD]);
+    expect(answered.ended).toBe('exchange');
+    expect(answered.pending).toBeNull();
+    expect(answered.points).toHaveLength(2);
+  });
+
+  it('the round cap does not cut off the answer point owed after an adversary full strike', () => {
+    const c = makeCrisis({ defcon: 2, adversary: { launchOnWarning: 1, deescalation: 0, initiative: 0 } });
+    const ds: Decision[] = [ALERT, HOLD, HOLD, HOLD, HOLD, HOLD, HOLD, { level: 4 }];
+    const run = playGame(c, 'india', ds);
+    expect(run.adversaryLevels[7]).toBe(5);
+    expect(run.ended).toBeNull();
+    expect(run.pending!.index).toBe(8);
+    const answered = playGame(c, 'india', [...ds, HOLD]);
+    expect(answered.ended).toBe('exchange');
+    expect(answered.points).toHaveLength(9);
+  });
+
+  it('the struck prompt counts adversary strike warheads, not demonstration shots', () => {
+    const c = makeCrisis({ adversary: { deescalation: 0, initiative: 1, nuclearThreshold: 4, launchOnWarning: 0 } });
+    const run = playGame(c, 'india', [HOLD, HOLD, HOLD, { level: 2 }]);
+    expect(run.adversaryLevels).toEqual([1, 2, 3, 1]);
+    expect(run.pending!.incoming).toBe(0);
+    expect(run.pending!.prompt.en).toContain('so far: 2.');
+  });
+
   it('events are sorted by t and the duration covers the last detonation', () => {
     const c = makeCrisis({ defcon: 2 });
     const run = playGame(c, 'india', [{ level: 5 }]);
