@@ -6,7 +6,7 @@
 
 ![Das Szenario Globaler Schlagabtausch drei Stunden nach Beginn: Raketenbahnen, Detonationen, Live-Zähler und Ereignisprotokoll](docs/screens/global-exchange-peak.png)
 
-**Status:** Modus A (geskriptete Wiedergabe) ist umgesetzt: sieben Szenarien, die vollständige Oberfläche in drei Sprachen, das Methodik-Fenster und optionaler Ton. Modus B und ein 3D-Globus sind geplant (siehe [Fahrplan](#fahrplan)). Hintergrund: der [Entwurf](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) (ungarisch) und der [Umsetzungsplan](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md) (englisch).
+**Status:** Modus A (geskriptete Wiedergabe) ist umgesetzt: sieben Szenarien, die vollständige Oberfläche in drei Sprachen, das Methodik-Fenster und optionaler Ton. Auch Modus B (Entscheidungsmodus, interaktiv) ist umgesetzt: vier Krisen mit regelbasiertem Gegner und eine Auswertung am Ende. Ein 3D-Globus ist geplant (siehe [Fahrplan](#fahrplan)). Hintergrund: der [Entwurf](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) (ungarisch) und der [Umsetzungsplan](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md) (englisch).
 
 **Schlagwörter:** Atomkrieg · Simulation · Kernwaffenwirkung · Datenvisualisierung · Weltkarte · deck.gl · WebGL · Geodaten · Bevölkerungsdaten · GHSL · Natural Earth · TypeScript · Vite · i18n
 
@@ -47,6 +47,46 @@ Die Szenarien sind fiktiv und stützen sich auf plausibles öffentliches Wissen,
 | Ebenen-Fenster | Flugbahnen, Wirkungsradien, Fallout, Städtenamen und Bevölkerungsdichte ein- und ausblenden |
 | Kopfleiste | Sprache (EN / DE / HU), Qualität (Normal / Hoch), Ton (standardmäßig aus), Methodik |
 
+## Entscheidungsmodus
+
+Modus B versetzt die Betrachtenden in die Lage einer Seite in einer Krise. In der Kopfleiste auf **Entscheidungsmodus** umschalten, eine Seite wählen und an jedem Entscheidungspunkt entscheiden, während die Simulation angehalten ist. Ziel ist zu zeigen, wie klein der Spielraum ist und wie viel jeder Schritt kostet, nicht zu gewinnen. Es gibt keine Punkte, keinen Sieger und keine Rangliste.
+
+![Der Entscheidungsdialog in der Krise Fehlalarm](docs/screens/decision-dialog.png)
+
+**Krisen und Seiten** (nur reale Staaten; der Filter Real / Gemischt gilt hier nicht):
+
+| Krise | Seiten |
+| --- | --- |
+| Fehlalarm | Vereinigte Staaten / Russland |
+| Indien–Pakistan | Indien / Pakistan |
+| Taiwanstraße | Vereinigte Staaten / China |
+| NATO–Russland | NATO (Vereinigte Staaten) / Russland |
+
+**Eskalationsleiter.** Überall gelten dieselben sechs Stufen: Abwarten, Alarmstufe erhöhen, Demonstration, begrenzter Schlag (ein bis drei militärische Orte nach Ihrer Wahl), erweiterter Schlag (viele militärische Orte) und voller Schlag. Welche Stufen angeboten werden, hängt von der Alarmstufe (DEFCON), davon, ob die eigene Seite getroffen wurde, und von den verbleibenden Sprengköpfen ab. Der volle Schlag folgt dem Skriptplan des passenden Szenarios aus Modus A und trifft auch Städte; Städte wählen Sie nie selbst. Vor der Bestätigung nennt der Dialog, wie viele Städte getroffen werden, und eine Schätzung der Todesopfer.
+
+**Zeitlimit.** Jede Entscheidung hat einen Countdown (45 bis 90 Sekunden). Läuft er ab, gilt standardmäßig „Abwarten“; der Dialog weist vorher darauf hin. Der Zähler pausiert, solange der Browser-Tab verborgen ist. **Kein Zeitlimit** schaltet den Countdown aus.
+
+![Zielauswahl mit Vorschau der Wirkungsradien und geschätzter Todesopfer](docs/screens/decision-targets.png)
+
+Für einen begrenzten Schlag klicken Sie markierte militärische Orte auf der Karte an, wählen je Ziel Waffe, Sprengkraft und Detonationsart und sehen vor der Bestätigung Wirkungsringe und eine Schätzung für eine einzelne Detonation. Der Gegner folgt einfachen, illustrativen Doktrinregeln mit Seed-Zufall; dieselbe Krise, Seite und Entscheidungsfolge ergibt immer dasselbe Spiel. Es ist keine Vorhersage.
+
+**Auswertung.** Am Ende listet das Auswertungsfenster jeden Entscheidungspunkt, Ihre Wahl und die darauf folgende Antwort, die Endzahlen und eine spulbare Zeitleiste des ganzen Spiels. Es vergleicht das Ergebnis mit einem Verlauf, bei dem an jedem Entscheidungspunkt abgewartet wird (ein Textvergleich, keine Bewertung), und verlinkt auf das passende geskriptete Szenario.
+
+![Das Auswertungsfenster am Ende eines Spiels](docs/screens/decision-review.png)
+
+![Ein kurzer Durchlauf des Entscheidungsmodus](docs/screens/decision_playthrough.gif)
+
+**Bedienung im Entscheidungsmodus**
+
+| Eingabe | Wirkung |
+| --- | --- |
+| Modusumschalter (Kopfleiste) | Wiedergabe / Entscheidungsmodus |
+| Krisenfenster | Krise, Seite und optional *Kein Zeitlimit* wählen |
+| Entscheidungsdialog | Stufe wählen; `Bestätigen` oder `Zurück` |
+| Markierte Orte auf der Karte | Anklicken, um ein Ziel hinzuzufügen oder zu entfernen (höchstens drei) |
+| Auswertungsfenster | Zeitleiste spulen, geskriptetes Szenario ansehen, erneut spielen oder zu den Krisen zurück |
+| `Esc` | Eingangshinweis schließen |
+
 ## Screenshots
 
 | | |
@@ -80,7 +120,7 @@ Der vollständige Text steht in der App (Methodik). Kurz gefasst:
 ## Fahrplan
 
 1. Modus A: filmische Wiedergabe (umgesetzt)
-2. Modus B: interaktiver Kommandomodus (Zielauswahl, regelbasierter Gegner)
+2. Modus B: Entscheidungsmodus (Krisen, Auswahl militärischer Ziele, regelbasierter Gegner, Auswertung) (umgesetzt)
 3. 3D-Globus-Ansicht
 4. Szenario-Editor und teilbare Links
 

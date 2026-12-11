@@ -6,7 +6,7 @@
 
 ![The global exchange scenario three hours in: missile trajectories, detonations, live counters and the event log](docs/screens/global-exchange-peak.png)
 
-**Status:** Mode A (scripted playback) is implemented: seven scenarios, the full interface in three languages, the methodology panel and optional audio. Mode B and a 3D globe are planned (see the [roadmap](#roadmap)). Background: the [design](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) (Hungarian) and the [implementation plan](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md).
+**Status:** Mode A (scripted playback) is implemented: seven scenarios, the full interface in three languages, the methodology panel and optional audio. Mode B (Decision mode, interactive) is implemented too: four crises with a rule-based adversary and a review at the end. A 3D globe is planned (see the [roadmap](#roadmap)). Background: the [design](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) (Hungarian) and the [implementation plan](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md).
 
 **Keywords:** nuclear war · simulation · nuclear effects · data visualization · world map · deck.gl · WebGL · geospatial · population data · GHSL · Natural Earth · TypeScript · Vite · i18n
 
@@ -47,6 +47,46 @@ The scenarios are fictional and rest on plausible public knowledge, not on real 
 | Layers panel | Toggle trajectories, effect rings, fallout, city names, population density |
 | Top bar | Language (EN / DE / HU), quality (Normal / High), sound (off by default), methodology |
 
+## Decision mode
+
+Mode B puts the viewer in the position of one side of a crisis. Switch to **Decision mode** in the top bar, take a side and decide at each decision point while the simulation is paused. The aim is to show how little room there is and how much each step costs, not to win. There is no score, no winner and no ranking.
+
+![The decision dialog during the false alarm crisis](docs/screens/decision-dialog.png)
+
+**Crises and sides** (real states only; the Real / Mixed filter does not apply):
+
+| Crisis | Sides |
+| --- | --- |
+| False alarm | United States / Russia |
+| India–Pakistan | India / Pakistan |
+| Taiwan Strait | United States / China |
+| NATO–Russia | NATO (United States) / Russia |
+
+**Escalation ladder.** The same six levels apply everywhere: hold, raise alert, demonstration, limited strike (one to three military sites you choose), extended strike (a wide set of military sites) and full strike. Which levels are offered depends on the alert level (DEFCON), on whether your side has been struck and on the warheads left. The full strike follows the scripted plan of the matching Mode A scenario and also hits cities; you never choose cities. Before you confirm, the dialog states how many cities are hit and an estimate of the deaths.
+
+**Timer.** Each decision has a countdown (45 to 90 seconds). When it runs out, the default step is to hold, and the dialog says so beforehand. The timer pauses while the browser tab is hidden. **No time limit** switches the countdown off.
+
+![Choosing targets with a preview of effect radii and estimated deaths](docs/screens/decision-targets.png)
+
+For a limited strike you click marked military sites on the map, pick a weapon, yield and burst type for each, and see effect rings and a single-detonation estimate before you confirm. The adversary follows simple, illustrative doctrine rules with seeded randomness; the same crisis, side and decisions always give the same game. It is not a prediction.
+
+**Review.** At the end, the review panel lists every decision point, your choice and the answer that followed, the final figures and a scrubbable timeline of the whole game. It compares the result with a path of holding at every decision point (a text comparison, not an assessment), and links to the matching scripted scenario.
+
+![The review panel at the end of a game](docs/screens/decision-review.png)
+
+![A short playthrough of Decision mode](docs/screens/decision_playthrough.gif)
+
+**Controls in Decision mode**
+
+| Input | Action |
+| --- | --- |
+| Mode switch (top bar) | Playback / Decision mode |
+| Crisis panel | Choose a crisis, a side and, optionally, *No time limit* |
+| Decision dialog | Choose a level; `Confirm` or `Back` |
+| Marked sites on the map | Click to add or remove a target (at most three) |
+| Review panel | Scrub the timeline, watch the scripted scenario, play again or go back to the crises |
+| `Esc` | Close the opening notice |
+
 ## Screenshots
 
 | | |
@@ -80,7 +120,7 @@ The full text is in the app (Methodology). In brief:
 ## Roadmap
 
 1. Mode A: cinematic playback (implemented)
-2. Mode B: interactive command mode (choose targets, rule-based adversary)
+2. Mode B: Decision mode (crises, choose military targets, rule-based adversary, review) (implemented)
 3. 3D globe view
 4. Scenario editor and shareable links
 

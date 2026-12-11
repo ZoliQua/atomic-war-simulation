@@ -175,6 +175,14 @@ export const hu: Dict = {
       p3: 'A csapadékot csak 48 órán át követjük, és dózissávjai egyszerűsített ellipszisek, időfüggő dózisintegrál nélkül. A későbbi sugárhalál nem szerepel a számokban.',
       p4: 'A csapadék okozta halálesetek és sérülések óráról órára adódnak hozzá, ahogy a csóva megérkezik, a csóván belül élőket viszont már a robbanás pillanatában az „Érintettek” közé számoljuk. Ez a számláló ezért a szél irányában messze fekvő területeken (1 Mt-nál kb. 300 km-ig) órákkal a csapadék megérkezése előtt is nőhet. A csapadékot ráadásul a forgatókönyv összes robbanásának azonnali hatásai (lökéshullám, hő, kezdeti sugárzás) után alkalmazzuk, így mindig a teljes támadás után megmaradt lakosságra hat, akkor is, ha egy későbbi robbanás a valóságban csak a csóva megérkezése után érné a cellát.',
     },
+    decision: {
+      h: 'Döntési mód',
+      p1: 'A döntési módban az ellenfél egyszerű, illusztratív szabályrendszert követ, amelynek doktrínaparaméterei nyilvános leírásokból származnak. Ez nem előrejelzés arról, hogyan lépne egy valódi állam, és nem valódi doktrína. Minden döntési pontnál egy véletlenszámot húz (magolt, soha nem a pontos időből) a válasza kiválasztásához, korlátozott csapásnál pedig néhányat a helyszínek kiválasztásához; a lefutások determinisztikusak: ugyanaz a válsághelyzet, oldal és döntéssor mindig ugyanazt a játékot adja.',
+      p2: 'A célpontválasztó előnézetei egyetlen robbanásra szóló becslések: mindegyik úgy készül, mintha ez lenne az egyetlen robbanás, a többi kijelölt hellyel való átfedés, a korábbi csapások csapadéka és a korábbi károk nélkül.',
+      p3: 'A teljes csapás az A módú megfelelő forgatókönyv terve szerint zajlik, és városokat is ér; városokat soha nem Ön jelöl ki. A megerősítés előtti becslés csak az Ön saját indításait számolja. Nem számol elfogással, és nem veszi figyelembe a már okozott károkkal való átfedést, ezért csak durva nagyságrend.',
+      p4: 'Ha a döntési idő lejár, a választás közönséges „várakozás” döntésként rögzül. A pontos idő csak a felületet érinti, a szimulációt és a magot soha. A „Nincs időkorlát” beállítással a számláló ki van kapcsolva.',
+      p5: 'Az áttekintés összevetése ugyanazt a válsághelyzetet számolja ugyanazokkal az ellenfél-szabályokkal, de minden döntési pontnál „várakozással”. Modellszámok szöveges összevetése, nem az Ön döntéseinek értékelése.',
+    },
     omitted: {
       h: 'Amit nem modellezünk',
       p1: 'Nem szimuláljuk a tüzeket és tűzviharokat, az infrastruktúra, az ellátás és az egészségügy összeomlását, a hosszú távú daganatos megbetegedéseket, az elektromágneses impulzust, a kitelepítést és a polgári védelmet. Az éghajlati hatásokat (korom a sztratoszférában, nukleáris tél) és az általuk okozható éhínséget itt csak szavakkal írjuk le: nyilvános tanulmányok szerint nagy csapásváltásnál ezek a közvetlen hatásoknál jóval több embert érinthetnének. A számlálók ezekre nem tartalmaznak számot.',

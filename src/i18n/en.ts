@@ -173,6 +173,14 @@ export const en = {
       p3: 'Fallout is followed for 48 hours only, and its dose bands are simplified ellipses without a time-dependent dose integral. Later deaths from radiation are not included.',
       p4: 'Fallout deaths and injuries are added hour by hour as the plume arrives, but the people inside a plume are added to "Affected" at the moment of the detonation. That counter can therefore rise for areas far downwind (about 300 km for 1 Mt) hours before the fallout reaches them. Fallout is also applied after the prompt effects (blast, heat, initial radiation) of every detonation in the scenario, so it always acts on the population left after the whole attack, even where a later detonation would in reality strike a cell after the plume had already arrived.',
     },
+    decision: {
+      h: 'Decision mode',
+      p1: 'In Decision mode the other side follows a simple, illustrative rule set with doctrine parameters taken from public descriptions. It is not a prediction of how any real state would act, and it is not real doctrine. At each decision point it draws one random number (seeded, never from the wall clock) to choose its answer, and a few more to pick the sites of a limited strike; the runs are deterministic: the same crisis, side and sequence of decisions always give the same game.',
+      p2: 'The previews in the target picker are single-detonation estimates: each one is computed as if it were the only detonation, without overlap with the other chosen sites, without fallout from earlier strikes and without earlier damage.',
+      p3: 'The full strike follows the scripted plan of the matching Mode A scenario and hits cities as well; you never choose cities. The estimate shown before you confirm counts only your own launches. It assumes no interceptions and does not account for overlap with damage already done, so it is a rough figure.',
+      p4: 'When the decision time runs out, the choice is recorded as an ordinary "hold" decision. The wall clock affects only the interface, never the simulation or the seed. With "No time limit" the timer is switched off.',
+      p5: 'The comparison in the review replays the same crisis with the same adversary rules, but with "hold" at every decision point. It is a text comparison of model figures, not an assessment of your choices.',
+    },
     omitted: {
       h: 'Not modelled',
       p1: 'Fires and firestorms, the collapse of infrastructure, supply and health care, long-term cancers, electromagnetic pulse, evacuation and civil defence are not simulated. Climate effects (soot in the stratosphere, nuclear winter) and the famine they could cause are only described here in words: public studies suggest that for large exchanges they could affect far more people than the immediate effects. No number for them is included in the counters.',

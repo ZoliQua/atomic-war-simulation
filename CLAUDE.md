@@ -8,7 +8,8 @@ Browser-based, cinematic nuclear war simulation (Mode A: scripted playback). It 
 
 - Design (Hungarian, source of truth for intent): `docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md`
 - Implementation plan (English, task-by-task): `docs/superpowers/plans/2026-12-06-atomic-war-simulation.md`
-- Future phases: Mode B (interactive command mode), 3D globe view. Do not build them unless asked, but do not block them either.
+- Mode B (interactive Decision mode) is implemented; spec: `docs/superpowers/specs/2026-12-10-mode-b-decision-design.md` (Hungarian).
+- Future phases: 3D globe view. Do not build it unless asked, but do not block it either.
 
 ## Commands
 
@@ -29,6 +30,9 @@ npm run build       # tsc --noEmit && vite build
 - `src/ui/`: vanilla TypeScript DOM; `src/i18n/`: EN (default) / DE / HU dictionaries.
 - `src/scenarios/`: one file per scenario (`india-pakistan`, `nato-russia`, `false-alarm`, `taiwan-strait`, `global-exchange` real; `north-pact-2040`, `fractured-world-2047` fictional), registered in `index.ts` (`SCENARIOS`, `DEFAULT_SCENARIO_ID = 'india-pakistan'`, filter helpers). Real-world arsenal numbers are in `arsenals.ts` (FAS 2025, rounded), named places in `places.ts`.
 - `src/scenarios/build.ts`: shared helpers for writing scenarios: `L` (EN/DE/HU text), `H`, `wave()` (expands strike waves into one launch event per warhead), `city()`/`field()`, `count()`, `ballistic()`/`nearest()` and the `SRBM_MAX_KM`/`ICBM_MIN_KM` range classes. Use them instead of hand-writing events.
+- `src/decision/`: Mode B engine, pure and deterministic like `src/sim`. `playGame(crisis, sideId, decisions)` returns a `GameRun` holding an ordinary `Scenario` (so `expandScenario` and `computeState` apply unchanged) plus the pending decision point. The only randomness is `mulberry32` seeded per round by `decisionSeed(crisis.seed, decisions up to that round)`; wall-clock time never enters the sim or the seed, and a timeout is stored as an ordinary hold decision. `ladder.ts` (six levels, availability), `adversary.ts` (rule-based, doctrine parameters, one draw per answer), `strikes.ts` (scripted full strike, city counting, viewer picks), `crises/` (four crises: `false-alarm`, `india-pakistan`, `taiwan-strait`, `nato-russia`; each has an opening, target sets, weapons and doctrines). No score, win or lose wording anywhere; the viewer never selects cities.
+- `src/ui/decision/`: Mode B UI (crisis panel, decision dialog, target picker, review panel, controller). Vanilla TypeScript DOM, trilingual via `t()`; the review compares with a path of holding at every point.
+- `src/workers/casualtySession.ts`: one persistent casualty worker that keeps decoded population tiles between requests. It serves full recomputation after each decision (superseded requests reject with `superseded`) and single-warhead `estimate()` for target previews.
 - Regression pin: `tests/scenarios/regression.test.ts` pins the India–Pakistan expansion (250 warheads, 12,050 kt, FNV-1a hash of every warhead). If a scenario or `expand` change is intended, update the pin in the same commit and say why.
 
 ## Rules

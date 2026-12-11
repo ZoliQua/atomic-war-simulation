@@ -6,7 +6,7 @@
 
 ![A globális csapásváltás forgatókönyv három órával a kezdet után: rakétapályák, detonációk, élő számlálók és eseménynapló](docs/screens/global-exchange-peak.png)
 
-**Állapot:** az A mód (forgatókönyvezett lejátszás) elkészült: hét forgatókönyv, a teljes felület három nyelven, a módszertani ablak és opcionális hang. A B mód és a 3D-s földgömb tervben van (lásd az [ütemtervet](#ütemterv)). Háttér: a [tervdokumentum](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) és a [megvalósítási terv](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md) (angol).
+**Állapot:** az A mód (forgatókönyvezett lejátszás) elkészült: hét forgatókönyv, a teljes felület három nyelven, a módszertani ablak és opcionális hang. A B mód (döntési mód, interaktív) is elkészült: négy válsághelyzet szabályalapú ellenféllel és egy áttekintés a végén. A 3D-s földgömb tervben van (lásd az [ütemtervet](#ütemterv)). Háttér: a [tervdokumentum](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) és a [megvalósítási terv](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md) (angol).
 
 **Kulcsszavak:** atomháború · szimuláció · nukleáris hatások · adatvizualizáció · világtérkép · deck.gl · WebGL · térinformatika · népességadatok · GHSL · Natural Earth · TypeScript · Vite · i18n
 
@@ -47,6 +47,46 @@ A forgatókönyvek kitaláltak, hihető nyilvános ismeretekre épülnek, nem va
 | Rétegek panel | Pályák, hatásgyűrűk, radioaktív csapadék, városnevek és népsűrűség ki- és bekapcsolása |
 | Felső sáv | Nyelv (EN / DE / HU), minőség (Normál / Magas), hang (alapból ki), módszertan |
 
+## Döntési mód
+
+A B mód a nézőt egy válsághelyzet egyik felének helyzetébe állítja. A felső sávban válts **Döntési módra**, válassz oldalt, és minden döntési pontnál dönts, amíg a szimuláció áll. A cél annak megmutatása, mennyire kicsi a mozgástér, és mennyibe kerül minden lépés, nem a győzelem. Nincs pontszám, győztes vagy ranglista.
+
+![A döntési ablak a téves riasztás válsághelyzetben](docs/screens/decision-dialog.png)
+
+**Válsághelyzetek és oldalak** (csak valós államok; a Valós / Vegyes szűrő itt nem érvényes):
+
+| Válsághelyzet | Oldalak |
+| --- | --- |
+| Téves riasztás | Egyesült Államok / Oroszország |
+| India–Pakisztán | India / Pakisztán |
+| Tajvani-szoros | Egyesült Államok / Kína |
+| NATO–Oroszország | NATO (Egyesült Államok) / Oroszország |
+
+**Eszkalációs létra.** Mindenhol ugyanaz a hat szint érvényes: várakozás, készültség emelése, figyelmeztető robbantás, korlátozott csapás (egy–három általad választott katonai helyszín), kiterjesztett csapás (katonai helyszínek széles köre) és teljes csapás. Hogy mely szintek érhetők el, azt a készültségi szint (DEFCON), az határozza meg, hogy az oldaladat érte-e már csapás, és hogy hány robbanófej maradt. A teljes csapás az A módú megfelelő forgatókönyv terve szerint zajlik, és városokat is ér; városokat soha nem te jelölsz ki. A megerősítés előtt az ablak kimondja, hány várost érint, és mennyi a becsült halottszám.
+
+**Időkorlát.** Minden döntéshez tartozik egy visszaszámláló (45–90 másodperc). Ha lejár, az alapértelmezett lépés a várakozás, és az ablak ezt előre jelzi. A számláló megáll, amíg a böngészőlap rejtve van. A **Nincs időkorlát** beállítás kikapcsolja a visszaszámlálót.
+
+![Célpontok választása a hatássugarak és a becsült halottak előnézetével](docs/screens/decision-targets.png)
+
+Korlátozott csapásnál a térképen megjelölt katonai helyszínekre kattintasz, célpontonként fegyvert, robbanóerőt és robbanási módot választasz, és a megerősítés előtt látod a hatásgyűrűket és egy egyetlen robbanásra szóló becslést. Az ellenfél egyszerű, illusztratív doktrínaszabályokat követ magolt véletlennel; ugyanaz a válsághelyzet, oldal és döntéssor mindig ugyanazt a játékot adja. Ez nem előrejelzés.
+
+**Áttekintés.** A végén az áttekintő panel felsorolja az összes döntési pontot, a te választásodat és a rá adott választ, a végső számokat és a teljes játék tekerhető idővonalát. Összeveti az eredményt azzal az úttal, amikor minden döntési pontnál várakozol (szöveges összevetés, nem értékelés), és hivatkozik a megfelelő forgatókönyvezett szcenárióra.
+
+![Az áttekintő panel egy játék végén](docs/screens/decision-review.png)
+
+![A döntési mód rövid végigjátszása](docs/screens/decision_playthrough.gif)
+
+**Vezérlés a döntési módban**
+
+| Bemenet | Hatás |
+| --- | --- |
+| Módváltó (felső sáv) | Lejátszás / Döntési mód |
+| Válsághelyzet-panel | Válsághelyzet, oldal és szükség esetén *Nincs időkorlát* |
+| Döntési ablak | Szint választása; `Megerősítés` vagy `Vissza` |
+| Megjelölt helyszínek a térképen | Kattintással célpont hozzáadása vagy eltávolítása (legfeljebb három) |
+| Áttekintő panel | Az idővonal tekerése, a forgatókönyvezett szcenárió megnézése, újrajátszás vagy vissza a válsághelyzetekhez |
+| `Esc` | A nyitó figyelmeztetés bezárása |
+
 ## Képernyőképek
 
 | | |
@@ -80,7 +120,7 @@ A teljes szöveg az alkalmazásban olvasható (Módszertan). Röviden:
 ## Ütemterv
 
 1. A mód: filmszerű lejátszás (kész)
-2. B mód: interaktív parancsnoki mód (célpontválasztás, szabályalapú ellenfél)
+2. B mód: döntési mód (válsághelyzetek, katonai célpontok választása, szabályalapú ellenfél, áttekintés) (kész)
 3. 3D-s földgömb nézet
 4. Forgatókönyv-szerkesztő és megosztható hivatkozások
 
