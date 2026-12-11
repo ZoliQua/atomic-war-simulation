@@ -60,6 +60,8 @@ export interface Audio {
   thump(yieldKt: number): void;
   /** DEFCON level changed during forward playback. */
   alert(level: number): void;
+  /** One soft tone: a decision point has opened (Decision mode). */
+  cue(): void;
   destroy(): void;
 }
 
@@ -178,6 +180,16 @@ export function createAudio(initial: boolean): Audio {
         o.start(t0);
         o.stop(t0 + 0.25);
       }
+    },
+    cue() {
+      if (!enabled || !ctx || !master || ctx.state !== 'running') return;
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = 392;
+      const g = envelope(ctx, 0.12, 0.04, 0.9);
+      o.connect(g).connect(master);
+      o.start();
+      o.stop(ctx.currentTime + 1);
     },
     destroy() {
       window.removeEventListener('pointerdown', gesture, true);

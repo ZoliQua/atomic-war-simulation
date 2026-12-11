@@ -64,6 +64,8 @@ export interface StatsPanel {
   update(s: SimState, casualtiesReady: boolean, now: number): void;
   /** Advances the easing (call every animation frame; returns immediately when nothing moves). */
   tick(now: number): void;
+  /** Small "updating" marker for a quiet same-timeline refresh (Decision mode) instead of the map overlay. */
+  setUpdating(on: boolean): void;
   relabel(): void;
 }
 
@@ -71,6 +73,8 @@ export interface StatsPanel {
 export function createStatsPanel(): StatsPanel {
   const heading = h('h2', 'pn-heading');
   const note = h('p', 'st-note');
+  const updating = h('span', 'st-updating', { role: 'status' });
+  updating.hidden = true;
   const list = h('dl', 'st-list');
   const counters: Counter[] = [];
   const add = (key: string, fmt: Fmt, casualty: boolean, cls = '') => {
@@ -85,7 +89,7 @@ export function createStatsPanel(): StatsPanel {
   add('stats.deaths', fmtPeople, true, 'is-grave');
   add('stats.injured', fmtPeople, true);
   add('stats.affected', fmtPeople, true);
-  const el = h('section', 'pn-section st', {}, [heading, list, note]);
+  const el = h('section', 'pn-section st', {}, [h('div', 'st-head', {}, [heading, updating]), list, note]);
 
   let ready = false;
   let animating = false;
@@ -118,6 +122,7 @@ export function createStatsPanel(): StatsPanel {
   function relabel(): void {
     heading.textContent = t('panel.liveData');
     note.textContent = t('panel.estimates');
+    updating.textContent = t('stats.updating');
     for (const c of counters) {
       c.label.textContent = t(c.key);
       c.shown = Number.NaN;
@@ -158,6 +163,9 @@ export function createStatsPanel(): StatsPanel {
     },
     tick(now) {
       if (animating) paint(now);
+    },
+    setUpdating(on) {
+      updating.hidden = !on;
     },
     relabel,
   };

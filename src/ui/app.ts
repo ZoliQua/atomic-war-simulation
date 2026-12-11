@@ -27,6 +27,7 @@ import { createArsenalPanel, createStatsPanel } from './statsPanel';
 import { createPlaybackGate, createSplash, shouldShowSplash } from './splash';
 import { createTimelineBar } from './timelineBar';
 import { loadMode, saveMode, type AppMode } from './modeSwitch';
+import { mountDecisionMode } from './decision/decisionMode';
 import { createTopBar, type Quality } from './topBar';
 
 /**
@@ -43,7 +44,8 @@ export type CasualtySource = (
 export interface ShowScenarioOptions {
   /**
    * Keep the current player (same `Player` object: its `t`, speed and limit; duration updated) and the camera
-   * takeover state, instead of a fresh player at t = 0.
+   * takeover state, instead of a fresh player at t = 0. Such a same-timeline refresh is quiet: no computing overlay
+   * over the map and no counter reset; the stats panel shows that it is updating.
    */
   keepT?: boolean;
   /** Start playback (through the dialog gate) once casualties are in. Default true. */
@@ -218,13 +220,6 @@ export function startApp(root: HTMLElement): AppHandle {
     if (left.firstElementChild !== next || left.childElementCount !== 1) left.replaceChildren(next);
     left.scrollTop = 0;
   };
-  // Decision mode placeholder until a controller supplies its own panel (Task 13).
-  const decisionHeading = h('h2', 'pn-heading');
-  const decisionPlaceholder = h('div', 'decision-panel', {}, [h('section', 'pn-section', {}, [decisionHeading])]);
-  const relabelPlaceholder = () => {
-    decisionHeading.textContent = t('mode.heading');
-  };
-  relabelPlaceholder();
   const right = h('aside', 'panel panel-right', {}, [stats.el, eventLog.el]);
   const mapEl = h('div', 'map');
   const ovText = h('div', 'ov-text');
@@ -232,7 +227,7 @@ export function startApp(root: HTMLElement): AppHandle {
   const ovRetry = h('button', 'ov-retry', { type: 'button' });
   ovRetry.hidden = true;
   ovRetry.addEventListener('click', () => {
-    if (lastShow) present(lastShow.scenario, lastShow.opts, lastShow.autoplay).catch((err: unknown) => console.error(err));
+    if (lastShow) present(lastShow.scenario, lastShow.opts, lastShow.autoplay, true).catch((err: unknown) => console.error(err));
   });
   const overlay = h('div', 'overlay', { role: 'status', 'aria-live': 'polite' }, [
     h('div', 'ov-box', {}, [ovText, h('div', 'ov-bar', {}, [ovFill]), ovRetry]),
@@ -425,7 +420,6 @@ export function startApp(root: HTMLElement): AppHandle {
     captions.relabel();
     popup.relabel();
     follow.relabel();
-    relabelPlaceholder();
     paintOverlay();
     if (rebuildBase(true)) pushLayers();
   });
@@ -451,13 +445,18 @@ export function startApp(root: HTMLElement): AppHandle {
     return present(scenario, opts, () => opts.autoplay !== false);
   }
 
-  async function present(scenario: Scenario, opts: ShowScenarioOptions, autoplay: () => boolean): Promise<void> {
+  /**
+   * Shows `scenario`. A `retry` of the scenario already on screen keeps its player (so a controller holding that
+   * player keeps driving it) but is not quiet unless the original load was.
+   */
+  async function present(scenario: Scenario, opts: ShowScenarioOptions, autoplay: () => boolean, retry = false): Promise<void> {
     lastShow = { scenario, opts, autoplay };
     const token = ++loadToken;
     run?.cancel();
     run = null;
     const prev = cur;
-    const keep = opts.keepT === true && prev !== null;
+    const quiet = opts.keepT === true && prev !== null;
+    const keep = quiet || (retry && prev !== null && prev.scenario === scenario);
     prev?.unbind();
 
     resetSimLayerCaches();
@@ -497,7 +496,9 @@ export function startApp(root: HTMLElement): AppHandle {
     if (rebuildBase(true)) pushLayers();
     popup.close();
     captions.reset();
-    stats.reset();
+    // A quiet refresh keeps the counters where they are; casualty counters wait ("—") for the new result.
+    if (!quiet) stats.reset();
+    stats.setUpdating(quiet);
     arsenal.setScenario(scenario);
     eventLog.setScenario(Date.parse(scenario.startUtc));
     scenarioPanel.setLoaded(getScenario(scenario.id) === scenario ? scenario.id : null);
@@ -508,11 +509,11 @@ export function startApp(root: HTMLElement): AppHandle {
     prevSeekSeq = player.seekSeq;
     timeline.setScenario(player, scenario.durationSec, x.warheads.map((w) => w.detT), (tt) => nextEventTime(x, tt));
     timeline.setEnabled(false);
-    setStatus({ casualties: { kind: 'computing', f: 0 } });
+    setStatus({ casualties: { kind: 'computing', f: 0, quiet } });
     dirty = true;
 
     const source = opts.casualties(x, (f) => {
-      if (token === loadToken) setStatus({ casualties: { kind: 'computing', f } });
+      if (token === loadToken) setStatus({ casualties: { kind: 'computing', f, quiet } });
     });
     const promise = 'promise' in source ? source.promise : source;
     if ('cancel' in source) run = source;
@@ -522,6 +523,7 @@ export function startApp(root: HTMLElement): AppHandle {
     } catch (err) {
       if (token !== loadToken) return; // superseded by a newer load
       run = null;
+      stats.setUpdating(false);
       // Not marked as loaded any more, so clicking it in the panel (or Retry in the overlay) loads it again.
       scenarioPanel.setLoaded(null);
       setStatus({ casualties: { kind: 'failed' } });
@@ -530,10 +532,20 @@ export function startApp(root: HTMLElement): AppHandle {
     if (token !== loadToken) return;
     run = null;
     loaded.casualties = result;
+    stats.setUpdating(false);
     setStatus({ casualties: { kind: 'ok' } });
-    timeline.setEnabled(true);
+    syncTimeline();
     dirty = true;
     if (autoplay()) gate.requestPlay();
+  }
+
+  /**
+   * The timeline (and its keyboard shortcuts) works once casualties are in, except for a Mode A scenario left on
+   * screen in Decision mode: that one stays paused and inert until a crisis replaces it.
+   */
+  function syncTimeline(): void {
+    const idleBehindDecision = mode === 'decision' && cur !== null && getScenario(cur.scenario.id) === cur.scenario;
+    timeline.setEnabled(status.casualties.kind === 'ok' && !idleBehindDecision);
   }
 
   function setMode(m: AppMode): void {
@@ -542,17 +554,18 @@ export function startApp(root: HTMLElement): AppHandle {
     saveMode(m);
     topBar.relabel();
     if (m === 'decision') {
+      // The Decision controller (a mode listener) supplies the left panel.
       cur?.player.pause();
-      setLeftPanel(decisionPlaceholder);
+      syncTimeline();
     } else {
       setLeftPanel(null);
       // Back to Mode A: show its last registry scenario again if something else (a Decision run) replaced it.
       const id = playbackId ?? cur?.scenario.id;
       if (id && cur?.scenario !== getScenario(id)) loadScenario(id).catch((err: unknown) => console.error(err));
+      else syncTimeline();
     }
     for (const cb of [...modeListeners]) cb(m, handle);
   }
-  if (mode === 'decision') setLeftPanel(decisionPlaceholder);
 
   const handle: AppHandle = {
     loadScenario,
@@ -587,6 +600,7 @@ export function startApp(root: HTMLElement): AppHandle {
       };
     },
     destroy() {
+      decisionMode.destroy();
       cancelAnimationFrame(raf);
       run?.cancel();
       cur?.unbind();
@@ -604,6 +618,11 @@ export function startApp(root: HTMLElement): AppHandle {
       layerProviders.length = 0;
     },
   };
+  const decisionMode = mountDecisionMode(handle, { host: stage, cue: () => audio.cue() });
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has('dev')) {
+    // DEV-only `?dev` handle for manual checks in the browser console (never in a production build).
+    (globalThis as { __aws?: unknown }).__aws = { app: handle, decision: decisionMode.controller };
+  }
   return handle;
 }
 
