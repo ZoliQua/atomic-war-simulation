@@ -191,6 +191,7 @@ export function playGame(c: Crisis, sideId: string, decisions: Decision[]): Game
     const mine = launch(pid, strikeLaunches(player, d.level, t, picks));
     log('player', player, d.level, t, mine.length);
     if (d.level === 1) setDefcon((defcon - 1) as Defcon, t);
+    if (d.level >= 2 && mine.length > 0) setDefcon(1, t); // any nuclear launch moves to DEFCON 1
 
     // ---- adversary
     const rnd = mulberry32(decisionSeed(c.seed, decisions.slice(0, i + 1)));
@@ -210,10 +211,8 @@ export function playGame(c: Crisis, sideId: string, decisions: Decision[]): Game
     log('adversary', enemy, level, tAdv, theirs.length);
     adversaryLevels.push(level);
     enemyLaunchedTotal += theirs.length;
-    if (level >= 3 && theirs.length > 0) {
-      struck = true;
-      setDefcon(1, tAdv);
-    }
+    if (level >= 2 && theirs.length > 0) setDefcon(1, tAdv); // any nuclear launch, a demonstration shot included
+    if (level >= 3 && theirs.length > 0) struck = true;
 
     // ---- next point
     const fullAnswered = enemyFullAnswerDue;

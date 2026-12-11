@@ -138,6 +138,26 @@ describe('playGame', () => {
     expect(run.scenario.events.some((e) => e.kind === 'defcon' && e.level === 1)).toBe(true);
   });
 
+  it('a player nuclear launch sets DEFCON 1 at launch time', () => {
+    const c = makeCrisis({ defcon: 3, adversary: { nuclearThreshold: 4 } });
+    const run = playGame(c, 'india', [{ level: 3, picks: [pick('sargodha')] }]);
+    expect(run.adversaryLevels).toEqual([1]);
+    const dc = run.scenario.events.filter((e) => e.kind === 'defcon');
+    expect(dc.filter((e) => e.kind === 'defcon' && e.level === 1).map((e) => e.t)).toEqual([600]);
+    expect(run.pending!.levels).toContain(4);
+    expect(run.pending!.levels).toContain(5);
+    expect(run.pending!.levels).not.toContain(1);
+  });
+
+  it('an adversary demonstration shot sets DEFCON 1 once, without striking the player', () => {
+    const c = makeCrisis({ adversary: { deescalation: 0, initiative: 1 } });
+    const run = playGame(c, 'india', [HOLD, HOLD]);
+    expect(run.adversaryLevels).toEqual([1, 2]);
+    const ones = run.scenario.events.filter((e) => e.kind === 'defcon' && e.level === 1);
+    expect(ones.map((e) => e.t)).toEqual([600 + 1800 + 300]);
+    expect(run.pending!.levels).toEqual([0, 2, 3, 4, 5]);
+  });
+
   it('events are sorted by t and the duration covers the last detonation', () => {
     const c = makeCrisis({ defcon: 2 });
     const run = playGame(c, 'india', [{ level: 5 }]);
