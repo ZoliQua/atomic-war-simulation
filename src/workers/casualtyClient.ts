@@ -66,6 +66,7 @@ export function runCasualtiesInWorker(
       for (const cb of listeners) cb(m.f);
       return;
     }
+    if (m.type === 'estimate') return;
     if (m.type === 'error') return finish({ error: new Error(m.message) });
     if (m.result.impacts.length !== x.warheads.length) {
       return finish({ error: new Error(`casualty result has ${m.result.impacts.length} impacts for ${x.warheads.length} warheads`) });
@@ -76,7 +77,7 @@ export function runCasualtiesInWorker(
   worker.onmessageerror = () => finish({ error: new Error('casualty worker message error') });
 
   arm();
-  worker.postMessage({ type: 'run', expanded: x } satisfies CasualtyRequest);
+  worker.postMessage({ type: 'run', id: 0, expanded: x } satisfies CasualtyRequest);
   return {
     promise,
     onProgress: (cb) => {

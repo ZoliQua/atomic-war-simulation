@@ -60,6 +60,18 @@ describe('computeCasualties', () => {
     expect(fs[fs.length - 1]).toBe(1);
   });
 
+  it('a passed tileCache gives the same result as none, and is filled', async () => {
+    const city = uniformCityTile(19.04, 47.5, 100, 5);
+    const x = xManyAt([19.04, 47.5], 5, 100, 'surface');
+    const plain = await computeCasualties(x, memoryTileProvider(city.tiles));
+    const cache = new Map<string, PopTile | null>();
+    const first = await computeCasualties(x, memoryTileProvider(city.tiles), undefined, cache);
+    expect(cache.size).toBeGreaterThan(0);
+    const warm = await computeCasualties(x, memoryTileProvider(city.tiles), undefined, cache);
+    expect(first).toEqual(plain);
+    expect(warm).toEqual(plain);
+  });
+
   // Benchmark: AWS_BENCH=1 npx vitest run tests/sim/casualtyEngine.test.ts -t stress --silent=false
   // (AWS_BENCH=gc node --expose-gc node_modules/.bin/vitest ... also samples the live set after forced GC)
   it.skipIf(!process.env.AWS_BENCH)('stress: 4000 warheads over populated tiles', async () => {

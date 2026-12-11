@@ -120,11 +120,12 @@ export async function computeCasualties(
   x: ExpandedScenario,
   provider: PopTileProvider,
   onProgress?: (f: number) => void,
+  tileCache: Map<string, PopTile | null> = new Map(),
 ): Promise<CasualtyResult> {
   const ws = x.warheads;
   const n = ws.length;
   const store = new CellStore();
-  const tiles = new Map<string, PopTile | null>();
+  const tiles = tileCache; // decoded tiles; a caller may keep it across runs
   const getTile = async (key: string): Promise<PopTile | null> => {
     if (!provider.has(key)) return null;
     if (!tiles.has(key)) tiles.set(key, await provider.get(key));

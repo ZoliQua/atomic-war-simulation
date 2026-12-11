@@ -36,7 +36,7 @@ describe('runCasualtiesInWorker', () => {
     const { w, run } = start();
     const fs: number[] = [];
     run.onProgress((f) => fs.push(f));
-    expect(w.posted).toEqual([{ type: 'run', expanded: x }]);
+    expect(w.posted).toEqual([{ type: 'run', id: 0, expanded: x }]);
     w.emit({ type: 'progress', f: 0.5 });
     w.emit({ type: 'done', result: result(2) });
     await expect(run.promise).resolves.toEqual(result(2));
