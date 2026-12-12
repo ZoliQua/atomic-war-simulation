@@ -705,9 +705,17 @@ button:focus-visible,
   background: rgba(64, 200, 255, 0.08);
 }
 
-/* Globe: a faint atmosphere glow behind the sphere (CSS only, centred on the map) */
+/* Globe: deep space around the sphere and a thin atmosphere glow at its outline (--globe-r is set from the view) */
 .stage.is-globe .map {
-  background: radial-gradient(circle at 50% 50%, rgba(30, 90, 150, 0.14) 0%, #020409 62%);
+  --globe-r: 300px;
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(70, 160, 235, 0.22) calc(var(--globe-r) * 0.97),
+      rgba(50, 130, 210, 0.1) calc(var(--globe-r) * 1.03),
+      rgba(2, 4, 9, 0) calc(var(--globe-r) * 1.14)
+    ),
+    #020409;
 }
 
 .perf {

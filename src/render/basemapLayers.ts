@@ -11,6 +11,8 @@ type Path = DeckPosition[];
 /** Basemap palette (spec §8.6). Alpha is 0–255. */
 export const BASEMAP_COLORS = {
   ocean: [4, 7, 13, 255] as RGBA, // #04070d, also the canvas background
+  /** Globe ocean: a shade lighter than the space around the sphere, so the globe's edge reads. */
+  oceanGlobe: [8, 15, 27, 255] as RGBA, // #080f1b
   land: [10, 18, 29, 255] as RGBA, // #0a121d
   border: [64, 200, 255, 89] as RGBA, // rgba(64,200,255,0.35)
   coast: [90, 220, 255, 140] as RGBA, // rgba(90,220,255,0.55)
@@ -251,7 +253,7 @@ export function buildBasemapLayers(b: Basemap, cities: City[], opts: BasemapOpti
       id: 'ocean',
       data: globe ? OCEAN_GLOBE : OCEAN_QUAD,
       getPolygon: (p) => p,
-      getFillColor: BASEMAP_COLORS.ocean,
+      getFillColor: globe ? BASEMAP_COLORS.oceanGlobe : BASEMAP_COLORS.ocean,
       pickable: false,
     }),
     new PathLayer<Path>({

@@ -7,6 +7,7 @@ import { basemapLodKey, buildBasemapLayers, loadMapFonts } from '../render/basem
 import { CameraDirector } from '../render/camera';
 import { createDeck } from '../render/deck';
 import { onNearSide } from '../render/globe';
+import { destination } from '../sim/geo';
 import { createFx, detonationFx } from '../render/fx';
 import { buildSimLayers, newDetonationYieldKt, resetSimLayerCaches, type SimLayerOptions } from '../render/simLayers';
 import { blocTint, getScenario, SCENARIOS } from '../scenarios';
@@ -31,6 +32,9 @@ import { createTimelineBar } from './timelineBar';
 import { loadMode, saveMode, type AppMode } from './modeSwitch';
 import { mountDecisionMode } from './decision/decisionMode';
 import { createTopBar, type Quality } from './topBar';
+
+/** A quarter of the Earth's circumference (km): the point 90° from the view centre lies near the globe's outline. */
+const QUARTER_EARTH_KM = (Math.PI * 6371.0088) / 2;
 
 /**
  * Where a scenario's casualties come from. Called once per `showScenario`; `onProgress` receives 0..1.
@@ -244,6 +248,7 @@ export function startApp(root: HTMLElement): AppHandle {
     writeProjection(p);
     map.setProjection(p);
     stage.classList.toggle('is-globe', p === 'globe');
+    requestAnimationFrame(paintGlobeRadius);
     if (rebuildBase(true)) pushLayers();
     dirty = true;
   });
@@ -350,9 +355,29 @@ export function startApp(root: HTMLElement): AppHandle {
     base = buildBasemapLayers(basemap, cities, { zoom, locale: getLocale(), showLabels: layers.labels, showDensity: layers.density, bloc: cur?.bloc, globe: projection === 'globe' });
     return true;
   };
+  /** Globe: the sphere's on-screen radius as a CSS variable, for the atmosphere glow drawn behind it. */
+  const paintGlobeRadius = (): void => {
+    if (projection !== 'globe') return;
+    // Built from the current view state: deck's own viewports still describe the last rendered frame here.
+    const view = map.deck.getViews()[0];
+    const vs = map.getViewState();
+    if (!view || mapEl.clientWidth === 0) return;
+    const vp = view.makeViewport({ width: mapEl.clientWidth, height: mapEl.clientHeight, viewState: { ...vs } as never });
+    if (!vp) return;
+    // The outline is where points along one bearing reach their largest screen distance from the centre.
+    const center: [number, number] = [vs.longitude, vs.latitude];
+    const c = vp.project(center);
+    let r = 0;
+    for (let deg = 40; deg <= 90; deg += 1) {
+      const e = vp.project(destination(center, 90, (QUARTER_EARTH_KM * deg) / 90));
+      r = Math.max(r, Math.hypot(e[0]! - c[0]!, e[1]! - c[1]!));
+    }
+    mapEl.style.setProperty('--globe-r', `${Math.round(r)}px`);
+  };
   map.onViewStateChange(() => {
     if (rebuildBase(false)) pushLayers();
     popup.reposition();
+    paintGlobeRadius();
   });
   Promise.all([loadBasemap(), loadCities(), loadMapFonts()])
     .then(([b, c]) => {
@@ -362,6 +387,7 @@ export function startApp(root: HTMLElement): AppHandle {
       rebuildBase(true);
       pushLayers();
       setStatus({ basemap: 'ok' });
+      requestAnimationFrame(paintGlobeRadius);
     })
     .catch((err: unknown) => {
       console.error(err);
