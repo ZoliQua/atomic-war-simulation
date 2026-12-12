@@ -6,7 +6,7 @@
 
 ![A globális csapásváltás forgatókönyv három órával a kezdet után: rakétapályák, detonációk, élő számlálók és eseménynapló](docs/screens/global-exchange-peak.png)
 
-**Állapot:** az A mód (forgatókönyvezett lejátszás) elkészült: hét forgatókönyv, a teljes felület három nyelven, a módszertani ablak és opcionális hang. A B mód (döntési mód, interaktív) is elkészült: négy válsághelyzet szabályalapú ellenféllel és egy áttekintés a végén. A 3D-s földgömb tervben van (lásd az [ütemtervet](#ütemterv)). Háttér: a [tervdokumentum](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) és a [megvalósítási terv](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md) (angol).
+**Állapot:** az A mód (forgatókönyvezett lejátszás) elkészült: hét forgatókönyv, a teljes felület három nyelven, a módszertani ablak és opcionális hang. A B mód (döntési mód, interaktív) is elkészült: négy válsághelyzet szabályalapú ellenféllel és egy áttekintés a végén. A 3D-s földgömb nézet is elkészült: a térkép fölötti Térkép / Földgömb kapcsolóval ugyanaz a szimuláció gömbön is látható, a ballisztikus rakéták a felszín fölötti íven repülnek. Háttér: a [tervdokumentum](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) és a [megvalósítási terv](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md) (angol).
 
 **Kulcsszavak:** atomháború · szimuláció · nukleáris hatások · adatvizualizáció · világtérkép · deck.gl · WebGL · térinformatika · népességadatok · GHSL · Natural Earth · TypeScript · Vite · i18n
 
@@ -87,6 +87,12 @@ Korlátozott csapásnál a térképen megjelölt katonai helyszínekre kattintas
 | Áttekintő panel | Az idővonal tekerése, a forgatókönyvezett szcenárió megnézése, a válság újrafuttatása vagy vissza a válsághelyzetekhez |
 | `Esc` | A nyitó figyelmeztetés bezárása |
 
+## Földgömb nézet
+
+A térkép bal felső sarkában lévő Térkép / Földgömb kapcsolóval ugyanaz a szimuláció 3D-s földgömbön is látható, mindkét módban. A távolságok és a főkörön haladó útvonalak valós arányukban látszanak, a ballisztikus rakéták a felszín fölötti íven repülnek (a magasságok szemléltetők). A program megjegyzi a választást.
+
+![NATO–Oroszország a földgömbön: a rakéták az Északi-sarkvidék fölött repülnek Észak-Amerika felé](docs/screens/globe.png)
+
 ## Képernyőképek
 
 | | |
@@ -121,7 +127,7 @@ A teljes szöveg az alkalmazásban olvasható (Módszertan). Röviden:
 
 1. A mód: filmszerű lejátszás (kész)
 2. B mód: döntési mód (válsághelyzetek, katonai célpontok választása, szabályalapú ellenfél, áttekintés) (kész)
-3. 3D-s földgömb nézet
+3. 3D-s földgömb nézet (kész)
 4. Forgatókönyv-szerkesztő és megosztható hivatkozások
 
 ## Adatok és források

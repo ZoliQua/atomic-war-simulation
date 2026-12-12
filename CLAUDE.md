@@ -9,7 +9,7 @@ Browser-based, cinematic nuclear war simulation (Mode A: scripted playback). It 
 - Design (Hungarian, source of truth for intent): `docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md`
 - Implementation plan (English, task-by-task): `docs/superpowers/plans/2026-12-06-atomic-war-simulation.md`
 - Mode B (interactive Decision mode) is implemented; spec: `docs/superpowers/specs/2026-12-10-mode-b-decision-design.md` (Hungarian).
-- Future phases: 3D globe view. Do not build it unless asked, but do not block it either.
+- 3D globe view is implemented (deck.gl `_GlobeView`, Map / Globe switch over the map, saved in `localStorage`). Next phase on the roadmap: scenario editor and shareable links.
 
 ## Commands
 
@@ -26,7 +26,7 @@ npm run build       # tsc --noEmit && vite build
 - `src/sim/`: pure, deterministic core. `computeState(expanded, casualties, t)` must give identical output whether `t` is reached by playback or by seeking. No DOM, no randomness except the seeded `mulberry32`.
 - `src/sim/params.ts`: every model constant, each with a source comment. Change a constant there, never inline.
 - `src/sim/casualtyEngine.ts` runs in `src/workers/casualty.worker.ts`. It precomputes per-detonation impacts once per scenario; the timeline sums them by time.
-- `src/render/`: deck.gl only (no MapLibre). Keep layers projection-agnostic so they carry over to `GlobeView` later.
+- `src/render/`: deck.gl only (no MapLibre). Layers must work in both projections. `src/render/globe.ts` holds the globe helpers: `GLOBE_EXTENSIONS` (far-side culling for layers drawn with `depthCompare: 'always'`; attach it to every top-level layer, and merge `GLOBE_HORIZON_INJECT` with `mergeInject` in layers that replace `shaders.inject`), lofted trajectories (`loftedPath`, `altitudeAt`, drawing-only altitudes) and `onNearSide` for screen-space UI (popup, picking).
 - `src/ui/`: vanilla TypeScript DOM; `src/i18n/`: EN (default) / DE / HU dictionaries.
 - `src/scenarios/`: one file per scenario (`india-pakistan`, `nato-russia`, `false-alarm`, `taiwan-strait`, `global-exchange` real; `north-pact-2040`, `fractured-world-2047` fictional), registered in `index.ts` (`SCENARIOS`, `DEFAULT_SCENARIO_ID = 'india-pakistan'`, filter helpers). Real-world arsenal numbers are in `arsenals.ts` (FAS 2025, rounded), named places in `places.ts`.
 - `src/scenarios/build.ts`: shared helpers for writing scenarios: `L` (EN/DE/HU text), `H`, `wave()` (expands strike waves into one launch event per warhead), `city()`/`field()`, `count()`, `ballistic()`/`nearest()` and the `SRBM_MAX_KM`/`ICBM_MIN_KM` range classes. Use them instead of hand-writing events.

@@ -6,7 +6,7 @@
 
 ![Das Szenario Globaler Schlagabtausch drei Stunden nach Beginn: Raketenbahnen, Detonationen, Live-Zähler und Ereignisprotokoll](docs/screens/global-exchange-peak.png)
 
-**Status:** Modus A (geskriptete Wiedergabe) ist umgesetzt: sieben Szenarien, die vollständige Oberfläche in drei Sprachen, das Methodik-Fenster und optionaler Ton. Auch Modus B (Entscheidungsmodus, interaktiv) ist umgesetzt: vier Krisen mit regelbasiertem Gegner und eine Auswertung am Ende. Ein 3D-Globus ist geplant (siehe [Fahrplan](#fahrplan)). Hintergrund: der [Entwurf](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) (ungarisch) und der [Umsetzungsplan](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md) (englisch).
+**Status:** Modus A (geskriptete Wiedergabe) ist umgesetzt: sieben Szenarien, die vollständige Oberfläche in drei Sprachen, das Methodik-Fenster und optionaler Ton. Auch Modus B (Entscheidungsmodus, interaktiv) ist umgesetzt: vier Krisen mit regelbasiertem Gegner und eine Auswertung am Ende. Auch eine 3D-Globus-Ansicht ist umgesetzt: Ein Umschalter Karte / Globus über der Karte zeigt dieselbe Simulation auf einer Kugel, ballistische Raketen fliegen dort auf Bögen über der Oberfläche. Hintergrund: der [Entwurf](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) (ungarisch) und der [Umsetzungsplan](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md) (englisch).
 
 **Schlagwörter:** Atomkrieg · Simulation · Kernwaffenwirkung · Datenvisualisierung · Weltkarte · deck.gl · WebGL · Geodaten · Bevölkerungsdaten · GHSL · Natural Earth · TypeScript · Vite · i18n
 
@@ -87,6 +87,12 @@ Für einen begrenzten Schlag klicken Sie markierte militärische Orte auf der Ka
 | Auswertungsfenster | Zeitleiste spulen, geskriptetes Szenario ansehen, die Krise erneut durchlaufen oder zu den Krisen zurück |
 | `Esc` | Eingangshinweis schließen |
 
+## Globus-Ansicht
+
+Der Umschalter Karte / Globus oben links auf der Karte zeigt dieselbe Simulation auf einem 3D-Globus, in beiden Modi. Entfernungen und Großkreisrouten erscheinen unverzerrt, ballistische Raketen fliegen auf Bögen über der Oberfläche (die Höhen sind veranschaulichend). Die Wahl wird gespeichert.
+
+![NATO–Russland auf dem Globus: Raketen überqueren die Arktis in Richtung Nordamerika](docs/screens/globe.png)
+
 ## Screenshots
 
 | | |
@@ -121,7 +127,7 @@ Der vollständige Text steht in der App (Methodik). Kurz gefasst:
 
 1. Modus A: filmische Wiedergabe (umgesetzt)
 2. Modus B: Entscheidungsmodus (Krisen, Auswahl militärischer Ziele, regelbasierter Gegner, Auswertung) (umgesetzt)
-3. 3D-Globus-Ansicht
+3. 3D-Globus-Ansicht (umgesetzt)
 4. Szenario-Editor und teilbare Links
 
 ## Daten und Quellen

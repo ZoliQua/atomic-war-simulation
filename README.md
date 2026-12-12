@@ -6,7 +6,7 @@
 
 ![The global exchange scenario three hours in: missile trajectories, detonations, live counters and the event log](docs/screens/global-exchange-peak.png)
 
-**Status:** Mode A (scripted playback) is implemented: seven scenarios, the full interface in three languages, the methodology panel and optional audio. Mode B (Decision mode, interactive) is implemented too: four crises with a rule-based adversary and a review at the end. A 3D globe is planned (see the [roadmap](#roadmap)). Background: the [design](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) (Hungarian) and the [implementation plan](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md).
+**Status:** Mode A (scripted playback) is implemented: seven scenarios, the full interface in three languages, the methodology panel and optional audio. Mode B (Decision mode, interactive) is implemented too: four crises with a rule-based adversary and a review at the end. A 3D globe view is implemented as well: a Map / Globe switch over the map shows the same simulation on a sphere, with ballistic missiles drawn on arcs above the surface. Background: the [design](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) (Hungarian) and the [implementation plan](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md).
 
 **Keywords:** nuclear war · simulation · nuclear effects · data visualization · world map · deck.gl · WebGL · geospatial · population data · GHSL · Natural Earth · TypeScript · Vite · i18n
 
@@ -87,6 +87,12 @@ For a limited strike you click marked military sites on the map, pick a weapon, 
 | Review panel | Scrub the timeline, watch the scripted scenario, run the crisis again or go back to the crises |
 | `Esc` | Close the opening notice |
 
+## Globe view
+
+The Map / Globe switch in the top-left corner of the map shows the same simulation on a 3D globe, in both modes. Distances and great-circle routes read as they are, and ballistic missiles are drawn on arcs above the surface (the heights are illustrative). The choice is remembered.
+
+![NATO–Russia on the globe: missiles cross the Arctic toward North America](docs/screens/globe.png)
+
 ## Screenshots
 
 | | |
@@ -121,7 +127,7 @@ The full text is in the app (Methodology). In brief:
 
 1. Mode A: cinematic playback (implemented)
 2. Mode B: Decision mode (crises, choose military targets, rule-based adversary, review) (implemented)
-3. 3D globe view
+3. 3D globe view (implemented)
 4. Scenario editor and shareable links
 
 ## Data and attribution
