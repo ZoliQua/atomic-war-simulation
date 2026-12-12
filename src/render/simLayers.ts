@@ -6,6 +6,7 @@ import { plumeLengthKm, plumePolygon, windBearingDeg, type FalloutBand } from '.
 import { destination, unwrapPath, type LngLat } from '../sim/geo';
 import { FALLOUT_WIDTH_RATIO, FALLOUT_WIND_KMH } from '../sim/params';
 import type { SimState, Warhead } from '../sim/types';
+import { altitudeAt, GLOBE_EXTENSIONS, GLOBE_HORIZON_INJECT, loftedPath, mergeInject } from './globe';
 
 type RGB = [number, number, number];
 type RGBA = [number, number, number, number];
@@ -15,6 +16,8 @@ export interface SimLayerOptions {
   show: { trajectories: boolean; rings: boolean; fallout: boolean };
   actorColors: Record<string, RGB>;
   windOverrideDeg?: number;
+  /** Globe projection: trajectories are lofted (apogee) and far-side fragments are culled. */
+  globe?: boolean;
 }
 
 /** Trail length as a fraction of the flight time. */
@@ -111,7 +114,9 @@ class WarheadTrailsLayer<D = Warhead> extends TripsLayer<D, { getTrail: (d: D) =
   getShaders() {
     const shaders = super.getShaders();
     if (this.context.device.type === 'webgpu') return shaders; // stock trips behaviour
-    shaders.inject = {
+    // Replaces the stock trips injection; the globe far-side culling (an extension) is kept.
+    const horizon = this.props.extensions.includes(GLOBE_EXTENSIONS[0]!) ? GLOBE_HORIZON_INJECT : undefined;
+    shaders.inject = mergeInject(horizon, {
       'vs:#decl': `\
 in float instanceTimestamps;
 in float instanceNextTimestamps;
@@ -149,7 +154,7 @@ float drain = clamp(1.0 - (trips.currentTime - vTrail.y) / ${TRAIL_DRAIN_SEC.toF
 color.rgb = mix(color.rgb, vec3(1.0), pow(k, 24.0) * 0.4);
 color.a *= k * k * drain;
 `,
-    };
+    });
     return shaders;
   }
 
@@ -265,6 +270,8 @@ interface TrajectoriesLayerProps {
   width: number;
   actorColors: Record<string, RGB>;
   colorKey: string;
+  /** Lofted 3D paths (globe view). */
+  globe: boolean;
 }
 
 /** Pooled + fresh trail rows drawn with the same shader. */
@@ -276,13 +283,14 @@ class TrajectoriesLayer extends CompositeLayer<TrajectoriesLayerProps> {
     width: 1.5,
     actorColors: { type: 'object', value: {} },
     colorKey: '',
+    globe: false,
   };
 
   renderLayers() {
-    const { data, fresh, t, width, actorColors, colorKey: ckey } = this.props;
+    const { data, fresh, t, width, actorColors, colorKey: ckey, globe } = this.props;
     const rgba: RGBA = [0, 0, 0, 0];
     const common = {
-      getPath: (w: Warhead) => w.path as unknown as [number, number][],
+      getPath: globe ? loftedPath : (w: Warhead) => w.path as unknown as [number, number][],
       getTimestamps: trailTimestamps,
       getTrail: (w: Warhead) => [trailLength(w), w.detT],
       currentTime: t,
@@ -297,7 +305,7 @@ class TrajectoriesLayer extends CompositeLayer<TrajectoriesLayerProps> {
       capRounded: true,
       parameters: ADDITIVE,
       pickable: false,
-      updateTriggers: { getColor: ckey },
+      updateTriggers: { getColor: ckey, getPath: globe },
     };
     return [
       new WarheadTrailsLayer<Warhead>(
@@ -389,7 +397,7 @@ class FalloutFillLayer extends SolidPolygonLayer<PlumeRow, FalloutExtraProps> {
   getShaders(type: 'top' | 'side') {
     const shaders = super.getShaders(type);
     shaders.modules = [...shaders.modules, simTimeUniforms];
-    shaders.inject = { ...shaders.inject, ...FALLOUT_CLIP_INJECT };
+    shaders.inject = mergeInject(shaders.inject, FALLOUT_CLIP_INJECT);
     return shaders;
   }
 
@@ -412,7 +420,7 @@ class FalloutOutlineLayer extends PathLayer<PlumeRow, FalloutExtraProps> {
   getShaders() {
     const shaders = super.getShaders();
     shaders.modules = [...shaders.modules, simTimeUniforms];
-    shaders.inject = { ...shaders.inject, ...FALLOUT_CLIP_INJECT };
+    shaders.inject = mergeInject(shaders.inject, FALLOUT_CLIP_INJECT);
     return shaders;
   }
 
@@ -870,18 +878,20 @@ const headBuf = { pos: new Float32Array(0), col: new Uint8Array(0) };
 const HEAD_WHITE = 0.2;
 
 /** Head positions/colours written into reusable typed arrays (no per-row accessor work in deck.gl). */
-function headData(s: SimState, actorColors: Record<string, RGB>) {
+function headData(s: SimState, actorColors: Record<string, RGB>, globe: boolean) {
   const n = s.inFlight.length;
-  if (headBuf.pos.length < n * 2) {
+  const size = globe ? 3 : 2;
+  if (headBuf.pos.length < n * 3) {
     const cap = Math.max(1024, n * 2);
-    headBuf.pos = new Float32Array(cap * 2);
+    headBuf.pos = new Float32Array(cap * 3);
     headBuf.col = new Uint8Array(cap * 4);
   }
   const { pos, col } = headBuf;
   for (let i = 0; i < n; i++) {
     const f = s.inFlight[i]!;
-    pos[i * 2] = f.pos[0];
-    pos[i * 2 + 1] = f.pos[1];
+    pos[i * size] = f.pos[0];
+    pos[i * size + 1] = f.pos[1];
+    if (globe) pos[i * size + 2] = altitudeAt(f.w, f.progress);
     const c = actorColors[f.w.actor] ?? FALLBACK_COLOR;
     col[i * 4] = c[0] + (255 - c[0]) * HEAD_WHITE;
     col[i * 4 + 1] = c[1] + (255 - c[1]) * HEAD_WHITE;
@@ -891,7 +901,7 @@ function headData(s: SimState, actorColors: Record<string, RGB>) {
   return {
     length: n,
     attributes: {
-      getPosition: { value: pos, size: 2 },
+      getPosition: { value: pos, size },
       getFillColor: { value: col, size: 4, normalized: true },
     },
   };
@@ -913,6 +923,7 @@ const FALLBACK_COLOR: RGB = [255, 90, 60];
  */
 export function buildSimLayers(s: SimState, opts: SimLayerOptions): Layer[] {
   const { quality, show, actorColors, windOverrideDeg } = opts;
+  const globe = opts.globe === true;
   const high = quality === 'high';
   const ckey = colorKey(actorColors);
   const layers: Layer[] = [];
@@ -920,14 +931,14 @@ export function buildSimLayers(s: SimState, opts: SimLayerOptions): Layer[] {
   if (show.fallout) {
     const plumes = falloutRows(s, windOverrideDeg);
     layers.push(
-      new FalloutLayer({ id: 'fallout', data: plumes, visible: plumes.length > 0, currentTime: s.t }),
+      new FalloutLayer({ id: 'fallout', data: plumes, visible: plumes.length > 0, currentTime: s.t, extensions: GLOBE_EXTENSIONS }),
     );
   }
 
   const markers = detonatedRows(s.detonated);
   if (show.rings) {
     const [settled, fresh] = splitByAge(settledRings, markers, s.t, RING_SETTLE_SEC);
-    layers.push(new RingsLayer({ id: 'rings', data: markers, settled, fresh, t: s.t }));
+    layers.push(new RingsLayer({ id: 'rings', data: markers, settled, fresh, t: s.t, extensions: GLOBE_EXTENSIONS }));
   }
 
   if (show.trajectories) {
@@ -941,6 +952,8 @@ export function buildSimLayers(s: SimState, opts: SimLayerOptions): Layer[] {
         width: high ? 1.8 : 1.4,
         actorColors,
         colorKey: ckey,
+        globe,
+        extensions: GLOBE_EXTENSIONS,
       }),
     );
   }
@@ -949,14 +962,15 @@ export function buildSimLayers(s: SimState, opts: SimLayerOptions): Layer[] {
   layers.push(
     new GlowScatterLayer({
       id: 'heads',
-      data: headData(s, actorColors),
+      data: headData(s, actorColors, globe),
       visible: s.inFlight.length > 0,
       getRadius: high ? 4.5 : 3.5,
       radiusUnits: 'pixels',
       parameters: ADDITIVE,
       pickable: false,
+      extensions: GLOBE_EXTENSIONS,
     }),
-    new DetonationLayer({ id: 'flashes', recent: s.recent, markers: settledM, freshMarkers: freshM, t: s.t, quality }),
+    new DetonationLayer({ id: 'flashes', recent: s.recent, markers: settledM, freshMarkers: freshM, t: s.t, quality, extensions: GLOBE_EXTENSIONS }),
   );
 
   return layers;

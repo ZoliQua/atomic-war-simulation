@@ -1,4 +1,5 @@
-import { Deck, FlyToInterpolator, MapView, type Layer, type PickingInfo } from '@deck.gl/core';
+import { _GlobeView as GlobeView, Deck, FlyToInterpolator, LinearInterpolator, MapView, type Layer, type PickingInfo } from '@deck.gl/core';
+import type { Projection } from './globe';
 
 export interface MapViewState {
   longitude: number;
@@ -15,7 +16,11 @@ export interface FlyToOptions {
 }
 
 export interface DeckHandle {
-  readonly deck: Deck<MapView>;
+  readonly deck: Deck<MapView | GlobeView>;
+  /** Current projection: flat Web Mercator map or the 3D globe. */
+  getProjection(): Projection;
+  /** Switches between the flat map and the globe, keeping the view centre and zoom. */
+  setProjection(p: Projection): void;
   setLayers(layers: Layer[]): void;
   getViewState(): MapViewState;
   flyTo(o: FlyToOptions): void;
@@ -30,11 +35,23 @@ export interface DeckHandle {
 export interface CreateDeckOptions {
   /** Render every frame and log frames per second to the console (perf checks). */
   logFps?: boolean;
+  /** Initial projection (default: flat map). */
+  projection?: Projection;
 }
 
 export const INITIAL_VIEW_STATE: MapViewState = { longitude: 15, latitude: 30, zoom: 1.6, pitch: 0, bearing: 0 };
 const MIN_ZOOM = 0.8;
 const MAX_ZOOM = 9;
+/** The globe may zoom out further so the whole sphere fits with a margin. */
+const GLOBE_MIN_ZOOM = 1.3;
+/** Mesh resolution (degrees) for flat features on the globe; finer than deck's 10° default so coasts hug the sphere. */
+const GLOBE_RESOLUTION = 5;
+
+const minZoomFor = (p: Projection): number => (p === 'globe' ? GLOBE_MIN_ZOOM : MIN_ZOOM);
+const makeView = (p: Projection): MapView | GlobeView =>
+  p === 'globe' ? new GlobeView({ resolution: GLOBE_RESOLUTION }) : new MapView({ repeat: true });
+/** Longitude in [-180, 180). */
+const wrapLng = (lng: number): number => ((((lng + 180) % 360) + 360) % 360) - 180;
 
 function subscribe<T>(set: Set<T>, cb: T): () => void {
   set.add(cb);
@@ -45,6 +62,9 @@ function subscribe<T>(set: Set<T>, cb: T): () => void {
 
 export function createDeck(container: HTMLElement, options: CreateDeckOptions = {}): DeckHandle {
   let viewState: MapViewState = { ...INITIAL_VIEW_STATE };
+  let projection: Projection = options.projection ?? 'map';
+  const limits = () => ({ minZoom: minZoomFor(projection), maxZoom: MAX_ZOOM });
+  const clampZoom = (z: number) => Math.min(MAX_ZOOM, Math.max(minZoomFor(projection), z));
   const userListeners = new Set<() => void>();
   const clickListeners = new Set<(info: PickingInfo) => void>();
   const viewListeners = new Set<(vs: MapViewState) => void>();
@@ -61,10 +81,10 @@ export function createDeck(container: HTMLElement, options: CreateDeckOptions = 
     }
   };
 
-  const deck = new Deck({
+  const deck = new Deck<MapView | GlobeView>({
     parent: container as HTMLDivElement,
-    views: new MapView({ repeat: true }),
-    initialViewState: { ...viewState, minZoom: MIN_ZOOM, maxZoom: MAX_ZOOM },
+    views: makeView(projection),
+    initialViewState: { ...viewState, ...limits() },
     controller: { dragRotate: false, touchRotate: false, keyboard: true },
     layers: [],
     useDevicePixels: true,
@@ -76,8 +96,8 @@ export function createDeck(container: HTMLElement, options: CreateDeckOptions = 
         longitude: next.longitude,
         latitude: next.latitude,
         zoom: next.zoom,
-        pitch: next.pitch ?? 0,
-        bearing: next.bearing ?? 0,
+        pitch: 'pitch' in next ? (next.pitch ?? 0) : 0,
+        bearing: 'bearing' in next ? (next.bearing ?? 0) : 0,
       };
       // Gesture flags are only set by controller input (a programmatic flyTo reports just `inTransition`),
       // so a drag/zoom DURING a flyTo is reported too; that first gesture also cancels the flight.
@@ -101,28 +121,38 @@ export function createDeck(container: HTMLElement, options: CreateDeckOptions = 
     getViewState() {
       return { ...viewState };
     },
+    getProjection: () => projection,
+    setProjection(p) {
+      if (p === projection) return;
+      projection = p;
+      viewState = { ...viewState, longitude: wrapLng(viewState.longitude), zoom: clampZoom(viewState.zoom), pitch: 0, bearing: 0 };
+      deck.setProps({ views: makeView(p), initialViewState: { ...viewState, ...limits() } });
+      for (const cb of [...viewListeners]) cb(viewState);
+    },
     flyTo({ center, zoom, durationSec }) {
       const target = {
         ...viewState,
-        longitude: center[0],
+        // On the globe, rotate the short way round (the target copy nearest to the current centre).
+        longitude: projection === 'globe' ? viewState.longitude + wrapLng(center[0] - viewState.longitude) : center[0],
         latitude: center[1],
-        zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom)),
+        zoom: clampZoom(zoom),
       };
       if (durationSec > 0) {
         deck.setProps({
           initialViewState: {
             ...target,
-            minZoom: MIN_ZOOM,
-            maxZoom: MAX_ZOOM,
+            ...limits(),
             transitionDuration: durationSec * 1000,
-            transitionInterpolator: new FlyToInterpolator(),
+            // FlyToInterpolator is Web Mercator maths; on the globe a linear centre/zoom move reads as a rotation.
+            transitionInterpolator:
+              projection === 'globe' ? new LinearInterpolator({ transitionProps: ['longitude', 'latitude', 'zoom'] }) : new FlyToInterpolator(),
           },
         });
         return;
       }
       // Instant jump: deck does not emit onViewStateChange for an initialViewState reset, so notify here.
       viewState = target;
-      deck.setProps({ initialViewState: { ...target, minZoom: MIN_ZOOM, maxZoom: MAX_ZOOM } });
+      deck.setProps({ initialViewState: { ...target, ...limits() } });
       for (const cb of [...viewListeners]) cb(viewState);
     },
     onUserInteract: (cb) => subscribe(userListeners, cb),

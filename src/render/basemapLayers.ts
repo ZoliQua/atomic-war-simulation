@@ -3,6 +3,7 @@ import { BitmapLayer, GeoJsonLayer, PathLayer, ScatterplotLayer, SolidPolygonLay
 import type { Feature, GeoJSON, Geometry, Position } from 'geojson';
 import { citiesForZoom, cityName, type Basemap, type City } from '../data/basemap';
 import type { Locale } from '../i18n';
+import { withHorizon } from './globe';
 
 type RGBA = [number, number, number, number];
 type Path = DeckPosition[];
@@ -205,6 +206,8 @@ const GRATICULE: Path[] = (() => {
 /** Web Mercator's latitude limit: the ocean quad covers the whole projected world. */
 const MERC_LAT = 85.0511;
 const OCEAN_QUAD: Path[] = [[[-180, -MERC_LAT], [180, -MERC_LAT], [180, MERC_LAT], [-180, MERC_LAT]]];
+/** On the globe the ocean must reach the poles (intermediate vertices keep the tessellation on the sphere). */
+const OCEAN_GLOBE: Path[] = [[[-180, -90], [0, -90], [180, -90], [180, 90], [0, 90], [-180, 90]]];
 
 const densityUrl = (): string => `${import.meta.env.BASE_URL}data/pop/density.png`;
 
@@ -214,10 +217,12 @@ export interface BasemapOptions {
   showLabels: boolean;
   showDensity: boolean;
   bloc?: Record<string, [number, number, number]>;
+  /** Globe projection: full-sphere ocean. */
+  globe?: boolean;
 }
 
 export function buildBasemapLayers(b: Basemap, cities: City[], opts: BasemapOptions): Layer[] {
-  const { zoom, locale, showLabels, showDensity, bloc } = opts;
+  const { zoom, locale, showLabels, showDensity, bloc, globe } = opts;
   const vis = basemapVisibility(zoom);
   const lines = { widthUnits: 'pixels' as const, pickable: false };
 
@@ -244,7 +249,7 @@ export function buildBasemapLayers(b: Basemap, cities: City[], opts: BasemapOpti
     // bright fragments (the dashed "graticule" artefacts near Greenland).
     new SolidPolygonLayer<Path>({
       id: 'ocean',
-      data: OCEAN_QUAD,
+      data: globe ? OCEAN_GLOBE : OCEAN_QUAD,
       getPolygon: (p) => p,
       getFillColor: BASEMAP_COLORS.ocean,
       pickable: false,
@@ -402,5 +407,5 @@ export function buildBasemapLayers(b: Basemap, cities: City[], opts: BasemapOpti
     }),
   );
 
-  return layers;
+  return layers.map(withHorizon);
 }

@@ -10,6 +10,13 @@ export const de: Dict = {
     retry: 'Erneut versuchen',
     computing: 'Opferzahlen werden aus Bevölkerungsdaten geschätzt… {pct}',
   },
+  view: {
+    label: 'Kartenprojektion',
+    map: 'Karte',
+    globe: 'Globus',
+    mapTitle: 'Flache Karte (Web-Mercator)',
+    globeTitle: '3D-Globus: echte Entfernungen, ballistische Bahnen über der Oberfläche',
+  },
   camera: {
     follow: 'Szenario-Kamera folgen',
     followTitle: 'Sie haben die Karte bewegt. Kamera wieder an das Szenario übergeben.',
@@ -174,6 +181,7 @@ export const de: Dict = {
       p2: 'Wiederholte Bodenexplosionen am selben Nullpunkt mit gleicher Sprengkraft und gleichem Wind werden als eine einzige Niederschlagswolke gezeichnet. Die Opferzahlen bleiben davon unberührt.',
       p3: 'Der Niederschlag wird nur über 48 Stunden verfolgt, und seine Dosiszonen sind vereinfachte Ellipsen ohne zeitabhängiges Dosisintegral. Spätere Strahlentote sind nicht enthalten.',
       p4: 'Tote und Verletzte durch Niederschlag kommen Stunde für Stunde hinzu, während die Wolke eintrifft; die Menschen innerhalb einer Wolke werden aber schon im Moment der Detonation zu den „Betroffenen“ gezählt. Dieser Zähler kann daher für weit windabwärts gelegene Gebiete (bei 1 Mt etwa 300 km) Stunden vor dem Eintreffen des Niederschlags steigen. Außerdem wird der Niederschlag erst nach den Sofortwirkungen (Druckwelle, Hitze, Anfangsstrahlung) aller Detonationen des Szenarios angewendet. Er wirkt also immer auf die nach dem gesamten Angriff verbliebene Bevölkerung, auch dort, wo eine spätere Detonation eine Zelle in Wirklichkeit erst nach dem Eintreffen der Wolke träfe.',
+      p5: 'Auf dem Globus werden ballistische Raketen auf einem einfachen Bogen gezeichnet, dessen Scheitel etwa ein Viertel der Bodenentfernung beträgt (höchstens 1.300 km); Flugzeuge und Marschflugkörper werden knapp über der Oberfläche gezeichnet. Diese Höhen dienen nur der Veranschaulichung. Flugzeiten, Ziele und alle gezählten Werte sind in beiden Ansichten gleich.',
     },
     decision: {
       h: 'Entscheidungsmodus',

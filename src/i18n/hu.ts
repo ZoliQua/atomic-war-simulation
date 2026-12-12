@@ -10,6 +10,13 @@ export const hu: Dict = {
     retry: 'Újrapróbálás',
     computing: 'Áldozatbecslés a népességi adatok alapján… {pct}',
   },
+  view: {
+    label: 'Térképvetület',
+    map: 'Térkép',
+    globe: 'Földgömb',
+    mapTitle: 'Lapos térkép (Web Mercator)',
+    globeTitle: '3D földgömb: valódi távolságok, ballisztikus pályák a felszín fölött',
+  },
   camera: {
     follow: 'Forgatókönyv-kamera követése',
     followTitle: 'Elmozdította a térképet. A kamera visszaadása a forgatókönyvnek.',
@@ -174,6 +181,7 @@ export const hu: Dict = {
       p2: 'Ugyanazon a robbanási ponton, azonos robbanóerővel és széllel megismételt felszíni robbanásokat egyetlen csapadékcsóvaként rajzoljuk meg. Az áldozatszámokat ez nem érinti.',
       p3: 'A csapadékot csak 48 órán át követjük, és dózissávjai egyszerűsített ellipszisek, időfüggő dózisintegrál nélkül. A későbbi sugárhalál nem szerepel a számokban.',
       p4: 'A csapadék okozta halálesetek és sérülések óráról órára adódnak hozzá, ahogy a csóva megérkezik, a csóván belül élőket viszont már a robbanás pillanatában az „Érintettek” közé számoljuk. Ez a számláló ezért a szél irányában messze fekvő területeken (1 Mt-nál kb. 300 km-ig) órákkal a csapadék megérkezése előtt is nőhet. A csapadékot ráadásul a forgatókönyv összes robbanásának azonnali hatásai (lökéshullám, hő, kezdeti sugárzás) után alkalmazzuk, így mindig a teljes támadás után megmaradt lakosságra hat, akkor is, ha egy későbbi robbanás a valóságban csak a csóva megérkezése után érné a cellát.',
+      p5: 'A földgömbön a ballisztikus rakéták egyszerű íven repülnek, amelynek csúcsa a földi távolság nagyjából negyede (legfeljebb 1300 km); a repülőgépek és a robotrepülőgépek közvetlenül a felszín fölött látszanak. Ezek a magasságok csak szemléltetnek. A repülési idők, a célpontok és minden számolt adat mindkét nézetben ugyanaz.',
     },
     decision: {
       h: 'Döntési mód',

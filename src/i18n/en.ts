@@ -8,6 +8,13 @@ export const en = {
     retry: 'Retry',
     computing: 'Estimating casualties from population data… {pct}',
   },
+  view: {
+    label: 'Map projection',
+    map: 'Map',
+    globe: 'Globe',
+    mapTitle: 'Flat map (Web Mercator)',
+    globeTitle: '3D globe: true distances, ballistic arcs above the surface',
+  },
   camera: {
     follow: 'Follow scenario camera',
     followTitle: 'You moved the map. Hand the camera back to the scenario.',
@@ -172,6 +179,7 @@ export const en = {
       p2: 'Repeated surface bursts at the same ground zero, with the same yield and wind, are drawn as one fallout plume. The casualties are not affected by this.',
       p3: 'Fallout is followed for 48 hours only, and its dose bands are simplified ellipses without a time-dependent dose integral. Later deaths from radiation are not included.',
       p4: 'Fallout deaths and injuries are added hour by hour as the plume arrives, but the people inside a plume are added to "Affected" at the moment of the detonation. That counter can therefore rise for areas far downwind (about 300 km for 1 Mt) hours before the fallout reaches them. Fallout is also applied after the prompt effects (blast, heat, initial radiation) of every detonation in the scenario, so it always acts on the population left after the whole attack, even where a later detonation would in reality strike a cell after the plume had already arrived.',
+      p5: 'On the globe, ballistic missiles are drawn on a simple arc whose peak is about a quarter of the ground range (at most 1,300 km); aircraft and cruise missiles are drawn just above the surface. These heights are for illustration only. Flight times, targets and every counted figure are the same in both views.',
     },
     decision: {
       h: 'Decision mode',

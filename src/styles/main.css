@@ -674,6 +674,42 @@ button:focus-visible,
   display: none;
 }
 
+.proj-switch {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 4;
+  display: flex;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+}
+
+.proj-btn {
+  padding: 6px 11px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.proj-btn + .proj-btn {
+  border-left: 1px solid var(--line-strong);
+}
+
+.proj-btn:hover {
+  color: var(--text);
+}
+
+.proj-btn.is-active {
+  color: var(--cyan);
+  background: rgba(64, 200, 255, 0.08);
+}
+
+/* Globe: a faint atmosphere glow behind the sphere (CSS only, centred on the map) */
+.stage.is-globe .map {
+  background: radial-gradient(circle at 50% 50%, rgba(30, 90, 150, 0.14) 0%, #020409 62%);
+}
+
 .perf {
   position: absolute;
   right: 10px;

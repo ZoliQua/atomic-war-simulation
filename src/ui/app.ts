@@ -6,6 +6,7 @@ import { Player } from '../player';
 import { basemapLodKey, buildBasemapLayers, loadMapFonts } from '../render/basemapLayers';
 import { CameraDirector } from '../render/camera';
 import { createDeck } from '../render/deck';
+import { onNearSide } from '../render/globe';
 import { createFx, detonationFx } from '../render/fx';
 import { buildSimLayers, newDetonationYieldKt, resetSimLayerCaches, type SimLayerOptions } from '../render/simLayers';
 import { blocTint, getScenario, SCENARIOS } from '../scenarios';
@@ -20,6 +21,7 @@ import { createDetailPopup, nearestCopy, pickDetonation, PICK_PX } from './detai
 import { h } from './dom';
 import { createEventLog } from './eventLog';
 import { createFollowCamera } from './followCamera';
+import { createProjectionSwitch, readProjection, writeProjection } from './projectionSwitch';
 import { initialLoadStatus, overlayFor, type LoadStatus } from './loadStatus';
 import { createMethodology } from './methodology';
 import { createScenarioPanel, DEFAULT_LAYERS, type LayerToggles } from './scenarioPanel';
@@ -236,7 +238,17 @@ export function startApp(root: HTMLElement): AppHandle {
   ]);
   const popupHost = h('div', 'popup-host');
   const follow = createFollowCamera();
-  const stage = h('main', 'stage', {}, [mapEl, captions.el, popupHost, follow.el, overlay]);
+  let projection = readProjection();
+  const projSwitch = createProjectionSwitch(projection, (p) => {
+    projection = p;
+    writeProjection(p);
+    map.setProjection(p);
+    stage.classList.toggle('is-globe', p === 'globe');
+    if (rebuildBase(true)) pushLayers();
+    dirty = true;
+  });
+  const stage = h('main', 'stage', {}, [mapEl, captions.el, popupHost, follow.el, projSwitch.el, overlay]);
+  stage.classList.toggle('is-globe', projection === 'globe');
   const timeline = createTimelineBar({
     isBlocked: dialogOpen,
     // Restart also hands the camera back to the scenario if the user had taken it over.
@@ -247,7 +259,7 @@ export function startApp(root: HTMLElement): AppHandle {
   root.append(topBar.el, left, stage, right, timeline.el, splash.el, methodology.el);
   if (shouldShowSplash()) splash.open();
 
-  const map = createDeck(mapEl);
+  const map = createDeck(mapEl, { projection });
   const fx = createFx(root, mapEl);
   fx.setScanlines(quality === 'high');
 
@@ -256,6 +268,7 @@ export function startApp(root: HTMLElement): AppHandle {
   const projectInView = (at: [number, number]): [number, number] | null => {
     const vp = map.deck.getViewports()[0];
     if (!vp) return null;
+    if (projection === 'globe' && !onNearSide(at, map.getViewState())) return null;
     const p = vp.project([nearestCopy(at[0], map.getViewState().longitude), at[1]]);
     return [p[0]!, p[1]!];
   };
@@ -284,7 +297,12 @@ export function startApp(root: HTMLElement): AppHandle {
     if (!cur || !info.coordinate || !info.viewport) return;
     const vp = info.viewport;
     const s = computeState(cur.x, cur.casualties, cur.player.t);
-    const i = pickDetonation(s.detonated, info.coordinate[0]!, (p) => vp.project(p) as [number, number], info.x, info.y, PICK_PX);
+    // On the globe, ground zeros behind the horizon are never picked (they still project onto the screen).
+    const center = map.getViewState();
+    const far: [number, number] = [Infinity, Infinity];
+    const project = (p: [number, number]): [number, number] =>
+      projection === 'globe' && !onNearSide(p, center) ? far : (vp.project(p) as [number, number]);
+    const i = pickDetonation(s.detonated, info.coordinate[0]!, project, info.x, info.y, PICK_PX);
     if (i < 0) {
       popup.close();
       return;
@@ -329,7 +347,7 @@ export function startApp(root: HTMLElement): AppHandle {
     const key = basemapLodKey(zoom);
     if (!force && key === lodKey) return false;
     lodKey = key;
-    base = buildBasemapLayers(basemap, cities, { zoom, locale: getLocale(), showLabels: layers.labels, showDensity: layers.density, bloc: cur?.bloc });
+    base = buildBasemapLayers(basemap, cities, { zoom, locale: getLocale(), showLabels: layers.labels, showDensity: layers.density, bloc: cur?.bloc, globe: projection === 'globe' });
     return true;
   };
   map.onViewStateChange(() => {
@@ -384,7 +402,7 @@ export function startApp(root: HTMLElement): AppHandle {
     }
     prevDefcon = s.defcon;
     prevT = tNow;
-    sim = buildSimLayers(s, { quality, show, actorColors: cur.actorColors, windOverrideDeg: cur.scenario.windOverrideDeg });
+    sim = buildSimLayers(s, { quality, show, actorColors: cur.actorColors, windOverrideDeg: cur.scenario.windOverrideDeg, globe: projection === 'globe' });
     pushLayers();
     if (perf) perf.sample(performance.now() - t0, s.inFlight.length);
   }
@@ -422,6 +440,7 @@ export function startApp(root: HTMLElement): AppHandle {
     captions.relabel();
     popup.relabel();
     follow.relabel();
+    projSwitch.relabel();
     paintOverlay();
     if (rebuildBase(true)) pushLayers();
   });
