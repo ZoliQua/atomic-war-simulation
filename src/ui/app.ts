@@ -11,6 +11,8 @@ import { destination } from '../sim/geo';
 import { createFx, detonationFx } from '../render/fx';
 import { buildSimLayers, newDetonationYieldKt, resetSimLayerCaches, type SimLayerOptions } from '../render/simLayers';
 import { blocTint, getScenario, SCENARIOS } from '../scenarios';
+import { applyVariant, DEFAULT_VARIANT, variantBase, type Variant } from '../scenarios/variant';
+import { getCrisis } from '../decision/crises';
 import { expandScenario } from '../sim/expand';
 import { nextEventTime } from '../sim/nextEvent';
 import { computeState } from '../sim/timeline';
@@ -32,6 +34,8 @@ import { createTimelineBar } from './timelineBar';
 import { loadMode, saveMode, type AppMode } from './modeSwitch';
 import { mountDecisionMode } from './decision/decisionMode';
 import { createTopBar, type Quality } from './topBar';
+import { parseLink, shareUrl, type LinkState } from './shareLink';
+import { createVariantEditor } from './variantEditor';
 
 /** A quarter of the Earth's circumference (km): the point 90° from the view centre lies near the globe's outline. */
 const QUARTER_EARTH_KM = (Math.PI * 6371.0088) / 2;
@@ -59,9 +63,33 @@ export interface ShowScenarioOptions {
   casualties: CasualtySource;
 }
 
+/** Options of `loadScenario`. */
+export interface LoadScenarioOptions {
+  /** What-if changes (the "Modify scenario" editor); default: the original scenario. */
+  variant?: Variant;
+  /** Start at this scenario time (seconds), e.g. from a shared link. */
+  t?: number;
+  /** Keep the current time and play state (applying a variant to the scenario on screen). */
+  keepT?: boolean;
+}
+
+/** A Mode A scenario: a registry scenario or a variant of one. */
+export function isPlaybackScenario(s: Scenario): boolean {
+  const base = variantBase(s) ?? s;
+  return getScenario(base.id) === base;
+}
+
 export interface AppHandle {
-  /** Loads a scenario from the registry, computes its casualties in the one-shot worker, then starts playback. */
-  loadScenario(id: string): Promise<void>;
+  /**
+   * Loads a scenario from the registry (with an optional variant), computes its casualties in the one-shot worker,
+   * then starts playback.
+   */
+  loadScenario(id: string, opts?: LoadScenarioOptions): Promise<void>;
+  /**
+   * Opens the state in a shared-link fragment (Mode A scenario, or a Decision run). Returns false (and does
+   * nothing) when the fragment holds no link or names an unknown scenario, crisis or side.
+   */
+  openLink(hash: string): boolean;
   /**
    * Shows any scenario (registry or generated): expands it, binds player, camera and panels, computes casualties
    * from `opts.casualties`, then plays unless `autoplay` is false. Playback is paused while casualties compute.
@@ -143,6 +171,9 @@ export function startApp(root: HTMLElement): AppHandle {
   const layerProviders: Array<() => Layer[]> = [];
   /** Last registry scenario shown in Playback mode; reloaded when switching back from Decision mode. */
   let playbackId: string | null = null;
+  /** The variant it was shown with, and the scenario object that resulted. */
+  let playbackVariant: Variant = DEFAULT_VARIANT;
+  let playbackScenario: Scenario | null = null;
   /** Arguments of the latest load (incl. its autoplay predicate, mode-aware for Mode A), for the overlay's Retry. */
   let lastShow: { scenario: Scenario; opts: ShowScenarioOptions; autoplay: () => boolean } | null = null;
   const audio = createAudio(readAudioPref());
@@ -194,6 +225,7 @@ export function startApp(root: HTMLElement): AppHandle {
     },
     onAbout: () => splash.open(),
     onMethodology: () => methodology.open(),
+    onShare: () => share(),
     getMode: () => mode,
     onMode: (m) => setMode(m),
   });
@@ -204,7 +236,13 @@ export function startApp(root: HTMLElement): AppHandle {
   const arsenal = createArsenalPanel();
   const eventLog = createEventLog();
   const captions = createCaptions();
+  const variantEditor = createVariantEditor({
+    onApply: (v) => {
+      if (playbackId) loadScenario(playbackId, { variant: v, keepT: true }).catch((err: unknown) => console.error(err));
+    },
+  });
   const scenarioPanel = createScenarioPanel({
+    editorEl: variantEditor.el,
     scenarios: SCENARIOS,
     onSelect: (id) => {
       loadScenario(id).catch((err: unknown) => console.error(err));
@@ -252,7 +290,18 @@ export function startApp(root: HTMLElement): AppHandle {
     if (rebuildBase(true)) pushLayers();
     dirty = true;
   });
-  const stage = h('main', 'stage', {}, [mapEl, captions.el, popupHost, follow.el, projSwitch.el, overlay]);
+  const toast = h('div', 'share-toast', { role: 'status', 'aria-live': 'polite' });
+  toast.hidden = true;
+  let toastTimer = 0;
+  const showToast = (text: string): void => {
+    toast.textContent = text;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      toast.hidden = true;
+    }, 4000);
+  };
+  const stage = h('main', 'stage', {}, [mapEl, captions.el, popupHost, follow.el, projSwitch.el, overlay, toast]);
   stage.classList.toggle('is-globe', projection === 'globe');
   const timeline = createTimelineBar({
     isBlocked: dialogOpen,
@@ -357,7 +406,8 @@ export function startApp(root: HTMLElement): AppHandle {
   };
   /** Globe: the sphere's on-screen radius as a CSS variable, for the atmosphere glow drawn behind it. */
   const paintGlobeRadius = (): void => {
-    if (projection !== 'globe') return;
+    // Before deck.gl has its WebGL context (the first camera move can come earlier) there are no views yet.
+    if (projection !== 'globe' || !map.deck.isInitialized) return;
     // Built from the current view state: deck's own viewports still describe the last rendered frame here.
     const view = map.deck.getViews()[0];
     const vs = map.getViewState();
@@ -460,6 +510,7 @@ export function startApp(root: HTMLElement): AppHandle {
     if (methodology.isOpen) methodology.relabel();
     timeline.relabel();
     scenarioPanel.relabel();
+    variantEditor.relabel();
     arsenal.relabel();
     stats.relabel();
     eventLog.relabel();
@@ -480,12 +531,65 @@ export function startApp(root: HTMLElement): AppHandle {
     return r;
   };
 
-  async function loadScenario(id: string): Promise<void> {
-    const scenario = getScenario(id);
-    if (!scenario) throw new Error(`Unknown scenario id: "${id}"`);
+  async function loadScenario(id: string, lo: LoadScenarioOptions = {}): Promise<void> {
+    const base = getScenario(id);
+    if (!base) throw new Error(`Unknown scenario id: "${id}"`);
+    const scenario = applyVariant(base, lo.variant ?? DEFAULT_VARIANT);
+    // Only a refresh of the same registry scenario keeps the timeline (a variant has the same length).
+    const keepT = lo.keepT === true && playbackId === id && cur !== null && isPlaybackScenario(cur.scenario);
+    const wasPlaying = keepT && cur!.player.playing;
     playbackId = id;
+    playbackVariant = lo.variant ?? DEFAULT_VARIANT;
+    playbackScenario = scenario;
     // Autoplay is decided when casualties arrive: a Mode A load finishing after a switch to Decision stays paused.
-    await present(scenario, { casualties: oneShotCasualties }, () => mode === 'playback');
+    const done = present(scenario, { casualties: oneShotCasualties, keepT }, () => mode === 'playback' && (!keepT || wasPlaying));
+    if (lo.t !== undefined && lo.t > 0) cur?.player.seek(lo.t);
+    await done;
+  }
+
+  /** The link to what is on screen: the Decision run (crisis, side, decisions) or the Mode A scenario at this time. */
+  function currentLink(): LinkState | null {
+    const ctl = decisionMode.controller;
+    if (mode === 'decision') {
+      return ctl.crisisId && ctl.sideId ? { kind: 'decision', crisisId: ctl.crisisId, sideId: ctl.sideId, decisions: ctl.decisions.slice() } : null;
+    }
+    if (!playbackId || !cur || cur.scenario !== playbackScenario) return null;
+    return { kind: 'playback', scenarioId: playbackId, t: cur.player.t, variant: playbackVariant };
+  }
+
+  function share(): void {
+    const link = currentLink();
+    if (!link) return;
+    const url = shareUrl(link, location);
+    // Without a clipboard the link goes into the address bar, to be copied by hand.
+    const inBar = (): void => {
+      history.replaceState(null, '', url);
+      showToast(t('share.inBar'));
+    };
+    const copy = navigator.clipboard?.writeText(url);
+    if (!copy) return inBar();
+    copy.then(() => showToast(t('share.copied')), inBar);
+  }
+
+  function openLink(hash: string): boolean {
+    const opened = applyLink(parseLink(hash));
+    if (!opened && hash.replace(/^#/, '') !== '') showToast(t('share.invalid'));
+    return opened;
+  }
+
+  function applyLink(link: LinkState | null): boolean {
+    if (!link) return false;
+    if (link.kind === 'playback') {
+      if (!getScenario(link.scenarioId)) return false;
+      setMode('playback');
+      loadScenario(link.scenarioId, { variant: link.variant, t: link.t }).catch((err: unknown) => console.error(err));
+      return true;
+    }
+    const crisis = getCrisis(link.crisisId);
+    if (!crisis || !crisis.sides.some((s) => s.actor.id === link.sideId)) return false;
+    setMode('decision');
+    decisionMode.controller.start(link.crisisId, link.sideId, link.decisions, { jump: true });
+    return true;
   }
 
   function showScenario(scenario: Scenario, opts: ShowScenarioOptions): Promise<void> {
@@ -548,7 +652,9 @@ export function startApp(root: HTMLElement): AppHandle {
     stats.setUpdating(quiet);
     arsenal.setScenario(scenario);
     eventLog.setScenario(Date.parse(scenario.startUtc));
-    scenarioPanel.setLoaded(getScenario(scenario.id) === scenario ? scenario.id : null);
+    const playback = isPlaybackScenario(scenario);
+    scenarioPanel.setLoaded(playback ? scenario.id : null);
+    variantEditor.setScenario(playback ? (variantBase(scenario) ?? scenario) : null, playback ? playbackVariant : DEFAULT_VARIANT);
     follow.bind(camera);
     // With keepT, start the flash/sound edge detection at the kept time so nothing already passed replays.
     prevT = player.t;
@@ -591,7 +697,7 @@ export function startApp(root: HTMLElement): AppHandle {
    * screen in Decision mode: that one stays paused and inert until a crisis replaces it.
    */
   function syncTimeline(): void {
-    const idleBehindDecision = mode === 'decision' && cur !== null && getScenario(cur.scenario.id) === cur.scenario;
+    const idleBehindDecision = mode === 'decision' && cur !== null && isPlaybackScenario(cur.scenario);
     timeline.setEnabled(status.casualties.kind === 'ok' && !idleBehindDecision);
   }
 
@@ -608,7 +714,7 @@ export function startApp(root: HTMLElement): AppHandle {
       setLeftPanel(null);
       // Back to Mode A: show its last registry scenario again if something else (a Decision run) replaced it.
       const id = playbackId ?? cur?.scenario.id;
-      if (id && cur?.scenario !== getScenario(id)) loadScenario(id).catch((err: unknown) => console.error(err));
+      if (id && (cur === null || cur.scenario !== playbackScenario)) loadScenario(id, { variant: playbackVariant }).catch((err: unknown) => console.error(err));
       else syncTimeline();
     }
     for (const cb of [...modeListeners]) cb(m, handle);
@@ -616,6 +722,7 @@ export function startApp(root: HTMLElement): AppHandle {
 
   const handle: AppHandle = {
     loadScenario,
+    openLink,
     showScenario,
     player: () => cur?.player ?? null,
     setLeftPanel,
@@ -648,6 +755,7 @@ export function startApp(root: HTMLElement): AppHandle {
       };
     },
     destroy() {
+      clearTimeout(toastTimer);
       decisionMode.destroy();
       cancelAnimationFrame(raf);
       run?.cancel();

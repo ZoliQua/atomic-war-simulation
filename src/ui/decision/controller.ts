@@ -2,7 +2,7 @@
 // there, and a same-timeline refresh after every decision. The game itself stays in src/decision (pure); this file
 // only drives the app, the dialog and the picker.
 import { getCrisis } from '../../decision/crises';
-import { playGame } from '../../decision/game';
+import { playablePrefix, playGame } from '../../decision/game';
 import { cityCount } from '../../decision/strikes';
 import type { Crisis, CrisisSide, Decision, DecisionPoint, GameRun, StrikePick } from '../../decision/types';
 import { t } from '../../i18n';
@@ -58,7 +58,11 @@ export interface DecisionControllerDeps {
 }
 
 export interface DecisionController {
-  start(crisisId: string, sideId: string): void;
+  /**
+   * Starts a run. With `decisions` (from a shared link) the run is replayed up to the longest prefix the game
+   * accepts; `jump` then moves straight to the pending point, or to the end (and the review) of a finished run.
+   */
+  start(crisisId: string, sideId: string, decisions?: Decision[], opts?: { jump?: boolean }): void;
   stop(): void;
   readonly decisions: Decision[];
   readonly run: GameRun | null;
@@ -154,16 +158,19 @@ export function createDecisionController(app: Pick<AppHandle, 'showScenario' | '
     offPlayer = p ? p.on(onTick) : null;
   }
 
-  function show(keepT: boolean): void {
+  function show(keepT: boolean, jump = false): void {
     const r = run!;
     const my = ++token;
     fullEstimate = null;
     warheads = expandScenario(r.scenario).warheads;
     loading = true;
-    const done = app.showScenario(r.scenario, { keepT, autoplay: true, casualties: (x, onProgress) => deps.session.compute(x, onProgress) });
+    // A jump to the end of a finished run stays there (playing on would rewind); the review opens instead.
+    const autoplay = !(jump && !r.pending);
+    const done = app.showScenario(r.scenario, { keepT, autoplay, casualties: (x, onProgress) => deps.session.compute(x, onProgress) });
     bindPlayer(app.player());
     // Wait at the next point; once the run has ended, play to the end.
     player?.setLimit(r.pending ? r.pending.t : null);
+    if (jump && player) player.seek(r.pending ? r.pending.t : player.duration);
     applySpeed(true);
     done.then(
       () => {
@@ -239,7 +246,7 @@ export function createDecisionController(app: Pick<AppHandle, 'showScenario' | '
   }
 
   return {
-    start(crisisId, side) {
+    start(crisisId, side, given = [], opts = {}) {
       const c = getCrisis(crisisId);
       if (!c) throw new Error(`Unknown crisis id: "${crisisId}"`);
       const s = c.sides.find((x) => x.actor.id === side);
@@ -247,12 +254,12 @@ export function createDecisionController(app: Pick<AppHandle, 'showScenario' | '
       stop();
       crisis = c;
       sideId = side;
-      decisions = [];
+      decisions = given.length ? playablePrefix(c, side, given) : [];
       endedNotified = false;
-      run = playGame(c, side, []);
+      run = playGame(c, side, decisions);
       picker = deps.picker(s);
       deps.onRunning?.(crisisId);
-      show(false);
+      show(false, opts.jump === true);
     },
     stop,
     get decisions() {

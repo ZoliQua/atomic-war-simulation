@@ -1746,3 +1746,94 @@ button:focus-visible,
 .rv-btn:hover {
   background: rgba(255, 255, 255, 0.06);
 }
+
+/* ------------------------------------------------------------------ scenario editor (left panel) */
+.ve-intro {
+  margin: 0 0 12px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+
+.ve-rows {
+  display: contents;
+}
+
+.ve-row {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.ve-label {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+}
+
+.ve-select {
+  width: 100%;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 11px;
+  color: var(--text);
+  background: var(--panel-hi);
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+}
+
+.ve-select:focus-visible {
+  outline: 1px solid var(--cyan);
+  outline-offset: 1px;
+}
+
+.ve-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.ve-btn {
+  padding: 7px 10px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  border: 1px solid var(--line-strong);
+}
+
+.ve-btn:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.ve-apply:not(:disabled) {
+  color: var(--cyan);
+  background: rgba(64, 200, 255, 0.08);
+}
+
+.ve-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.ve-status {
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: var(--amber);
+}
+
+/* ------------------------------------------------------------------ share link toast (over the map) */
+.share-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  max-width: min(520px, 90%);
+  padding: 8px 14px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  z-index: 6;
+  pointer-events: none;
+}

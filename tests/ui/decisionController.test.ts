@@ -144,6 +144,35 @@ const fa = getCrisis('false-alarm')!;
 afterEach(() => vi.restoreAllMocks());
 
 describe('decision controller', () => {
+  it('a shared link replays its decisions and jumps to the pending point', async () => {
+    const { ctl, app, dialog, resolveLast } = setup();
+    const ds: Decision[] = [{ level: 0 }];
+    ctl.start('false-alarm', 'usa', ds, { jump: true });
+    const run = playGame(fa, 'usa', ds);
+    expect(ctl.decisions).toEqual(ds);
+    expect(app.player()!.t).toBe(run.pending!.t);
+    await resolveLast();
+    expect(dialog.open).toHaveBeenCalledWith(run.pending);
+  });
+
+  it('a link to a finished run jumps to the end and reports it ended', async () => {
+    const { ctl, app, st, onEnded, resolveLast } = setup();
+    const ds: Decision[] = [];
+    let run = playGame(fa, 'usa', ds);
+    while (run.pending) {
+      ds.push({ level: Math.min(...run.pending.levels) as Decision['level'] });
+      run = playGame(fa, 'usa', ds);
+    }
+    // Junk after the end and an invalid level are dropped.
+    ctl.start('false-alarm', 'usa', [...ds, { level: 0 }], { jump: true });
+    expect(ctl.decisions).toEqual(ds);
+    expect(st.calls[0]!.opts.autoplay).toBe(false);
+    expect(app.player()!.t).toBe(app.player()!.duration);
+    await resolveLast();
+    expect(onEnded).toHaveBeenCalledTimes(1);
+    expect(onEnded.mock.calls[0]![1]).toEqual(ds);
+  });
+
   it('after start, the player limit equals the pending point', () => {
     const { ctl, app, st, onRunning } = setup();
     ctl.start('false-alarm', 'usa');
