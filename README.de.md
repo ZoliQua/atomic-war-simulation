@@ -6,7 +6,7 @@
 
 ![Das Szenario Globaler Schlagabtausch drei Stunden nach Beginn: Raketenbahnen, Detonationen, Live-Zähler und Ereignisprotokoll](docs/screens/global-exchange-peak.png)
 
-**Status:** Modus A (geskriptete Wiedergabe) ist umgesetzt: sieben Szenarien, die vollständige Oberfläche in drei Sprachen, das Methodik-Fenster und optionaler Ton. Auch Modus B (Entscheidungsmodus, interaktiv) ist umgesetzt: vier Krisen mit regelbasiertem Gegner und eine Auswertung am Ende. Auch eine 3D-Globus-Ansicht ist umgesetzt: Ein Umschalter Karte / Globus über der Karte zeigt dieselbe Simulation auf einer Kugel, ballistische Raketen fliegen dort auf Bögen über der Oberfläche. Hintergrund: der [Entwurf](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) (ungarisch) und der [Umsetzungsplan](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md) (englisch).
+**Status:** Modus A (geskriptete Wiedergabe) ist umgesetzt: sieben Szenarien, die vollständige Oberfläche in drei Sprachen, das Methodik-Fenster und optionaler Ton. Auch Modus B (Entscheidungsmodus, interaktiv) ist umgesetzt: vier Krisen mit regelbasiertem Gegner und eine Auswertung am Ende. Auch eine 3D-Globus-Ansicht ist umgesetzt: Ein Umschalter Karte / Globus über der Karte zeigt dieselbe Simulation auf einer Kugel, ballistische Raketen fliegen dort auf Bögen über der Oberfläche. Szenarien lassen sich verändern (Szenario verändern) und als Link teilen. Hintergrund: der [Entwurf](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) (ungarisch) und der [Umsetzungsplan](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md) (englisch).
 
 **Schlagwörter:** Atomkrieg · Simulation · Kernwaffenwirkung · Datenvisualisierung · Weltkarte · deck.gl · WebGL · Geodaten · Bevölkerungsdaten · GHSL · Natural Earth · TypeScript · Vite · i18n
 
@@ -93,6 +93,12 @@ Der Umschalter Karte / Globus oben links auf der Karte zeigt dieselbe Simulation
 
 ![NATO–Russland auf dem Globus: Raketen überqueren die Arktis in Richtung Nordamerika](docs/screens/globe.png)
 
+## Verändern und teilen
+
+**Szenario verändern** im linken Bereich fragt „was wäre, wenn“ zum geladenen Szenario: wie viel vom Plan jeder Seite gestartet wird (nichts bis alles), die Sprengkraft jedes Sprengkopfs (25–200 %), die Detonationshöhe (Luft- oder Bodendetonation für alle) und der Wind, der den Fallout trägt. Ziele, Flugbahnen und Zeitablauf bleiben die des Szenarios: Der Editor skaliert und verändert die Angriffe des Szenarios, er wählt nie Ziele aus. Eine veränderte Version weist im Bereich und im Ereignisprotokoll darauf hin; ihre Einblendungen beschreiben weiterhin das ursprüngliche Szenario.
+
+**Teilen** in der oberen Leiste kopiert einen Link auf das Gezeigte. In der Wiedergabe enthält er das Szenario, den Zeitpunkt und etwaige Änderungen; im Entscheidungsmodus die Krise, die Seite und alle bisherigen Entscheidungen. Beim Öffnen wird derselbe Ablauf erneut gespielt (gleiche Entscheidungen ergeben immer denselben Ablauf), bis zum nächsten Entscheidungspunkt oder bis zur Auswertung eines beendeten Durchlaufs. Der Zustand steht im Fragment des Links (nach `#`) und wird an keinen Server gesendet.
+
 ## Screenshots
 
 | | |
@@ -128,7 +134,7 @@ Der vollständige Text steht in der App (Methodik). Kurz gefasst:
 1. Modus A: filmische Wiedergabe (umgesetzt)
 2. Modus B: Entscheidungsmodus (Krisen, Auswahl militärischer Ziele, regelbasierter Gegner, Auswertung) (umgesetzt)
 3. 3D-Globus-Ansicht (umgesetzt)
-4. Szenario-Editor und teilbare Links
+4. Szenario-Editor und teilbare Links (umgesetzt)
 
 ## Daten und Quellen
 

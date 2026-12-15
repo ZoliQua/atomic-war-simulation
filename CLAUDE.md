@@ -9,7 +9,8 @@ Browser-based, cinematic nuclear war simulation (Mode A: scripted playback). It 
 - Design (Hungarian, source of truth for intent): `docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md`
 - Implementation plan (English, task-by-task): `docs/superpowers/plans/2026-12-06-atomic-war-simulation.md`
 - Mode B (interactive Decision mode) is implemented; spec: `docs/superpowers/specs/2026-12-10-mode-b-decision-design.md` (Hungarian).
-- 3D globe view is implemented (deck.gl `_GlobeView`, Map / Globe switch over the map, saved in `localStorage`). Next phase on the roadmap: scenario editor and shareable links.
+- 3D globe view is implemented (deck.gl `_GlobeView`, Map / Globe switch over the map, saved in `localStorage`).
+- Scenario editor and shareable links are implemented; spec: `docs/superpowers/specs/2026-12-15-scenario-editor-links-design.md` (Hungarian). Every roadmap item is done.
 
 ## Commands
 
@@ -32,6 +33,8 @@ npm run build       # tsc --noEmit && vite build
 - `src/scenarios/build.ts`: shared helpers for writing scenarios: `L` (EN/DE/HU text), `H`, `wave()` (expands strike waves into one launch event per warhead), `city()`/`field()`, `count()`, `ballistic()`/`nearest()` and the `SRBM_MAX_KM`/`ICBM_MIN_KM` range classes. Use them instead of hand-writing events.
 - `src/decision/`: Mode B engine, pure and deterministic like `src/sim`. `playGame(crisis, sideId, decisions)` returns a `GameRun` holding an ordinary `Scenario` (so `expandScenario` and `computeState` apply unchanged) plus the pending decision point. The only randomness is `mulberry32` seeded per round by `decisionSeed(crisis.seed, decisions up to that round)`; wall-clock time never enters the sim or the seed, and a timeout is stored as an ordinary hold decision. `ladder.ts` (six levels, availability), `adversary.ts` (rule-based, doctrine parameters, one draw per answer), `strikes.ts` (scripted full strike, city counting, viewer picks), `crises/` (four crises: `false-alarm`, `india-pakistan`, `taiwan-strait`, `nato-russia`; each has an opening, target sets, weapons and doctrines). No score, win or lose wording anywhere; the viewer never selects cities.
 - `src/ui/decision/`: Mode B UI (crisis panel, decision dialog, target picker, review panel, controller). Vanilla TypeScript DOM, trilingual via `t()`; the review compares with a path of holding at every point.
+- `src/scenarios/variant.ts`: the editor's what-if variants of a registry scenario (`applyVariant`: share of each actor's launches, yield %, burst override, wind). Pure; the default variant returns the scenario itself, so the regression pin is untouched. A variant never adds targets or moves aim points: the editor must not become a target picker (Mode B anti-goal).
+- `src/ui/shareLink.ts`: link state in the URL fragment (`#s=…` playback with variant and time, `#c=…&side=…&d=…` a Decision run). Parsing is strict (ids `[a-z0-9-]`, values only from the editor's steps); decisions are replayed through `playablePrefix` (`src/decision/game.ts`), never trusted.
 - `src/workers/casualtySession.ts`: one persistent casualty worker that keeps decoded population tiles between requests. It serves full recomputation after each decision (superseded requests reject with `superseded`) and single-warhead `estimate()` for target previews.
 - Regression pin: `tests/scenarios/regression.test.ts` pins the India–Pakistan expansion (250 warheads, 12,050 kt, FNV-1a hash of every warhead). If a scenario or `expand` change is intended, update the pin in the same commit and say why.
 
