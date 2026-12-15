@@ -39,6 +39,7 @@ export const en = {
     title: 'Copy a link to what is on screen: the scenario, the moment, and any changes or decisions',
     copied: 'Link copied. It opens this scenario at this moment.',
     inBar: 'The link is in the address bar.',
+    unavailable: 'Nothing to share yet.',
     invalid: 'This link could not be opened: it names an unknown scenario or crisis.',
   },
   camera: {

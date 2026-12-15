@@ -10,8 +10,8 @@ import { onNearSide } from '../render/globe';
 import { destination } from '../sim/geo';
 import { createFx, detonationFx } from '../render/fx';
 import { buildSimLayers, newDetonationYieldKt, resetSimLayerCaches, type SimLayerOptions } from '../render/simLayers';
-import { blocTint, getScenario, SCENARIOS } from '../scenarios';
-import { applyVariant, DEFAULT_VARIANT, variantBase, type Variant } from '../scenarios/variant';
+import { blocTint, getScenario, loadFilter, SCENARIOS, startupScenarioId } from '../scenarios';
+import { applyVariant, DEFAULT_VARIANT, normalizeVariant, variantBase, type Variant } from '../scenarios/variant';
 import { getCrisis } from '../decision/crises';
 import { expandScenario } from '../sim/expand';
 import { nextEventTime } from '../sim/nextEvent';
@@ -534,12 +534,14 @@ export function startApp(root: HTMLElement): AppHandle {
   async function loadScenario(id: string, lo: LoadScenarioOptions = {}): Promise<void> {
     const base = getScenario(id);
     if (!base) throw new Error(`Unknown scenario id: "${id}"`);
-    const scenario = applyVariant(base, lo.variant ?? DEFAULT_VARIANT);
+    // Shares for actors the scenario does not have (from a hand-edited link) are dropped.
+    const variant = normalizeVariant(base, lo.variant ?? DEFAULT_VARIANT);
+    const scenario = applyVariant(base, variant);
     // Only a refresh of the same registry scenario keeps the timeline (a variant has the same length).
     const keepT = lo.keepT === true && playbackId === id && cur !== null && isPlaybackScenario(cur.scenario);
     const wasPlaying = keepT && cur!.player.playing;
     playbackId = id;
-    playbackVariant = lo.variant ?? DEFAULT_VARIANT;
+    playbackVariant = variant;
     playbackScenario = scenario;
     // Autoplay is decided when casualties arrive: a Mode A load finishing after a switch to Decision stays paused.
     const done = present(scenario, { casualties: oneShotCasualties, keepT }, () => mode === 'playback' && (!keepT || wasPlaying));
@@ -559,7 +561,7 @@ export function startApp(root: HTMLElement): AppHandle {
 
   function share(): void {
     const link = currentLink();
-    if (!link) return;
+    if (!link) return showToast(t('share.unavailable'));
     const url = shareUrl(link, location);
     // Without a clipboard the link goes into the address bar, to be copied by hand.
     const inBar = (): void => {
@@ -713,7 +715,8 @@ export function startApp(root: HTMLElement): AppHandle {
     } else {
       setLeftPanel(null);
       // Back to Mode A: show its last registry scenario again if something else (a Decision run) replaced it.
-      const id = playbackId ?? cur?.scenario.id;
+      // A Decision link opened on a fresh load leaves no Mode A scenario yet: start from the startup one.
+      const id = playbackId ?? startupScenarioId(SCENARIOS, loadFilter());
       if (id && (cur === null || cur.scenario !== playbackScenario)) loadScenario(id, { variant: playbackVariant }).catch((err: unknown) => console.error(err));
       else syncTimeline();
     }

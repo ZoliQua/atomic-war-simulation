@@ -3,6 +3,7 @@ import { playablePrefix, playGame } from '../../src/decision/game';
 import { mildestPath } from '../../src/decision/autoplay';
 import { getCrisis } from '../../src/decision/crises';
 import type { Decision } from '../../src/decision/types';
+import { SCENARIOS } from '../../src/scenarios';
 import { DEFAULT_VARIANT } from '../../src/scenarios/variant';
 import { formatLink, parseLink, shareUrl, type LinkState } from '../../src/ui/shareLink';
 
@@ -17,6 +18,14 @@ describe('share links', () => {
     const hash = formatLink(s);
     expect(hash).toBe('s=nato-russia&t=3600&n.usa=50&n.russia=0&y=150&b=surface&w=270');
     expect(parseLink(`#${hash}`)).toEqual(s);
+  });
+
+  it('round-trips every registry scenario and actor id', () => {
+    for (const sc of SCENARIOS) {
+      const share = Object.fromEntries(sc.actors.map((a) => [a.id, 50]));
+      const s: LinkState = { kind: 'playback', scenarioId: sc.id, t: 60, variant: { ...DEFAULT_VARIANT, share } };
+      expect(parseLink(formatLink(s))).toEqual(s);
+    }
   });
 
   it('a default variant adds nothing to the link', () => {

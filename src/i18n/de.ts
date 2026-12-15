@@ -41,6 +41,7 @@ export const de: Dict = {
     title: 'Einen Link auf das Gezeigte kopieren: Szenario, Zeitpunkt sowie Änderungen oder Entscheidungen',
     copied: 'Link kopiert. Er öffnet dieses Szenario zu diesem Zeitpunkt.',
     inBar: 'Der Link steht in der Adressleiste.',
+    unavailable: 'Noch nichts zu teilen.',
     invalid: 'Dieser Link konnte nicht geöffnet werden: Er nennt ein unbekanntes Szenario oder eine unbekannte Krise.',
   },
   camera: {

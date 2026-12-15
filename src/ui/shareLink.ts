@@ -11,6 +11,8 @@ export type LinkState =
   | { kind: 'decision'; crisisId: string; sideId: string; decisions: Decision[] };
 
 const ID = /^[a-z0-9-]{1,64}$/;
+/** Scenario actor ids, some of them camelCase (`northKorea`, `northPact`). */
+const ACTOR = /^[A-Za-z0-9-]{1,64}$/;
 const INT = /^\d{1,7}$/;
 
 const step = (steps: readonly number[], raw: string | null): number | undefined => {
@@ -73,7 +75,7 @@ export function parseLink(hash: string): LinkState | null {
       if (!k.startsWith('n.')) continue;
       const actor = k.slice(2);
       const pct = step(SHARE_STEPS, val);
-      if (ID.test(actor) && pct !== undefined) share[actor] = pct;
+      if (ACTOR.test(actor) && pct !== undefined) share[actor] = pct;
     }
     const b = q.get('b');
     const variant: Variant = {

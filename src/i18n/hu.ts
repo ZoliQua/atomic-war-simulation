@@ -41,6 +41,7 @@ export const hu: Dict = {
     title: 'Link másolása arra, ami látható: a forgatókönyv, az időpont és a módosítások vagy döntések',
     copied: 'A link a vágólapra került. Ezt a forgatókönyvet ebben az időpontban nyitja meg.',
     inBar: 'A link a címsorban van.',
+    unavailable: 'Még nincs mit megosztani.',
     invalid: 'Ezt a linket nem sikerült megnyitni: ismeretlen forgatókönyvre vagy válsághelyzetre mutat.',
   },
   camera: {
