@@ -123,7 +123,7 @@ Az `npm run data` kb. 480 MB-ot tölt le, és kb. 65 MB gzip-elt, 5°-os népess
 
 Az alkalmazás teljesen a böngészőben fut: backend nélkül, és futás közben a saját forrásán kívülre nem küld kérést. A betűtípusok be vannak építve.
 
-Közzététel: a népességadatok nincsenek a gitben, ezért az oldal helyben épül, és készen kerül fel: `vercel build --prod`, majd `vercel deploy --prebuilt --prod`. A gyorsítótár-fejléceket a `vercel.json` állítja be.
+Közzététel: a népességadatok nincsenek a gitben, ezért az oldal helyben épül, és készen kerül fel: `vercel build --prod`, majd `vercel deploy --prebuilt --prod`. A `vercel.json` állítja be a gyorsítótár-fejléceket, és kikapcsolja a git pushra induló közzétételt (azokból hiányoznának a népességadatok).
 
 ## A módszertan röviden
 

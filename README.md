@@ -123,7 +123,7 @@ npm run dev
 
 The app runs fully client-side: no backend, and no requests beyond its own origin at runtime. Fonts are bundled.
 
-Deploying: the population data is not in git, so the site is built locally and uploaded prebuilt: `vercel build --prod`, then `vercel deploy --prebuilt --prod`. `vercel.json` sets the cache headers.
+Deploying: the population data is not in git, so the site is built locally and uploaded prebuilt: `vercel build --prod`, then `vercel deploy --prebuilt --prod`. `vercel.json` sets the cache headers and turns off deploys on git push (those builds would have no population data).
 
 ## Methodology in short
 

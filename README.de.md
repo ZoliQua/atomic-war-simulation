@@ -123,7 +123,7 @@ npm run dev
 
 Die App läuft vollständig im Browser: ohne Backend und ohne Anfragen außerhalb des eigenen Ursprungs. Schriften sind eingebunden.
 
-Veröffentlichung: Die Bevölkerungsdaten sind nicht in git, deshalb wird die Seite lokal gebaut und fertig hochgeladen: `vercel build --prod`, danach `vercel deploy --prebuilt --prod`. `vercel.json` setzt die Cache-Header.
+Veröffentlichung: Die Bevölkerungsdaten sind nicht in git, deshalb wird die Seite lokal gebaut und fertig hochgeladen: `vercel build --prod`, danach `vercel deploy --prebuilt --prod`. `vercel.json` setzt die Cache-Header und schaltet Deployments bei git push ab (diese Builds hätten keine Bevölkerungsdaten).
 
 ## Methodik in Kürze
 
