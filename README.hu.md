@@ -8,6 +8,8 @@
 
 **Állapot:** az A mód (forgatókönyvezett lejátszás) elkészült: hét forgatókönyv, a teljes felület három nyelven, a módszertani ablak és opcionális hang. A B mód (döntési mód, interaktív) is elkészült: négy válsághelyzet szabályalapú ellenféllel és egy áttekintés a végén. A 3D-s földgömb nézet is elkészült: a térkép fölötti Térkép / Földgömb kapcsolóval ugyanaz a szimuláció gömbön is látható, a ballisztikus rakéták a felszín fölötti íven repülnek. A forgatókönyvek módosíthatók (Forgatókönyv módosítása), és linkként megoszthatók. Háttér: a [tervdokumentum](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) és a [megvalósítási terv](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md) (angol).
 
+**Élőben:** [atomic-war-simulation.vercel.app](https://atomic-war-simulation.vercel.app)
+
 **Kulcsszavak:** atomháború · szimuláció · nukleáris hatások · adatvizualizáció · világtérkép · deck.gl · WebGL · térinformatika · népességadatok · GHSL · Natural Earth · TypeScript · Vite · i18n
 
 ## Mi ez?
@@ -118,6 +120,8 @@ npm run dev
 Az `npm run data` kb. 480 MB-ot tölt le, és kb. 65 MB gzip-elt, 5°-os népességcsempét ír a `public/data/` mappába (gitignore-olt). A rendszer `unzip` programját igényli. További parancsok: `npm test` (Vitest), `npm run build` (típusellenőrzés és éles build).
 
 Az alkalmazás teljesen a böngészőben fut: backend nélkül, és futás közben a saját forrásán kívülre nem küld kérést. A betűtípusok be vannak építve.
+
+Közzététel: a népességadatok nincsenek a gitben, ezért az oldal helyben épül, és készen kerül fel: `vercel build --prod`, majd `vercel deploy --prebuilt --prod`. A gyorsítótár-fejléceket a `vercel.json` állítja be.
 
 ## A módszertan röviden
 

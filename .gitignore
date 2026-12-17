@@ -8,3 +8,4 @@ dist/
 public/data/
 data-raw/
 .vercel
+.env*

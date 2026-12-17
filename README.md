@@ -8,6 +8,8 @@
 
 **Status:** Mode A (scripted playback) is implemented: seven scenarios, the full interface in three languages, the methodology panel and optional audio. Mode B (Decision mode, interactive) is implemented too: four crises with a rule-based adversary and a review at the end. A 3D globe view is implemented as well: a Map / Globe switch over the map shows the same simulation on a sphere, with ballistic missiles drawn on arcs above the surface. Scenarios can be modified (Modify scenario) and shared as links. Background: the [design](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) (Hungarian) and the [implementation plan](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md).
 
+**Live:** [atomic-war-simulation.vercel.app](https://atomic-war-simulation.vercel.app)
+
 **Keywords:** nuclear war · simulation · nuclear effects · data visualization · world map · deck.gl · WebGL · geospatial · population data · GHSL · Natural Earth · TypeScript · Vite · i18n
 
 ## What it is
@@ -118,6 +120,8 @@ npm run dev
 `npm run data` downloads about 480 MB and writes about 65 MB of gzipped 5° population tiles to `public/data/` (gitignored). It needs the system `unzip`. Other commands: `npm test` (Vitest), `npm run build` (type check and production build).
 
 The app runs fully client-side: no backend, and no requests beyond its own origin at runtime. Fonts are bundled.
+
+Deploying: the population data is not in git, so the site is built locally and uploaded prebuilt: `vercel build --prod`, then `vercel deploy --prebuilt --prod`. `vercel.json` sets the cache headers.
 
 ## Methodology in short
 
