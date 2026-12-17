@@ -1837,3 +1837,68 @@ button:focus-visible,
   z-index: 6;
   pointer-events: none;
 }
+
+/* ---- comparison with the original (right panel, while a modified version is on screen) */
+.cmp[hidden] {
+  display: none;
+}
+.cmp-grid {
+  display: grid;
+  gap: 4px;
+  font-size: 11px;
+}
+.cmp-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr;
+  column-gap: 8px;
+  align-items: baseline;
+}
+.cmp-head .cmp-h {
+  color: var(--text-dim);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cmp-k {
+  grid-column: 1 / -1;
+  color: var(--text-dim);
+}
+.cmp-head .cmp-h:first-child {
+  display: none;
+}
+.cmp-row + .cmp-row {
+  margin-top: 4px;
+}
+.cmp-v {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.cmp-head .cmp-h {
+  text-align: right;
+}
+.cmp-v {
+  white-space: nowrap;
+}
+.cmp-dc {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.cmp-d {
+  color: var(--text);
+}
+.cmp-pct {
+  color: var(--text-dim);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.cmp-pct:empty {
+  display: none;
+}
+.cmp-end,
+.cmp-note {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}

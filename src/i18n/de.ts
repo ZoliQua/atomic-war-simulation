@@ -44,6 +44,15 @@ export const de: Dict = {
     unavailable: 'Noch nichts zu teilen.',
     invalid: 'Dieser Link konnte nicht geöffnet werden: Er nennt ein unbekanntes Szenario oder eine unbekannte Krise.',
   },
+  compare: {
+    title: 'Verglichen mit dem Original',
+    original: 'Original',
+    variant: 'Diese Version',
+    diff: 'Unterschied',
+    note: 'Zu diesem Zeitpunkt der Zeitleiste. Gleiche Ziele und Zeitpunkte; nur die geänderten Einstellungen unterscheiden sich. Modellschätzungen.',
+    atEnd: 'Tote bis zum Ende ({time}): {base} im Original, {variant} in dieser Version.',
+    failed: 'Das Original konnte für den Vergleich nicht berechnet werden.',
+  },
   camera: {
     follow: 'Szenario-Kamera folgen',
     followTitle: 'Sie haben die Karte bewegt. Kamera wieder an das Szenario übergeben.',

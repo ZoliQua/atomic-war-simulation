@@ -99,6 +99,8 @@ A térkép bal felső sarkában lévő Térkép / Földgömb kapcsolóval ugyana
 
 A bal oldali panel **Forgatókönyv módosítása** része azt kérdezi a betöltött forgatókönyvről, hogy „mi lenne, ha”: mennyit indít a felek terveiből (semmit és mindent között), mekkora minden robbanófej robbanóereje (25–200 %), milyen a robbanási magasság (mindegyik légi vagy földfelszíni) és merre viszi a szél a radioaktív csapadékot. A célpontok, a röppályák és az időzítés a forgatókönyv sajátjai maradnak: a szerkesztő a forgatókönyv csapásait arányosítja és módosítja, célpontot sosem választ. A módosított változatot a panel és az eseménynapló is jelzi; a feliratai továbbra is az eredeti forgatókönyvet írják le.
 
+Amíg módosított változat látható, a jobb oldali panel **Összevetés az eredetivel** része az idővonal ugyanazon pontján az eredeti számai mellé teszi a változatéit (robbanások, robbanóerő, halálos áldozatok, sebesültek, érintettek, a különbséggel), és mindkettőnél megadja a halálos áldozatokat a végéig. Az eredetit ugyanaz a modell számolja egy második workerben.
+
 A felső sáv **Megosztás** gombja linket másol arra, ami látható. Lejátszásban ez a forgatókönyvet, az időpontot és a módosításokat tartalmazza; döntési módban a válsághelyzetet, az oldalt és az addigi összes döntést. Megnyitáskor ugyanaz a menet játszódik le újra (ugyanazok a döntések mindig ugyanazt a menetet adják) a következő döntési pontig, befejezett menetnél pedig az áttekintésig. Az állapot a link `#` utáni részében van, így semmi sem kerül szerverre.
 
 ## Képernyőképek

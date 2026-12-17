@@ -44,6 +44,15 @@ export const hu: Dict = {
     unavailable: 'Még nincs mit megosztani.',
     invalid: 'Ezt a linket nem sikerült megnyitni: ismeretlen forgatókönyvre vagy válsághelyzetre mutat.',
   },
+  compare: {
+    title: 'Összevetés az eredetivel',
+    original: 'Eredeti',
+    variant: 'Ez a változat',
+    diff: 'Különbség',
+    note: 'Az idővonal ezen pontján. Ugyanazok a célpontok és időpontok; csak a módosított beállítások térnek el. Modellbecslések.',
+    atEnd: 'Halálos áldozatok a végéig ({time}): az eredetiben {base}, ebben a változatban {variant}.',
+    failed: 'Az eredetit nem sikerült kiszámítani az összevetéshez.',
+  },
   camera: {
     follow: 'Forgatókönyv-kamera követése',
     followTitle: 'Elmozdította a térképet. A kamera visszaadása a forgatókönyvnek.',

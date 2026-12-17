@@ -99,6 +99,8 @@ Der Umschalter Karte / Globus oben links auf der Karte zeigt dieselbe Simulation
 
 **Szenario verändern** im linken Bereich fragt „was wäre, wenn“ zum geladenen Szenario: wie viel vom Plan jeder Seite gestartet wird (nichts bis alles), die Sprengkraft jedes Sprengkopfs (25–200 %), die Detonationshöhe (Luft- oder Bodendetonation für alle) und der Wind, der den Fallout trägt. Ziele, Flugbahnen und Zeitablauf bleiben die des Szenarios: Der Editor skaliert und verändert die Angriffe des Szenarios, er wählt nie Ziele aus. Eine veränderte Version weist im Bereich und im Ereignisprotokoll darauf hin; ihre Einblendungen beschreiben weiterhin das ursprüngliche Szenario.
 
+Solange eine veränderte Version zu sehen ist, stellt **Verglichen mit dem Original** im rechten Bereich ihre Zähler denen des Originals zum selben Zeitpunkt gegenüber (Detonationen, Sprengkraft, Tote, Verletzte, Betroffene, mit dem Unterschied) und nennt die Toten bis zum Ende für beide. Das Original wird mit demselben Modell in einem zweiten Worker berechnet.
+
 **Teilen** in der oberen Leiste kopiert einen Link auf das Gezeigte. In der Wiedergabe enthält er das Szenario, den Zeitpunkt und etwaige Änderungen; im Entscheidungsmodus die Krise, die Seite und alle bisherigen Entscheidungen. Beim Öffnen wird derselbe Ablauf erneut gespielt (gleiche Entscheidungen ergeben immer denselben Ablauf), bis zum nächsten Entscheidungspunkt oder bis zur Auswertung eines beendeten Durchlaufs. Der Zustand steht im Fragment des Links (nach `#`) und wird an keinen Server gesendet.
 
 ## Screenshots
