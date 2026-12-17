@@ -11,12 +11,12 @@ import { destination } from '../sim/geo';
 import { createFx, detonationFx } from '../render/fx';
 import { buildSimLayers, newDetonationYieldKt, resetSimLayerCaches, type SimLayerOptions } from '../render/simLayers';
 import { blocTint, getScenario, loadFilter, SCENARIOS, startupScenarioId } from '../scenarios';
-import { applyVariant, DEFAULT_VARIANT, normalizeVariant, variantBase, type Variant } from '../scenarios/variant';
+import { applyVariant, DEFAULT_VARIANT, isDefaultVariant, normalizeVariant, variantBase, type Variant } from '../scenarios/variant';
 import { getCrisis } from '../decision/crises';
 import { expandScenario } from '../sim/expand';
 import { nextEventTime } from '../sim/nextEvent';
-import { computeState } from '../sim/timeline';
-import type { CasualtyResult, ExpandedScenario, Scenario } from '../sim/types';
+import { computeState, statsAt } from '../sim/timeline';
+import type { CasualtyResult, ExpandedScenario, Scenario, Stats } from '../sim/types';
 import { runCasualtiesInWorker, type CasualtyRun } from '../workers/casualtyClient';
 import { createAudio, isPlaybackStep, readAudioPref, writeAudioPref } from './audio';
 import { createCaptions } from './captions';
@@ -36,6 +36,7 @@ import { mountDecisionMode } from './decision/decisionMode';
 import { createTopBar, type Quality } from './topBar';
 import { parseLink, shareUrl, type LinkState } from './shareLink';
 import { createVariantEditor } from './variantEditor';
+import { createComparePanel, type CompareValues } from './comparePanel';
 
 /** A quarter of the Earth's circumference (km): the point 90° from the view centre lies near the globe's outline. */
 const QUARTER_EARTH_KM = (Math.PI * 6371.0088) / 2;
@@ -174,6 +175,8 @@ export function startApp(root: HTMLElement): AppHandle {
   /** The variant it was shown with, and the scenario object that resulted. */
   let playbackVariant: Variant = DEFAULT_VARIANT;
   let playbackScenario: Scenario | null = null;
+  /** The original of the registry scenario shown as a variant, with its own casualties, for the comparison panel. */
+  let compareBase: { id: string; x: ExpandedScenario; casualties: CasualtyResult | null; failed: boolean; run: CasualtyRun | null } | null = null;
   /** Arguments of the latest load (incl. its autoplay predicate, mode-aware for Mode A), for the overlay's Retry. */
   let lastShow: { scenario: Scenario; opts: ShowScenarioOptions; autoplay: () => boolean } | null = null;
   const audio = createAudio(readAudioPref());
@@ -266,7 +269,8 @@ export function startApp(root: HTMLElement): AppHandle {
     if (left.firstElementChild !== next || left.childElementCount !== 1) left.replaceChildren(next);
     left.scrollTop = 0;
   };
-  const right = h('aside', 'panel panel-right', {}, [stats.el, eventLog.el]);
+  const compare = createComparePanel();
+  const right = h('aside', 'panel panel-right', {}, [stats.el, compare.el, eventLog.el]);
   const mapEl = h('div', 'map');
   const ovText = h('div', 'ov-text');
   const ovFill = h('div', 'ov-fill');
@@ -454,6 +458,47 @@ export function startApp(root: HTMLElement): AppHandle {
 
   const perf = import.meta.env.DEV && new URLSearchParams(location.search).has('perf') ? createPerfReadout(stage) : null;
 
+  /** The comparison panel's values while a modified version is on screen in Playback, else null (hidden). */
+  function compareValues(now: Stats, tNow: number): CompareValues | null {
+    if (mode !== 'playback' || !cur || cur.scenario !== playbackScenario || isDefaultVariant(playbackVariant)) return null;
+    const b = compareBase;
+    if (!b || b.id !== playbackId) return null;
+    const end = cur.scenario.durationSec;
+    const ready = cur.casualties !== null;
+    return {
+      base: b.casualties ? statsAt(b.x, b.casualties, tNow) : null,
+      variant: ready ? now : null,
+      baseEndDeaths: b.casualties ? statsAt(b.x, b.casualties, end).deaths : null,
+      variantEndDeaths: ready ? statsAt(cur.x, cur.casualties, end).deaths : null,
+      durationSec: end,
+      failed: b.failed,
+    };
+  }
+
+  /** Computes the original's casualties once per registry scenario, in its own worker, when a variant needs them. */
+  function ensureCompareBase(id: string, base: Scenario): void {
+    if (compareBase?.id === id) return;
+    compareBase?.run?.cancel();
+    const entry: NonNullable<typeof compareBase> = { id, x: expandScenario(base), casualties: null, failed: false, run: null };
+    compareBase = entry;
+    const r = runCasualtiesInWorker(entry.x);
+    entry.run = r;
+    r.promise.then(
+      (res) => {
+        entry.run = null;
+        entry.casualties = res;
+        dirty = true;
+      },
+      (err: unknown) => {
+        entry.run = null;
+        if (compareBase !== entry) return; // replaced by another scenario's original
+        entry.failed = true;
+        dirty = true;
+        console.error(err);
+      },
+    );
+  }
+
   function renderAt(tNow: number): void {
     if (!cur) return;
     const t0 = perf ? performance.now() : 0;
@@ -461,6 +506,7 @@ export function startApp(root: HTMLElement): AppHandle {
     topBar.update(s, cur.scenario);
     timeline.update();
     stats.update(s, cur.casualties !== null, performance.now());
+    compare.update(compareValues(s.stats, tNow));
     arsenal.update(s);
     eventLog.update(s);
     captions.update(s);
@@ -513,6 +559,7 @@ export function startApp(root: HTMLElement): AppHandle {
     variantEditor.relabel();
     arsenal.relabel();
     stats.relabel();
+    compare.relabel();
     eventLog.relabel();
     captions.relabel();
     popup.relabel();
@@ -543,6 +590,7 @@ export function startApp(root: HTMLElement): AppHandle {
     playbackId = id;
     playbackVariant = variant;
     playbackScenario = scenario;
+    if (!isDefaultVariant(variant)) ensureCompareBase(id, base);
     // Autoplay is decided when casualties arrive: a Mode A load finishing after a switch to Decision stays paused.
     const done = present(scenario, { casualties: oneShotCasualties, keepT }, () => mode === 'playback' && (!keepT || wasPlaying));
     if (lo.t !== undefined && lo.t > 0) cur?.player.seek(lo.t);
@@ -707,6 +755,8 @@ export function startApp(root: HTMLElement): AppHandle {
     if (m === mode) return;
     mode = m;
     saveMode(m);
+    // The comparison panel shows only in Playback.
+    dirty = true;
     topBar.relabel();
     if (m === 'decision') {
       // The Decision controller (a mode listener) supplies the left panel.

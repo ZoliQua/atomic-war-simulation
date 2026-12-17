@@ -1,7 +1,7 @@
 import { fmtYield, tAll, type LocalizedText } from '../i18n';
 import { positionAt } from './flight';
 import { FALLOUT_HORIZON_H } from './params';
-import type { CasualtyResult, DetonationImpact, ExpandedScenario, LogEntry, SimState, Warhead } from './types';
+import type { CasualtyResult, DetonationImpact, ExpandedScenario, LogEntry, SimState, Stats, Warhead } from './types';
 
 const RECENT_SEC = 60;
 
@@ -118,6 +118,31 @@ export function impactAt(imp: DetonationImpact, ageSec: number): { deaths: numbe
  * Injured = prompt injured + cumulative fallout injured (no overlap correction, kept simple).
  * Without casualties (still loading) deaths/injured/affected are 0.
  */
+function statsFrom(x: ExpandedScenario, c: CasualtyResult | null, p: Pre, k: number, t: number): Stats {
+  const ws = x.warheads;
+  let deaths = p.deaths[k]!, injured = p.injured[k]!;
+  if (c) {
+    // Warheads with detT <= t - FALLOUT_HORIZON_H have full fallout: use prefix sums; the rest are interpolated.
+    const full = upperBound(p.detT, t - FALLOUT_HORIZON_H * 3600);
+    deaths += p.falloutDeathsEnd[full]!;
+    injured += p.falloutInjuredEnd[full]!;
+    for (let i = full; i < k; i++) {
+      const imp = c.impacts[i]!;
+      const hours = (t - ws[i]!.detT) / 3600;
+      deaths += falloutAt(imp.falloutDeathsByHour, hours);
+      injured += falloutAt(imp.falloutInjuredByHour, hours);
+    }
+  }
+
+  return { detonations: k, megatons: p.mt[k]!, deaths, injured, affected: p.affected[k]! };
+}
+
+/** The counters alone (what `computeState(x, c, t).stats` holds), without the per-warhead lists: for comparisons. */
+export function statsAt(x: ExpandedScenario, c: CasualtyResult | null, t: number): Stats {
+  const p = getPre(x, c);
+  return statsFrom(x, c, p, upperBound(p.detT, t), t);
+}
+
 export function computeState(x: ExpandedScenario, c: CasualtyResult | null, t: number): SimState {
   const p = getPre(x, c);
   const ws = x.warheads;
@@ -146,20 +171,6 @@ export function computeState(x: ExpandedScenario, c: CasualtyResult | null, t: n
   }
   recent.reverse();
 
-  let deaths = p.deaths[k]!, injured = p.injured[k]!;
-  if (c) {
-    // Warheads with detT <= t - FALLOUT_HORIZON_H have full fallout: use prefix sums; the rest are interpolated.
-    const full = upperBound(p.detT, t - FALLOUT_HORIZON_H * 3600);
-    deaths += p.falloutDeathsEnd[full]!;
-    injured += p.falloutInjuredEnd[full]!;
-    for (let i = full; i < k; i++) {
-      const imp = c.impacts[i]!;
-      const hours = (t - ws[i]!.detT) / 3600;
-      deaths += falloutAt(imp.falloutDeathsByHour, hours);
-      injured += falloutAt(imp.falloutInjuredByHour, hours);
-    }
-  }
-
   const arsenalLeft: Record<string, number> = {};
   for (const a of x.scenario.actors) {
     arsenalLeft[a.id] = a.warheads - upperBound(p.launchTs.get(a.id) ?? [], t);
@@ -173,7 +184,7 @@ export function computeState(x: ExpandedScenario, c: CasualtyResult | null, t: n
     recent,
     captions,
     log: p.log.slice(0, upperBound(p.logT, t)),
-    stats: { detonations: k, megatons: p.mt[k]!, deaths, injured, affected: p.affected[k]! },
+    stats: statsFrom(x, c, p, k, t),
     arsenalLeft,
   };
 }

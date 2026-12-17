@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { expandScenario } from '../../src/sim/expand';
-import { computeState, impactAt } from '../../src/sim/timeline';
+import { computeState, impactAt, statsAt } from '../../src/sim/timeline';
 import type { SimState } from '../../src/sim/types';
 import { makeScenario } from '../fixtures/scenario';
 import { fakeCasualties } from '../fixtures/casualties';
@@ -32,6 +32,13 @@ describe('computeState', () => {
     expect(end.stats.detonations).toBe(x.warheads.length);
     expect(end.stats.megatons).toBeCloseTo(x.warheads.reduce((s, w) => s + w.yieldKt, 0) / 1000, 6);
     expect(end.arsenalLeft['a']).toBe(1000 - x.warheads.filter((w) => w.actor === 'a').length);
+  });
+
+  it('statsAt gives the same counters as computeState, with or without casualties', () => {
+    for (const t of [-1, 0, 10, 450, 1234, 3600, 9999, 1e9]) {
+      expect(statsAt(x, c, t)).toEqual(computeState(x, c, t).stats);
+      expect(statsAt(x, null, t)).toEqual(computeState(x, null, t).stats);
+    }
   });
 
   it('defcon, captions, log', () => {

@@ -99,6 +99,8 @@ The Map / Globe switch in the top-left corner of the map shows the same simulati
 
 **Modify scenario** in the left panel asks "what if" of the loaded scenario: how much of each side's plan is launched (none to all), the yield of every warhead (25–200 %), the burst height (air or surface for all) and the wind that carries the fallout. Targets, flight paths and timing stay the scenario's own: the editor scales and changes the scenario's strikes, it never picks targets. A modified version says so in the panel and in the event log; its captions still describe the original scenario.
 
+While a modified version is on screen, **Compared with the original** in the right panel puts its counters next to the original's at the same moment of the timeline (detonations, yield, deaths, injured, affected, with the difference), and gives the deaths by the end of both. The original is computed with the same model in a second worker.
+
 **Share** in the top bar copies a link to what is on screen. In Playback it holds the scenario, the moment and any changes; in Decision mode it holds the crisis, the side and every decision so far, and opening it replays the same run (the same decisions always give the same run) up to the next decision point, or to the review of a finished run. The state lives in the link's fragment (after `#`), so nothing is sent to a server.
 
 ## Screenshots

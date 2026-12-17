@@ -42,6 +42,15 @@ export const en = {
     unavailable: 'Nothing to share yet.',
     invalid: 'This link could not be opened: it names an unknown scenario or crisis.',
   },
+  compare: {
+    title: 'Compared with the original',
+    original: 'Original',
+    variant: 'This version',
+    diff: 'Difference',
+    note: 'At this moment of the timeline. Same targets and timing; only the changed settings differ. Model estimates.',
+    atEnd: 'Deaths by the end ({time}): {base} in the original, {variant} in this version.',
+    failed: 'The original could not be computed for the comparison.',
+  },
   camera: {
     follow: 'Follow scenario camera',
     followTitle: 'You moved the map. Hand the camera back to the scenario.',
