@@ -23,6 +23,8 @@ export interface TopBarOptions {
   onAbout(): void;
   /** Opens the methodology panel. */
   onMethodology(): void;
+  /** Copies a link to what is on screen. */
+  onShare(): void;
   getMode(): AppMode;
   /** The viewer picked the other mode in the "Playback | Decision" switch. */
   onMode(m: AppMode): void;
@@ -79,6 +81,8 @@ export function createTopBar(opts: TopBarOptions): TopBar {
 
   const about = h('button', 'tb-info', { type: 'button' });
   const method = h('button', 'tb-info', { type: 'button' });
+  const share = h('button', 'tb-info tb-share', { type: 'button' });
+  share.addEventListener('click', () => opts.onShare());
   about.addEventListener('click', () => opts.onAbout());
   method.addEventListener('click', () => opts.onMethodology());
 
@@ -86,7 +90,7 @@ export function createTopBar(opts: TopBarOptions): TopBar {
     h('div', 'tb-scenario', {}, [h('span', 'tb-dot', { 'aria-hidden': 'true' }), label, title]),
     h('div', 'tb-time', {}, [date, h('span', 'tb-utc-k', {}, ['UTC']), utc, elapsed]),
     defcon,
-    h('div', 'tb-controls', {}, [mode.el, lang, method, about, quality.b, sound.b]),
+    h('div', 'tb-controls', {}, [mode.el, lang, share, method, about, quality.b, sound.b]),
   ]);
 
   const titleSlot = new TextSlot(title);
@@ -114,6 +118,8 @@ export function createTopBar(opts: TopBarOptions): TopBar {
     mode.relabel();
     about.textContent = t('topbar.about');
     method.textContent = t('topbar.methodology');
+    share.textContent = t('share.button');
+    setAttr(share, 'title', t('share.title'));
     const q = opts.getQuality();
     quality.k.textContent = t('topbar.quality');
     quality.v.textContent = t(q === 'high' ? 'quality.high' : 'quality.normal');

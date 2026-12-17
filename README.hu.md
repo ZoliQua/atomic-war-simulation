@@ -6,7 +6,7 @@
 
 ![A globális csapásváltás forgatókönyv három órával a kezdet után: rakétapályák, detonációk, élő számlálók és eseménynapló](docs/screens/global-exchange-peak.png)
 
-**Állapot:** az A mód (forgatókönyvezett lejátszás) elkészült: hét forgatókönyv, a teljes felület három nyelven, a módszertani ablak és opcionális hang. A B mód (döntési mód, interaktív) is elkészült: négy válsághelyzet szabályalapú ellenféllel és egy áttekintés a végén. A 3D-s földgömb nézet is elkészült: a térkép fölötti Térkép / Földgömb kapcsolóval ugyanaz a szimuláció gömbön is látható, a ballisztikus rakéták a felszín fölötti íven repülnek. Háttér: a [tervdokumentum](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) és a [megvalósítási terv](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md) (angol).
+**Állapot:** az A mód (forgatókönyvezett lejátszás) elkészült: hét forgatókönyv, a teljes felület három nyelven, a módszertani ablak és opcionális hang. A B mód (döntési mód, interaktív) is elkészült: négy válsághelyzet szabályalapú ellenféllel és egy áttekintés a végén. A 3D-s földgömb nézet is elkészült: a térkép fölötti Térkép / Földgömb kapcsolóval ugyanaz a szimuláció gömbön is látható, a ballisztikus rakéták a felszín fölötti íven repülnek. A forgatókönyvek módosíthatók (Forgatókönyv módosítása), és linkként megoszthatók. Háttér: a [tervdokumentum](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) és a [megvalósítási terv](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md) (angol).
 
 **Kulcsszavak:** atomháború · szimuláció · nukleáris hatások · adatvizualizáció · világtérkép · deck.gl · WebGL · térinformatika · népességadatok · GHSL · Natural Earth · TypeScript · Vite · i18n
 
@@ -93,6 +93,12 @@ A térkép bal felső sarkában lévő Térkép / Földgömb kapcsolóval ugyana
 
 ![NATO–Oroszország a földgömbön: a rakéták az Északi-sarkvidék fölött repülnek Észak-Amerika felé](docs/screens/globe.png)
 
+## Módosítás és megosztás
+
+A bal oldali panel **Forgatókönyv módosítása** része azt kérdezi a betöltött forgatókönyvről, hogy „mi lenne, ha”: mennyit indít a felek terveiből (semmit és mindent között), mekkora minden robbanófej robbanóereje (25–200 %), milyen a robbanási magasság (mindegyik légi vagy földfelszíni) és merre viszi a szél a radioaktív csapadékot. A célpontok, a röppályák és az időzítés a forgatókönyv sajátjai maradnak: a szerkesztő a forgatókönyv csapásait arányosítja és módosítja, célpontot sosem választ. A módosított változatot a panel és az eseménynapló is jelzi; a feliratai továbbra is az eredeti forgatókönyvet írják le.
+
+A felső sáv **Megosztás** gombja linket másol arra, ami látható. Lejátszásban ez a forgatókönyvet, az időpontot és a módosításokat tartalmazza; döntési módban a válsághelyzetet, az oldalt és az addigi összes döntést. Megnyitáskor ugyanaz a menet játszódik le újra (ugyanazok a döntések mindig ugyanazt a menetet adják) a következő döntési pontig, befejezett menetnél pedig az áttekintésig. Az állapot a link `#` utáni részében van, így semmi sem kerül szerverre.
+
 ## Képernyőképek
 
 | | |
@@ -128,7 +134,7 @@ A teljes szöveg az alkalmazásban olvasható (Módszertan). Röviden:
 1. A mód: filmszerű lejátszás (kész)
 2. B mód: döntési mód (válsághelyzetek, katonai célpontok választása, szabályalapú ellenfél, áttekintés) (kész)
 3. 3D-s földgömb nézet (kész)
-4. Forgatókönyv-szerkesztő és megosztható hivatkozások
+4. Forgatókönyv-szerkesztő és megosztható linkek (kész)
 
 ## Adatok és források
 

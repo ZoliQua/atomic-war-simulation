@@ -28,6 +28,8 @@ export interface ScenarioPanelOptions {
   onLayers(layers: LayerToggles): void;
   /** Section inserted between the list and the layer toggles (the parties' arsenal bars). */
   partiesEl: HTMLElement;
+  /** Section shown right below the list (the "Modify scenario" editor). */
+  editorEl?: HTMLElement;
 }
 
 export interface ScenarioPanel {
@@ -116,6 +118,7 @@ export function createScenarioPanel(opts: ScenarioPanelOptions): ScenarioPanel {
 
   const el = h('div', 'sp', {}, [
     h('section', 'pn-section sp-scenarios', {}, [heading, filter, hidden, list, empty]),
+    opts.editorEl,
     opts.partiesEl,
     h('section', 'pn-section ly', {}, [layersHeading, layerList]),
   ]);

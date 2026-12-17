@@ -6,7 +6,7 @@
 
 ![The global exchange scenario three hours in: missile trajectories, detonations, live counters and the event log](docs/screens/global-exchange-peak.png)
 
-**Status:** Mode A (scripted playback) is implemented: seven scenarios, the full interface in three languages, the methodology panel and optional audio. Mode B (Decision mode, interactive) is implemented too: four crises with a rule-based adversary and a review at the end. A 3D globe view is implemented as well: a Map / Globe switch over the map shows the same simulation on a sphere, with ballistic missiles drawn on arcs above the surface. Background: the [design](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) (Hungarian) and the [implementation plan](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md).
+**Status:** Mode A (scripted playback) is implemented: seven scenarios, the full interface in three languages, the methodology panel and optional audio. Mode B (Decision mode, interactive) is implemented too: four crises with a rule-based adversary and a review at the end. A 3D globe view is implemented as well: a Map / Globe switch over the map shows the same simulation on a sphere, with ballistic missiles drawn on arcs above the surface. Scenarios can be modified (Modify scenario) and shared as links. Background: the [design](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) (Hungarian) and the [implementation plan](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md).
 
 **Keywords:** nuclear war · simulation · nuclear effects · data visualization · world map · deck.gl · WebGL · geospatial · population data · GHSL · Natural Earth · TypeScript · Vite · i18n
 
@@ -93,6 +93,12 @@ The Map / Globe switch in the top-left corner of the map shows the same simulati
 
 ![NATO–Russia on the globe: missiles cross the Arctic toward North America](docs/screens/globe.png)
 
+## Modify and share
+
+**Modify scenario** in the left panel asks "what if" of the loaded scenario: how much of each side's plan is launched (none to all), the yield of every warhead (25–200 %), the burst height (air or surface for all) and the wind that carries the fallout. Targets, flight paths and timing stay the scenario's own: the editor scales and changes the scenario's strikes, it never picks targets. A modified version says so in the panel and in the event log; its captions still describe the original scenario.
+
+**Share** in the top bar copies a link to what is on screen. In Playback it holds the scenario, the moment and any changes; in Decision mode it holds the crisis, the side and every decision so far, and opening it replays the same run (the same decisions always give the same run) up to the next decision point, or to the review of a finished run. The state lives in the link's fragment (after `#`), so nothing is sent to a server.
+
 ## Screenshots
 
 | | |
@@ -128,7 +134,7 @@ The full text is in the app (Methodology). In brief:
 1. Mode A: cinematic playback (implemented)
 2. Mode B: Decision mode (crises, choose military targets, rule-based adversary, review) (implemented)
 3. 3D globe view (implemented)
-4. Scenario editor and shareable links
+4. Scenario editor and shareable links (implemented)
 
 ## Data and attribution
 

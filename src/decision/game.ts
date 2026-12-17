@@ -258,3 +258,21 @@ export function playGame(c: Crisis, sideId: string, decisions: Decision[]): Game
   };
   return { scenario, points, pending, ended, adversaryLevels, arsenalLeft: { ...arsenal } };
 }
+
+/**
+ * The longest prefix of `decisions` that `playGame` accepts and that the run still asks for (for decisions read from
+ * a shared link): an unavailable level, an invalid pick or a decision after the run ended ends the list there.
+ */
+export function playablePrefix(c: Crisis, sideId: string, decisions: Decision[]): Decision[] {
+  const out: Decision[] = [];
+  for (const d of decisions) {
+    if (!playGame(c, sideId, out).pending) break;
+    try {
+      playGame(c, sideId, [...out, d]);
+    } catch {
+      break;
+    }
+    out.push(d);
+  }
+  return out;
+}
