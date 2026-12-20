@@ -74,6 +74,13 @@ export const RADIATION_INJURY_ANCHORS: Anchors = [[50, 0], [150, 0.5], [300, 0.8
 /** Fraction of the population exposed to direct thermal radiation (indoors/shielded otherwise). Approximate, after OTA 1979. */
 export const THERMAL_EXPOSURE_FRACTION = 0.25;
 
+/**
+ * Burned area of one detonation over a city, km² at 15 kt, scaling linearly with yield: Hiroshima's ~13 km², the
+ * assumption of Toon et al. 2007, "Atmospheric effects and societal consequences of regional scale nuclear
+ * conflicts and acts of individual nuclear terrorism", Atmos. Chem. Phys. 7, 1973–2002. Feeds the soot estimate only.
+ */
+export const BURNED_AREA_KM2_AT_15KT = 13;
+
 /** A cell counts as affected when psi >= this or fluence >= AFFECTED_FLUENCE_CAL_CM2. Numerical/visual threshold. */
 export const AFFECTED_PSI = 1;
 export const AFFECTED_FLUENCE_CAL_CM2 = 3;
@@ -161,3 +168,62 @@ export const MRBM_FLIGHT = { baseSec: 240, secPerKm: 0.24 } as const;
  * penetration at ~1000 km/h (3.6 s/km, about Mach 0.8 at low altitude). Typical tactical-aircraft profile; approximate.
  */
 export const FIGHTER_FLIGHT = { baseSec: 600, secPerKm: 3.6 } as const;
+
+// ---- Global effects (smoke from burning cities, cooling, famine). Fits to published model studies; see the
+// Methodology panel. Each estimate has a low and a high factor: the studies disagree, above all on soot.
+
+/**
+ * Soot reaching the stratosphere per person living in a burned area, kg. Calibrated so that the regional case of
+ * Toon et al. 2007 (Atmos. Chem. Phys. 7, 1973–2002) and Xia et al. 2022 (Nature Food 3, 586–596), 100 × 15 kt on
+ * South Asian cities, gives ~5 Tg with this model's burned areas (checked with the GHSL data: 2 × 15 kt on each of
+ * the 50 largest South Asian cities puts ~30 million people in burned areas, ~4.6 Tg). Approximate.
+ */
+export const SOOT_KG_PER_BURNED_PERSON = 150;
+/**
+ * Low and high factors on soot. Low: Reisner et al. 2018 (J. Geophys. Res. Atmos. 123, 2752–2772) found far less
+ * soot lofted into the stratosphere (about an order of magnitude); high: denser fuel loading than assumed. Judgment.
+ */
+export const SOOT_FACTOR_LOW = 0.1;
+export const SOOT_FACTOR_HIGH = 2;
+/**
+ * Peak global-mean surface cooling, °C, for S Tg of stratospheric soot: A · ln(1 + S / B). Fit to the ensemble
+ * results of Xia et al. 2022 (5 Tg ≈ 1.5 °C, 47 Tg ≈ 7 °C, 150 Tg ≈ 10 °C; also Robock et al. 2007, J. Geophys.
+ * Res. 112, D13107).
+ */
+export const COOLING_A_C = 3.7;
+export const COOLING_B_TG = 10;
+/** Spread between climate models (e.g. Coupe et al. 2019, J. Geophys. Res. Atmos. 124, 8522–8543), as factors. Judgment. */
+export const COOLING_FACTOR_LOW = 0.7;
+export const COOLING_FACTOR_HIGH = 1.3;
+/** Time course: smoke spreads and cooling builds over weeks (e-folding, years); full by ~1 year; decays after year 2. Robock et al. 2007. */
+export const COOLING_RISE_YEARS = 0.15;
+export const COOLING_PEAK_UNTIL_YEARS = 2;
+export const COOLING_DECAY_YEARS = 6;
+/**
+ * People at risk of starvation in year 2, by stratospheric soot (Tg → people), Xia et al. 2022, scenarios with no
+ * international food trade. Linear between the points, 0 at 0 Tg, held above the largest case.
+ */
+export const FAMINE_AT_RISK: readonly (readonly [number, number])[] = [
+  [0, 0],
+  [5, 255e6],
+  [16, 926e6],
+  [27, 1.426e9],
+  [37, 2.081e9],
+  [47, 2.512e9],
+  [150, 5.341e9],
+];
+/** Below this central soot estimate (Tg) the studies give no marked global climate effect; the panel says so. Judgment. */
+export const SOOT_MEASURABLE_TG = 0.5;
+/**
+ * Schematic regional pattern of the cooling, relative to the global mean before normalisation: strongest over
+ * northern mid- and high-latitude continents, weaker over the tropics, the southern hemisphere and the oceans, as
+ * in the maps of Robock et al. 2007 and Xia et al. 2022. Not a climate-model field; shown as a schematic. Judgment.
+ */
+export const PATTERN_LAND_BASE = 0.9;
+export const PATTERN_LAND_NORTH = 1.6;
+export const PATTERN_LAND_SOUTH = 0.6;
+export const PATTERN_OCEAN_BASE = 0.4;
+export const PATTERN_OCEAN_EXTRA = 0.3;
+/** Latitudes (°) over which the pattern rises from tropical to mid-latitude strength. */
+export const PATTERN_LAT_FROM = 15;
+export const PATTERN_LAT_TO = 50;

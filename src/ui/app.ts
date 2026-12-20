@@ -15,7 +15,7 @@ import { applyVariant, DEFAULT_VARIANT, isDefaultVariant, normalizeVariant, vari
 import { getCrisis } from '../decision/crises';
 import { expandScenario } from '../sim/expand';
 import { nextEventTime } from '../sim/nextEvent';
-import { computeState, statsAt } from '../sim/timeline';
+import { burnedPopAt, computeState, statsAt } from '../sim/timeline';
 import type { CasualtyResult, ExpandedScenario, Scenario, Stats } from '../sim/types';
 import { runCasualtiesInWorker, type CasualtyRun } from '../workers/casualtyClient';
 import { createAudio, isPlaybackStep, readAudioPref, writeAudioPref } from './audio';
@@ -38,6 +38,9 @@ import { parseLink, shareUrl, type LinkState } from './shareLink';
 import { createVariantEditor } from './variantEditor';
 import { createComparePanel, type CompareValues } from './comparePanel';
 import { createMobileNav, type MobilePanel } from './mobileNav';
+import { createGlobalPanel } from './globalPanel';
+import { buildGlobalLayer, coolingPixels, GLOBAL_H, GLOBAL_W, landMask } from '../render/globalLayer';
+import { coolingFor, globalEffects, regionalGrid } from '../sim/global';
 
 /** A quarter of the Earth's circumference (km): the point 90° from the view centre lies near the globe's outline. */
 const QUARTER_EARTH_KM = (Math.PI * 6371.0088) / 2;
@@ -276,7 +279,12 @@ export function startApp(root: HTMLElement): AppHandle {
     left.scrollTop = 0;
   };
   const compare = createComparePanel();
-  const right = h('aside', 'panel panel-right', {}, [stats.el, compare.el, eventLog.el]);
+  const globalPanel = createGlobalPanel({
+    onMap: () => {
+      dirty = true;
+    },
+  });
+  const right = h('aside', 'panel panel-right', {}, [stats.el, compare.el, globalPanel.el, eventLog.el]);
   const mapEl = h('div', 'map');
   const ovText = h('div', 'ov-text');
   const ovFill = h('div', 'ov-fill');
@@ -403,9 +411,29 @@ export function startApp(root: HTMLElement): AppHandle {
   let lodKey = '';
   let base: Layer[] = [];
   let sim: Layer[] = [];
+  /** The schematic cooling layer (global effects), rebuilt only when its inputs change. */
+  let globalLayer: Layer | null = null;
+  let globalKey = '';
+  let regional: Float32Array | null = null;
+  function updateGlobalLayer(burned: number | null): void {
+    const m = globalPanel.map;
+    const show = m.on && burned !== null && basemap !== null && globalEffects(burned).measurable;
+    if (!show) {
+      globalLayer = null;
+      globalKey = '';
+      return;
+    }
+    const c = coolingFor(burned, m.estimate, m.years);
+    const key = `${Math.round(c * 20)}|${projection}`;
+    if (key === globalKey) return;
+    globalKey = key;
+    regional ??= regionalGrid(landMask(basemap!.land50), GLOBAL_W, GLOBAL_H);
+    globalLayer = buildGlobalLayer(coolingPixels(regional, c));
+  }
   const pushLayers = () => {
-    if (layerProviders.length === 0) map.setLayers([...base, ...sim]);
-    else map.setLayers([...base, ...sim, ...layerProviders.flatMap((p) => p())]);
+    const under = globalLayer ? [...base, globalLayer] : base;
+    if (layerProviders.length === 0) map.setLayers([...under, ...sim]);
+    else map.setLayers([...under, ...sim, ...layerProviders.flatMap((p) => p())]);
   };
   /** Rebuilds the basemap when the zoom LOD bucket changes (or when forced); returns whether it did. */
   const rebuildBase = (force: boolean): boolean => {
@@ -516,6 +544,9 @@ export function startApp(root: HTMLElement): AppHandle {
     timeline.update();
     stats.update(s, cur.casualties !== null, performance.now());
     compare.update(compareValues(s.stats, tNow));
+    const burned = cur.casualties ? burnedPopAt(cur.x, cur.casualties, tNow) : null;
+    globalPanel.update(burned, s.stats.detonations === 0);
+    updateGlobalLayer(s.stats.detonations === 0 ? null : burned);
     arsenal.update(s);
     eventLog.update(s);
     captions.update(s);
@@ -569,6 +600,7 @@ export function startApp(root: HTMLElement): AppHandle {
     arsenal.relabel();
     stats.relabel();
     compare.relabel();
+    globalPanel.relabel();
     mobileNav.relabel(mode);
     eventLog.relabel();
     captions.relabel();

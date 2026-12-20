@@ -65,6 +65,8 @@ export interface DetonationImpact {
   deaths: number;
   injured: number;
   affected: number;
+  /** People in the area assumed to burn (each cell counted once over all detonations): the soot estimate's input. */
+  firePop: number;
   falloutDeathsByHour: Float32Array; // cumulative, length 49
   falloutInjuredByHour: Float32Array; // cumulative, length 49
 }

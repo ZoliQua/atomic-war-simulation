@@ -15,6 +15,7 @@ const SECTIONS: ReadonlyArray<readonly [id: string, paragraphs: number]> = [
   ['blast', 3],
   ['casualties', 4],
   ['fallout', 3],
+  ['global', 4],
   ['limits', 6],
   ['decision', 5],
   ['omitted', 1],

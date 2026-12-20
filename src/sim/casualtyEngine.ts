@@ -3,7 +3,7 @@ import { applyProb, isAffected, promptProbabilities, type CellProb } from './cas
 import { radiusForFluence, radiusForPsi } from './effects';
 import { arrivalHours, bandAt, plumeLengthKm, windBearingDeg } from './fallout';
 import { destination, haversineKm, type LngLat } from './geo';
-import { AFFECTED_FLUENCE_CAL_CM2, AFFECTED_PSI, FALLOUT_BAND_PROB, FALLOUT_HORIZON_H, FALLOUT_UPWIND_OFFSET, FALLOUT_WIDTH_RATIO } from './params';
+import { AFFECTED_FLUENCE_CAL_CM2, AFFECTED_PSI, BURNED_AREA_KM2_AT_15KT, FALLOUT_BAND_PROB, FALLOUT_HORIZON_H, FALLOUT_UPWIND_OFFSET, FALLOUT_WIDTH_RATIO } from './params';
 import type { CasualtyResult, DetonationImpact, ExpandedScenario } from './types';
 
 const HOURS = FALLOUT_HORIZON_H + 1;
@@ -17,6 +17,7 @@ interface Block {
   u: Float32Array; // uninjured fraction of the cell's population
   i: Float32Array; // injured fraction; dead = 1 - u - i
   aff: Uint8Array; // 1 once the cell has counted toward some detonation's `affected`
+  fire: Uint8Array; // 1 once the cell has counted toward some detonation's `firePop`
 }
 
 /** Geographic box; longitudes may extend past ±180 (unwrapped around the centre). */
@@ -39,7 +40,7 @@ class CellStore {
     const b = Math.floor(row / BLOCK) * BLOCKS_PER_SIDE + Math.floor(col / BLOCK);
     let blk = blocks[b];
     if (!blk) {
-      blk = { u: new Float32Array(BLOCK * BLOCK).fill(1), i: new Float32Array(BLOCK * BLOCK), aff: new Uint8Array(BLOCK * BLOCK) };
+      blk = { u: new Float32Array(BLOCK * BLOCK).fill(1), i: new Float32Array(BLOCK * BLOCK), aff: new Uint8Array(BLOCK * BLOCK), fire: new Uint8Array(BLOCK * BLOCK) };
       blocks[b] = blk;
     }
     return blk;
@@ -49,6 +50,11 @@ class CellStore {
 const inBlock = (row: number, col: number): number => (row % BLOCK) * BLOCK + (col % BLOCK);
 
 /** Lat/lng box around a circle (full longitude range near the poles). */
+/** Radius (km) of the area assumed to burn: BURNED_AREA_KM2_AT_15KT scaled linearly with yield. */
+export function fireRadiusKm(yieldKt: number): number {
+  return Math.sqrt((BURNED_AREA_KM2_AT_15KT * Math.max(0, yieldKt)) / 15 / Math.PI);
+}
+
 function circleBox(c: LngLat, rKm: number): Box {
   const dLat = rKm / KM_PER_DEG;
   const latMin = Math.max(-90, c[1] - dLat);
@@ -139,6 +145,7 @@ export async function computeCasualties(
     deaths: 0,
     injured: 0,
     affected: 0,
+    firePop: 0,
     falloutDeathsByHour: series.subarray(2 * k * HOURS, (2 * k + 1) * HOURS),
     falloutInjuredByHour: series.subarray((2 * k + 1) * HOURS, (2 * k + 2) * HOURS),
   }));
@@ -177,7 +184,8 @@ export async function computeCasualties(
     const w = ws[k]!;
     const imp = impacts[k]!;
     const gz = w.to;
-    const r = Math.max(radiusForPsi(AFFECTED_PSI, w.yieldKt, w.burst), radiusForFluence(AFFECTED_FLUENCE_CAL_CM2, w.yieldKt, w.burst));
+    const rFire = fireRadiusKm(w.yieldKt);
+    const r = Math.max(radiusForPsi(AFFECTED_PSI, w.yieldKt, w.burst), radiusForFluence(AFFECTED_FLUENCE_CAL_CM2, w.yieldKt, w.burst), rFire);
     if (r > 0) {
       const box = circleBox(gz, r);
       for (const key of tilesInRadius(gz, r)) {
@@ -195,6 +203,10 @@ export async function computeCasualties(
             apply(blk, j, pop, promptProbabilities(d, w.yieldKt, w.burst));
             imp.deaths += dDead;
             imp.injured += dInj;
+            if (!blk.fire[j] && d <= rFire) {
+              blk.fire[j] = 1;
+              imp.firePop += pop;
+            }
             if (!blk.aff[j] && isAffected(d, w.yieldKt, w.burst)) {
               blk.aff[j] = 1;
               imp.affected += pop;

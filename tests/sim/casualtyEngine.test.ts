@@ -31,6 +31,25 @@ describe('computeCasualties', () => {
     expect(h.impacts[0]!.deaths).toBeLessThan(150_000);
   });
 
+  it('counts the people inside the burned area (Hiroshima: ~13 km² at 15 kt, area ∝ yield)', async () => {
+    const perKm2 = 10_000;
+    const tiles = memoryTileProvider(uniformCityTile(132.45, 34.39, perKm2 * cellAreaKm2(34.39, 1 / 120), 30).tiles);
+    const h15 = await computeCasualties(xAt([132.45, 34.39], 15, 'air'), tiles);
+    expect(h15.impacts[0]!.firePop).toBeGreaterThan(0.85 * 13 * perKm2);
+    expect(h15.impacts[0]!.firePop).toBeLessThan(1.15 * 13 * perKm2);
+    const h150 = await computeCasualties(xAt([132.45, 34.39], 150, 'air'), tiles);
+    expect(h150.impacts[0]!.firePop / h15.impacts[0]!.firePop).toBeGreaterThan(8.5);
+    expect(h150.impacts[0]!.firePop / h15.impacts[0]!.firePop).toBeLessThan(11.5);
+  });
+
+  it('a cell burns once: overlapping bursts do not add to the burned population', async () => {
+    const city = uniformCityTile(19.04, 47.5, 10_000, 20);
+    const r = await computeCasualties(xManyAt([19.04, 47.5], 20, 100, 'air'), memoryTileProvider(city.tiles));
+    const fire = r.impacts.reduce((s, i) => s + i.firePop, 0);
+    expect(fire).toBeCloseTo(r.impacts[0]!.firePop, 6);
+    expect(fire).toBeLessThanOrEqual(city.population);
+  });
+
   it('fallout arrives over time', async () => {
     const f = await computeCasualties(xAt([19.04, 47.5], 1000, 'surface'), memoryTileProvider(denseStrip(19.04, 47.5)));
     expect(f.impacts[0]!.falloutDeathsByHour[1]!).toBeLessThan(f.impacts[0]!.falloutDeathsByHour[10]!);
