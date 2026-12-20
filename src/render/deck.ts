@@ -88,6 +88,8 @@ export function createDeck(container: HTMLElement, options: CreateDeckOptions = 
     controller: { dragRotate: false, touchRotate: false, keyboard: true },
     layers: [],
     useDevicePixels: true,
+    // A fingertip is less precise than a mouse: on touch screens picking also finds objects a few pixels away.
+    pickingRadius: globalThis.matchMedia?.('(pointer: coarse)').matches ? 14 : 0,
     _animate: Boolean(options.logFps),
     // Deck calls onAfterRender unconditionally: pass it only when used (undefined would replace the default no-op).
     ...(options.logFps ? { onAfterRender: countFrame } : {}),

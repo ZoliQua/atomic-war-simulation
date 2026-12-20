@@ -51,6 +51,13 @@ export const en = {
     atEnd: 'Deaths by the end ({time}): {base} in the original, {variant} in this version.',
     failed: 'The original could not be computed for the comparison.',
   },
+  mobile: {
+    nav: 'Panels',
+    map: 'Map',
+    scenarios: 'Scenarios',
+    crisis: 'Crisis',
+    data: 'Data',
+  },
   camera: {
     follow: 'Follow scenario camera',
     followTitle: 'You moved the map. Hand the camera back to the scenario.',

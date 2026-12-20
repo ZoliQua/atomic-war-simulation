@@ -53,6 +53,13 @@ export const hu: Dict = {
     atEnd: 'Halálos áldozatok a végéig ({time}): az eredetiben {base}, ebben a változatban {variant}.',
     failed: 'Az eredetit nem sikerült kiszámítani az összevetéshez.',
   },
+  mobile: {
+    nav: 'Panelek',
+    map: 'Térkép',
+    scenarios: 'Forgatókönyvek',
+    crisis: 'Válság',
+    data: 'Adatok',
+  },
   camera: {
     follow: 'Forgatókönyv-kamera követése',
     followTitle: 'Elmozdította a térképet. A kamera visszaadása a forgatókönyvnek.',

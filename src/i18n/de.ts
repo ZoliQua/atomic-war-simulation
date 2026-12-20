@@ -53,6 +53,13 @@ export const de: Dict = {
     atEnd: 'Tote bis zum Ende ({time}): {base} im Original, {variant} in dieser Version.',
     failed: 'Das Original konnte für den Vergleich nicht berechnet werden.',
   },
+  mobile: {
+    nav: 'Bereiche',
+    map: 'Karte',
+    scenarios: 'Szenarien',
+    crisis: 'Krise',
+    data: 'Daten',
+  },
   camera: {
     follow: 'Szenario-Kamera folgen',
     followTitle: 'Sie haben die Karte bewegt. Kamera wieder an das Szenario übergeben.',
