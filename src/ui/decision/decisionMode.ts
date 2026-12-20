@@ -77,6 +77,12 @@ export function mountDecisionMode(app: AppHandle, env: DecisionModeEnv): Decisio
     dialog: (hooks) => {
       const d = createDecisionDialog({ countdown, noLimit: loadNoLimit, ...hooks, cue: env.cue });
       env.host.append(d.el);
+      // On a phone the dialog is on the map: bring the map back if a panel covers it.
+      const open = d.open.bind(d);
+      d.open = (pt) => {
+        app.showMobilePanel('map');
+        open(pt);
+      };
       dialog = d;
       return d;
     },
@@ -101,7 +107,11 @@ export function mountDecisionMode(app: AppHandle, env: DecisionModeEnv): Decisio
       picker = p;
       return {
         pick: (max) => {
+          // Phones: targets are tapped on the map; the choice and Confirm are in the left panel, whose tab is cued.
+          app.showMobilePanel('map');
+          app.mobileAttention(true);
           const r = p.pick(max);
+          void r.finally(() => app.mobileAttention(false));
           p.el.scrollIntoView?.({ block: 'nearest' });
           return r;
         },
@@ -136,9 +146,14 @@ export function mountDecisionMode(app: AppHandle, env: DecisionModeEnv): Decisio
       reviewToken++;
       controller.stop();
       app.setMode('playback');
+      app.showMobilePanel('map');
       app.loadScenario(id).catch((err: unknown) => console.error(err));
     },
-    onClose: () => leaveReview(),
+    // Stepping through the timeline needs the map: on a phone, close the panel over it.
+    onClose: () => {
+      leaveReview();
+      app.showMobilePanel('map');
+    },
     onBack: () => {
       controller.stop();
       leaveReview();
@@ -168,10 +183,12 @@ export function mountDecisionMode(app: AppHandle, env: DecisionModeEnv): Decisio
         // Without our own figures there is nothing to compare; the rows and the end reason still stand.
         review.show({ ...base, final: null, comparison: null, comparisonUnavailable: true });
         app.setLeftPanel(review.el);
+        app.showMobilePanel('left');
         return;
       }
       review.show({ ...base, final, comparison: null });
       app.setLeftPanel(review.el);
+      app.showMobilePanel('left');
       // The comparison runs after the main result, in the same (supersede-safe) session.
       sess()
         .compute(mx)

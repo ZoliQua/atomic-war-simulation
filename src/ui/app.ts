@@ -37,6 +37,7 @@ import { createTopBar, type Quality } from './topBar';
 import { parseLink, shareUrl, type LinkState } from './shareLink';
 import { createVariantEditor } from './variantEditor';
 import { createComparePanel, type CompareValues } from './comparePanel';
+import { createMobileNav, type MobilePanel } from './mobileNav';
 
 /** A quarter of the Earth's circumference (km): the point 90° from the view centre lies near the globe's outline. */
 const QUARTER_EARTH_KM = (Math.PI * 6371.0088) / 2;
@@ -105,6 +106,9 @@ export interface AppHandle {
   addLayers(provider: () => Layer[]): () => void;
   /** Marks the frame dirty so it is re-rendered (and layer providers re-queried) on the next animation frame. */
   requestRender(): void;
+  /** Phones only (no effect on wide screens): which panel covers the map, and a cue on the left panel's tab. */
+  showMobilePanel(p: MobilePanel): void;
+  mobileAttention(on: boolean): void;
   /**
    * Map click handler consulted before the detonation popup, in registration order, with the picked layer's id
    * ('' if none) and object. Returning true marks the click handled: later handlers and the popup are skipped.
@@ -241,6 +245,7 @@ export function startApp(root: HTMLElement): AppHandle {
   const captions = createCaptions();
   const variantEditor = createVariantEditor({
     onApply: (v) => {
+      mobileNav.show('map');
       if (playbackId) loadScenario(playbackId, { variant: v, keepT: true }).catch((err: unknown) => console.error(err));
     },
   });
@@ -248,6 +253,7 @@ export function startApp(root: HTMLElement): AppHandle {
     editorEl: variantEditor.el,
     scenarios: SCENARIOS,
     onSelect: (id) => {
+      mobileNav.show('map');
       loadScenario(id).catch((err: unknown) => console.error(err));
     },
     layers,
@@ -314,7 +320,10 @@ export function startApp(root: HTMLElement): AppHandle {
       if (cur?.camera.userTookOver) cur.camera.resume(0);
     },
   });
-  root.append(topBar.el, left, stage, right, timeline.el, splash.el, methodology.el);
+  // Phones: one panel at a time over the map, chosen in a tab bar under the timeline.
+  const mobileNav = createMobileNav(root);
+  mobileNav.relabel(mode);
+  root.append(topBar.el, left, stage, right, timeline.el, mobileNav.el, splash.el, methodology.el);
   if (shouldShowSplash()) splash.open();
 
   const map = createDeck(mapEl, { projection });
@@ -560,6 +569,7 @@ export function startApp(root: HTMLElement): AppHandle {
     arsenal.relabel();
     stats.relabel();
     compare.relabel();
+    mobileNav.relabel(mode);
     eventLog.relabel();
     captions.relabel();
     popup.relabel();
@@ -770,6 +780,7 @@ export function startApp(root: HTMLElement): AppHandle {
       if (id && (cur === null || cur.scenario !== playbackScenario)) loadScenario(id, { variant: playbackVariant }).catch((err: unknown) => console.error(err));
       else syncTimeline();
     }
+    mobileNav.relabel(m);
     for (const cb of [...modeListeners]) cb(m, handle);
   }
 
@@ -791,6 +802,8 @@ export function startApp(root: HTMLElement): AppHandle {
     requestRender() {
       dirty = true;
     },
+    showMobilePanel: (p) => mobileNav.show(p),
+    mobileAttention: (on) => mobileNav.attention(on),
     onPick(cb) {
       pickHandlers.push(cb);
       return () => {
