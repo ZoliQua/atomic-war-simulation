@@ -1903,6 +1903,125 @@ button:focus-visible,
   color: var(--text-dim);
 }
 
+/* ---- global effects (right panel) */
+.gl[hidden],
+.gl-body[hidden],
+.gl-status[hidden],
+.gl-controls[hidden] {
+  display: none;
+}
+.gl-intro,
+.gl-status,
+.gl-sources {
+  margin: 0 0 10px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+.gl-rows {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.gl-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  font-size: 11px;
+}
+.gl-k {
+  color: var(--text-dim);
+}
+.gl-v {
+  font-size: 15px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.gl-r {
+  grid-column: 1 / -1;
+  font-size: 10px;
+  color: var(--text-faint);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.gl-btn,
+.gl-est {
+  padding: 6px 10px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  border: 1px solid var(--line-strong);
+  color: var(--text-dim);
+}
+.gl-btn[aria-pressed='true'],
+.gl-est[aria-pressed='true'] {
+  color: var(--cyan);
+  border-color: var(--cyan-dim);
+  background: rgba(64, 200, 255, 0.07);
+}
+.gl-controls {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0;
+}
+.gl-field {
+  display: grid;
+  gap: 5px;
+}
+.gl-label {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.gl-ests {
+  display: flex;
+  gap: 4px;
+}
+.gl-year {
+  width: 100%;
+  accent-color: var(--cyan);
+}
+.gl-year-v {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text);
+}
+.gl-legend-bar {
+  height: 8px;
+  border: 1px solid var(--line);
+}
+.gl-legend-ticks {
+  position: relative;
+  height: 12px;
+  font-size: 9px;
+  color: var(--text-faint);
+}
+.gl-legend-ticks span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.gl-legend-ticks span:last-child {
+  transform: translateX(-100%);
+}
+.gl-why {
+  margin: 10px 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+.gl-why-h {
+  cursor: pointer;
+  color: var(--text);
+}
+.gl-why ul {
+  margin: 6px 0 0;
+  padding-left: 16px;
+}
+.gl-why li + li {
+  margin-top: 4px;
+}
+
 /* ------------------------------------------------------------------ phones (narrow screens)
  * The map fills the screen; the left or right panel opens over it from the tab bar (src/ui/mobileNav.ts). The top
  * bar keeps the scenario, the elapsed time and DEFCON on one row and scrolls its controls sideways on a second. */

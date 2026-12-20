@@ -82,6 +82,7 @@ function result(x: ExpandedScenario, deaths: number): CasualtyResult {
       deaths,
       injured: 0,
       affected: 0,
+      firePop: 0,
       falloutDeathsByHour: new Float32Array(49),
       falloutInjuredByHour: new Float32Array(49),
     })),
