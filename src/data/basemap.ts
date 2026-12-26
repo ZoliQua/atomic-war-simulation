@@ -20,7 +20,11 @@ export interface Basemap {
   rivers: FeatureCollection;
   urban: FeatureCollection;
   roads: FeatureCollection;
+  /** False until the 1:10m detail layers (land10, countries10, rivers, urban, roads) have arrived. */
+  detail: boolean;
 }
+
+const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
 const base = (): string => `${import.meta.env.BASE_URL}data/basemap/`;
 
@@ -30,19 +34,27 @@ async function getJson<T>(file: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-export async function loadBasemap(): Promise<Basemap> {
-  const [land50, land10, countries50, countries10, coast, lakes, rivers, urban, roads] = await Promise.all([
+/** The layers needed for the first picture (about a third of the data); the detail layers are empty. */
+export async function loadBasemapCore(): Promise<Basemap> {
+  const [land50, countries50, coast, lakes] = await Promise.all([
     getJson<FeatureCollection>('land-50m.json'),
-    getJson<FeatureCollection>('land-10m.json'),
     getJson<FeatureCollection>('countries-50m.json'),
-    getJson<FeatureCollection>('countries-10m.json'),
     getJson<FeatureCollection>('coast-10m.json'),
     getJson<FeatureCollection>('lakes-10m.json'),
+  ]);
+  return { land50, land10: EMPTY, countries50, countries10: EMPTY, coast, lakes, rivers: EMPTY, urban: EMPTY, roads: EMPTY, detail: false };
+}
+
+/** The core basemap completed with the 1:10m detail layers, loaded after the first picture. */
+export async function loadBasemapDetail(core: Basemap): Promise<Basemap> {
+  const [land10, countries10, rivers, urban, roads] = await Promise.all([
+    getJson<FeatureCollection>('land-10m.json'),
+    getJson<FeatureCollection>('countries-10m.json'),
     getJson<FeatureCollection>('rivers-10m.json'),
     getJson<FeatureCollection>('urban-10m.json'),
     getJson<FeatureCollection>('roads-10m.json'),
   ]);
-  return { land50, land10, countries50, countries10, coast, lakes, rivers, urban, roads };
+  return { ...core, land10, countries10, rivers, urban, roads, detail: true };
 }
 
 export function loadCities(): Promise<City[]> {

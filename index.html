@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Atomic War Simulation</title>
+    <!-- The first picture's map data, fetched while the code loads (src/data/basemap.ts loadBasemapCore). -->
+    <link rel="preload" href="/data/basemap/land-50m.json" as="fetch" crossorigin />
+    <link rel="preload" href="/data/basemap/countries-50m.json" as="fetch" crossorigin />
+    <link rel="preload" href="/data/basemap/coast-10m.json" as="fetch" crossorigin />
+    <link rel="preload" href="/data/basemap/lakes-10m.json" as="fetch" crossorigin />
+    <link rel="preload" href="/data/basemap/cities.json" as="fetch" crossorigin />
     <style>
       /* Pre-CSS paint colour, so the first frame is already the ocean. */
       html, body { margin: 0; height: 100%; background: #04070d; }

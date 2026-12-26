@@ -41,7 +41,9 @@ export interface BasemapVisibility {
   roads: boolean;
 }
 
-export function basemapVisibility(zoom: number): BasemapVisibility {
+/** Which layers a zoom level shows; without the detail data (`detail` false) the 1:50m layers stay at every zoom. */
+export function basemapVisibility(zoom: number, detail = true): BasemapVisibility {
+  if (!detail) return { detail10: false, rivers: false, urban: false, roads: false };
   return { detail10: zoom >= 4, rivers: zoom >= 4, urban: zoom >= 5, roads: zoom >= 6 };
 }
 
@@ -51,9 +53,9 @@ function labelBand(zoom: number): number {
 }
 
 /** Changes only when the layer set or label placement would change; rebuild layers when it does. */
-export function basemapLodKey(zoom: number): string {
-  const v = basemapVisibility(zoom);
-  return `${+v.detail10}${+v.rivers}${+v.urban}${+v.roads}:${labelBand(zoom)}`;
+export function basemapLodKey(zoom: number, detail = true): string {
+  const v = basemapVisibility(zoom, detail);
+  return `${+detail}${+v.detail10}${+v.rivers}${+v.urban}${+v.roads}:${labelBand(zoom)}`;
 }
 
 /** Glyphs for the label atlas: printable ASCII, Latin-1, Latin Extended-A and every character used in any city name. */
@@ -225,7 +227,7 @@ export interface BasemapOptions {
 
 export function buildBasemapLayers(b: Basemap, cities: City[], opts: BasemapOptions): Layer[] {
   const { zoom, locale, showLabels, showDensity, bloc, globe } = opts;
-  const vis = basemapVisibility(zoom);
+  const vis = basemapVisibility(zoom, b.detail);
   const lines = { widthUnits: 'pixels' as const, pickable: false };
 
   const tint = (id: string, data: Basemap['countries50'], visible: boolean): Layer =>
