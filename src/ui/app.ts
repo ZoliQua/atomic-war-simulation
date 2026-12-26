@@ -1,5 +1,5 @@
 import type { Layer } from '@deck.gl/core';
-import { loadBasemap, loadCities, type Basemap, type City } from '../data/basemap';
+import { loadBasemapCore, loadBasemapDetail, loadCities, type Basemap, type City } from '../data/basemap';
 import { fetchTileProvider, localDensity, type PopTileProvider } from '../data/population';
 import { fmtNumber, getLocale, onLocaleChange, t } from '../i18n';
 import { Player } from '../player';
@@ -439,7 +439,7 @@ export function startApp(root: HTMLElement): AppHandle {
   const rebuildBase = (force: boolean): boolean => {
     if (!basemap) return false;
     const { zoom } = map.getViewState();
-    const key = basemapLodKey(zoom);
+    const key = basemapLodKey(zoom, basemap.detail);
     if (!force && key === lodKey) return false;
     lodKey = key;
     base = buildBasemapLayers(basemap, cities, { zoom, locale: getLocale(), showLabels: layers.labels, showDensity: layers.density, bloc: cur?.bloc, globe: projection === 'globe' });
@@ -470,7 +470,7 @@ export function startApp(root: HTMLElement): AppHandle {
     popup.reposition();
     paintGlobeRadius();
   });
-  Promise.all([loadBasemap(), loadCities(), loadMapFonts()])
+  Promise.all([loadBasemapCore(), loadCities(), loadMapFonts()])
     .then(([b, c]) => {
       basemap = b;
       cities = c;
@@ -479,6 +479,14 @@ export function startApp(root: HTMLElement): AppHandle {
       pushLayers();
       setStatus({ basemap: 'ok' });
       requestAnimationFrame(paintGlobeRadius);
+      // The 1:10m detail follows; until then (or if it fails) the 1:50m layers are shown at every zoom.
+      loadBasemapDetail(b).then(
+        (full) => {
+          basemap = full;
+          if (rebuildBase(true)) pushLayers();
+        },
+        (err: unknown) => console.warn('basemap detail unavailable', err),
+      );
     })
     .catch((err: unknown) => {
       console.error(err);

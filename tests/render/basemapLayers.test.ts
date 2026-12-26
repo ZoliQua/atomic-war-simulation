@@ -24,6 +24,7 @@ const basemap: Basemap = {
   rivers: empty,
   urban: empty,
   roads: empty,
+  detail: true,
 };
 
 const opts: BasemapOptions = { zoom: 2, locale: 'en', showLabels: true, showDensity: false };
@@ -42,6 +43,16 @@ describe('basemapVisibility', () => {
     expect(basemapVisibility(4)).toEqual({ detail10: true, rivers: true, urban: false, roads: false });
     expect(basemapVisibility(5)).toEqual({ detail10: true, rivers: true, urban: true, roads: false });
     expect(basemapVisibility(6)).toEqual({ detail10: true, rivers: true, urban: true, roads: true });
+  });
+});
+
+describe('basemap before the detail data arrives', () => {
+  it('keeps the 1:50m layers at every zoom and changes the LOD key when the detail arrives', () => {
+    expect(basemapVisibility(7, false)).toEqual({ detail10: false, rivers: false, urban: false, roads: false });
+    expect(basemapLodKey(7, false)).not.toBe(basemapLodKey(7, true));
+    const layers = new Map(buildBasemapLayers({ ...basemap, detail: false }, cities, { ...opts, zoom: 7 }).map((l) => [l.id, l]));
+    expect(layers.get('land-50')!.props.visible).toBe(true);
+    expect(layers.get('land-10')!.props.visible).toBe(false);
   });
 });
 
