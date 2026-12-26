@@ -405,6 +405,12 @@ export const de: Dict = {
     watch: 'Das vorgegebene Szenario ansehen',
     replay: 'Die Krise erneut durchlaufen',
     back: 'Zurück zu den Krisen',
+    globalHeading: 'Globale Folgen (mittlere Schätzung)',
+    globalYours: 'Ihr Weg',
+    globalHold: 'Bei Abwarten an jedem Punkt',
+    globalLine: '{soot} Ruß, größte Abkühlung {cooling}, {famine} vom Hungertod bedroht',
+    globalNone: 'zu wenig Rauch für eine deutliche globale Klimawirkung',
+    globalNote: 'Grobe Schätzungen mit großer Spanne: siehe Globale Folgen in der Methodik.',
     end: {
       ceasefire: 'Der Ablauf endete mit einer Waffenruhe: Keine Seite eskalierte an zwei aufeinanderfolgenden Entscheidungspunkten.',
       exchange: 'Der Ablauf endete mit einem nuklearen Schlagabtausch.',

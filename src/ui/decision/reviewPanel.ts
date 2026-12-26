@@ -3,7 +3,8 @@
 import { comparisonText } from '../../decision/autoplay';
 import { LEVELS } from '../../decision/ladder';
 import type { Decision, DecisionPoint, EndReason, Level } from '../../decision/types';
-import { fmtDuration, fmtNumber, t } from '../../i18n';
+import { fmtCompact, fmtDuration, fmtNumber, t } from '../../i18n';
+import { globalEffects } from '../../sim/global';
 import type { Stats } from '../../sim/types';
 import { h } from '../dom';
 
@@ -12,9 +13,9 @@ export interface ReviewData {
   decisions: Decision[];
   adversaryLevels: Level[];
   /** Final counters; null when the end-of-run computation failed. */
-  final: Stats | null;
-  /** Mildest path totals; null while computing. */
-  comparison: { deaths: number; escalated: boolean } | null;
+  final: (Stats & { burned?: number }) | null;
+  /** Mildest path totals; null while computing. `burned`: people in burned areas (global-effects input). */
+  comparison: { deaths: number; burned?: number; escalated: boolean } | null;
   /** The comparison failed: show the sentence without a number. */
   comparisonUnavailable?: boolean;
   /** Mode A scenario of this crisis. */
@@ -31,6 +32,19 @@ export interface ReviewPanel {
 }
 
 const levelName = (l: Level): string => t(`decision.level.${LEVELS[l]!.key}`);
+
+const oneDecimal = (v: number): string => fmtNumber(Math.round(v * 10) / 10);
+
+/** One line of central global-effect estimates for a path, or the no-marked-effect note. */
+export function globalLine(burned: number): string {
+  const g = globalEffects(burned);
+  if (!g.measurable) return t('review.globalNone');
+  return t('review.globalLine', {
+    soot: t('global.tg', { n: oneDecimal(g.soot.central) }),
+    cooling: t('global.deg', { n: oneDecimal(g.cooling.central) }),
+    famine: fmtCompact(Math.round(g.famine.central)),
+  });
+}
 
 export function createReviewPanel(opts: {
   onReplay(): void;
@@ -99,6 +113,16 @@ export function createReviewPanel(opts: {
           : h('p', 'rv-final-unavailable', {}, [t('review.finalUnavailable')]),
         h('h3', 'rv-sub', {}, [t('review.compareHeading')]),
         h('p', 'rv-compare', {}, [cmp]),
+        final?.burned === undefined
+          ? null
+          : h('div', 'rv-global', {}, [
+              h('h3', 'rv-sub', {}, [t('review.globalHeading')]),
+              h('p', 'rv-global-line', {}, [`${t('review.globalYours')}: ${globalLine(final.burned)}`]),
+              r.comparison?.burned === undefined
+                ? null
+                : h('p', 'rv-global-line', {}, [`${t('review.globalHold')}: ${globalLine(r.comparison.burned)}`]),
+              h('p', 'rv-global-note', {}, [t('review.globalNote')]),
+            ]),
         h('div', 'rv-actions', {}, [scrub, watch, replay, back]),
       ]),
     );

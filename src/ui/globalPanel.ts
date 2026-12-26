@@ -22,6 +22,8 @@ export interface GlobalPanel {
   readonly map: GlobalMapState;
   /** People in burned areas so far; null while casualties are still being computed, or to hide (hidden=true). */
   update(burnedPop: number | null, hidden?: boolean): void;
+  /** Sets the map state (from a shared link) and reports it like a user change. */
+  setMap(state: GlobalMapState): void;
   relabel(): void;
 }
 
@@ -163,6 +165,14 @@ export function createGlobalPanel(opts: GlobalPanelOptions): GlobalPanel {
       shown = key;
       burned = next;
       paint();
+    },
+    setMap(state) {
+      map.on = state.on;
+      map.estimate = state.estimate;
+      map.years = Math.min(MAX_YEARS, Math.max(0, state.years));
+      year.value = String(map.years);
+      paint();
+      emit();
     },
     relabel,
   };

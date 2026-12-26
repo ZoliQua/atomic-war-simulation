@@ -403,6 +403,12 @@ export const en = {
     watch: 'Watch the scripted scenario',
     replay: 'Run the crisis again',
     back: 'Back to crises',
+    globalHeading: 'Global effects (central estimate)',
+    globalYours: 'Your path',
+    globalHold: 'Holding at every point',
+    globalLine: '{soot} of soot, peak cooling {cooling}, {famine} at risk of starvation',
+    globalNone: 'too little smoke for a marked global climate effect',
+    globalNote: 'Rough estimates with a wide range: see Global effects in the Methodology.',
     end: {
       ceasefire: 'The run ended in a ceasefire: neither side escalated at two consecutive decision points.',
       exchange: 'The run ended in a nuclear exchange.',

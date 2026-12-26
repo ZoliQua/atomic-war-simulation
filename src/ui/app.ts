@@ -503,8 +503,8 @@ export function startApp(root: HTMLElement): AppHandle {
     const end = cur.scenario.durationSec;
     const ready = cur.casualties !== null;
     return {
-      base: b.casualties ? statsAt(b.x, b.casualties, tNow) : null,
-      variant: ready ? now : null,
+      base: b.casualties ? { ...statsAt(b.x, b.casualties, tNow), burned: burnedPopAt(b.x, b.casualties, tNow) } : null,
+      variant: ready ? { ...now, burned: burnedPopAt(cur.x, cur.casualties, tNow) } : null,
       baseEndDeaths: b.casualties ? statsAt(b.x, b.casualties, end).deaths : null,
       variantEndDeaths: ready ? statsAt(cur.x, cur.casualties, end).deaths : null,
       durationSec: end,
@@ -641,6 +641,11 @@ export function startApp(root: HTMLElement): AppHandle {
 
   /** The link to what is on screen: the Decision run (crisis, side, decisions) or the Mode A scenario at this time. */
   function currentLink(): LinkState | null {
+    const link = currentRun();
+    const m = globalPanel.map;
+    return link && m.on ? { ...link, global: { estimate: m.estimate, years: m.years } } : link;
+  }
+  function currentRun(): LinkState | null {
     const ctl = decisionMode.controller;
     if (mode === 'decision') {
       return ctl.crisisId && ctl.sideId ? { kind: 'decision', crisisId: ctl.crisisId, sideId: ctl.sideId, decisions: ctl.decisions.slice() } : null;
@@ -671,6 +676,11 @@ export function startApp(root: HTMLElement): AppHandle {
 
   function applyLink(link: LinkState | null): boolean {
     if (!link) return false;
+    const opened = applyRun(link);
+    if (opened && link.global) globalPanel.setMap({ on: true, ...link.global });
+    return opened;
+  }
+  function applyRun(link: LinkState): boolean {
     if (link.kind === 'playback') {
       if (!getScenario(link.scenarioId)) return false;
       setMode('playback');
