@@ -1,14 +1,34 @@
 // Shareable links: the state worth sharing lives in the URL fragment (never sent to a server).
 //   Playback:  #s=<scenario>&t=<sec>[&n.<actor>=<pct>…][&y=<pct>][&b=air|surface][&w=<deg>]
 //   Decision:  #c=<crisis>&side=<actor>&d=<decisions>
+//   Either may add the global-effects map: &g=low|central|high&gy=<years, 0–10 in quarter steps>
 // Decisions are '.'-separated: a level digit, or for a limited strike `3~site,weapon,kt,a|s~…`.
 // Parsing is strict: unknown ids or values outside the editor's steps are dropped, never guessed.
 import type { Decision, Level, StrikePick } from '../decision/types';
+import type { Estimate } from '../sim/global';
 import { BURST_OPTIONS, DEFAULT_VARIANT, isDefaultVariant, SHARE_STEPS, WIND_STEPS, YIELD_STEPS, type Variant } from '../scenarios/variant';
 
-export type LinkState =
+/** The global-effects map shown with the link (src/ui/globalPanel.ts); absent when the map is off. */
+export interface GlobalLink {
+  estimate: Estimate;
+  years: number;
+}
+
+export type LinkState = (
   | { kind: 'playback'; scenarioId: string; t: number; variant: Variant }
-  | { kind: 'decision'; crisisId: string; sideId: string; decisions: Decision[] };
+  | { kind: 'decision'; crisisId: string; sideId: string; decisions: Decision[] }
+) & { global?: GlobalLink };
+
+const ESTIMATES: readonly Estimate[] = ['low', 'central', 'high'];
+const YEARS = /^(10|\d)(\.(25|5|75))?$/;
+
+function parseGlobal(q: URLSearchParams): GlobalLink | undefined {
+  const e = q.get('g');
+  const y = q.get('gy');
+  if (e === null || !ESTIMATES.includes(e as Estimate)) return undefined;
+  const years = y !== null && YEARS.test(y) && Number(y) <= 10 ? Number(y) : 2;
+  return { estimate: e as Estimate, years };
+}
 
 const ID = /^[a-z0-9-]{1,64}$/;
 /** Scenario actor ids, some of them camelCase (`northKorea`, `northPact`). */
@@ -59,6 +79,10 @@ export function formatLink(s: LinkState): string {
     q.set('side', s.sideId);
     q.set('d', s.decisions.map(formatDecision).join('.'));
   }
+  if (s.global) {
+    q.set('g', s.global.estimate);
+    q.set('gy', String(s.global.years));
+  }
   return q.toString().replace(/%2C/g, ',').replace(/%7E/gi, '~');
 }
 
@@ -84,7 +108,8 @@ export function parseLink(hash: string): LinkState | null {
       burst: b !== null && BURST_OPTIONS.includes(b as Variant['burst']) && b !== 'keep' ? (b as Variant['burst']) : 'keep',
       windDeg: step(WIND_STEPS, q.get('w')) ?? null,
     };
-    return { kind: 'playback', scenarioId, t, variant };
+    const global = parseGlobal(q);
+    return global ? { kind: 'playback', scenarioId, t, variant, global } : { kind: 'playback', scenarioId, t, variant };
   }
   const crisisId = q.get('c');
   const sideId = q.get('side');
@@ -97,7 +122,8 @@ export function parseLink(hash: string): LinkState | null {
     if (!d) break;
     decisions.push(d);
   }
-  return { kind: 'decision', crisisId, sideId, decisions };
+  const global = parseGlobal(q);
+  return global ? { kind: 'decision', crisisId, sideId, decisions, global } : { kind: 'decision', crisisId, sideId, decisions };
 }
 
 /** A full URL for the state, on the page's own origin and path. */

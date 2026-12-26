@@ -5,7 +5,7 @@ import { mildestPath, adversaryEscalated } from '../../decision/autoplay';
 import { getCrisis } from '../../decision/crises';
 import type { GameRun, Decision } from '../../decision/types';
 import { expandScenario } from '../../sim/expand';
-import { computeState } from '../../sim/timeline';
+import { burnedPopAt, computeState } from '../../sim/timeline';
 import type { CasualtyResult, ExpandedScenario, Stats } from '../../sim/types';
 import { onLocaleChange } from '../../i18n';
 import { DECISION_SITES_LAYER_ID, type SiteMarker } from '../../render/decisionLayers';
@@ -49,7 +49,11 @@ export function mountDecisionMode(app: AppHandle, env: DecisionModeEnv): Decisio
   const countdown = createCountdown();
   /** The latest casualty result per scenario object: the review reuses the run's own result when it is still the newest. */
   let lastResult: { scenario: object; x: ExpandedScenario; res: CasualtyResult } | null = null;
-  const finalStats = (x: ExpandedScenario, res: CasualtyResult): Stats => computeState(x, res, x.scenario.durationSec).stats;
+  /** Counters at the end of the run, with the people in burned areas (input of the global-effects estimate). */
+  const finalStats = (x: ExpandedScenario, res: CasualtyResult): Stats & { burned: number } => ({
+    ...computeState(x, res, x.scenario.durationSec).stats,
+    burned: burnedPopAt(x, res, x.scenario.durationSec),
+  });
   /** Bumped when a review is left or superseded: a late comparison result is then dropped. */
   let reviewToken = 0;
 
@@ -166,6 +170,8 @@ export function mountDecisionMode(app: AppHandle, env: DecisionModeEnv): Decisio
     if (app.mode() === 'decision') app.setLeftPanel(panel);
   }
 
+  const pick = (s: Stats & { burned: number }): { deaths: number; burned: number } => ({ deaths: s.deaths, burned: s.burned });
+
   function showReview(run: GameRun, decisions: Decision[]): void {
     const crisisId = controller.crisisId;
     const crisis = crisisId ? getCrisis(crisisId) : undefined;
@@ -178,7 +184,7 @@ export function mountDecisionMode(app: AppHandle, env: DecisionModeEnv): Decisio
     const mild = mildestPath(crisis, sideId);
     const mx = expandScenario(mild.run.scenario);
     const escalated = adversaryEscalated(mild.run);
-    const withFinal = (final: Stats | null): void => {
+    const withFinal = (final: (Stats & { burned: number }) | null): void => {
       if (!final) {
         // Without our own figures there is nothing to compare; the rows and the end reason still stand.
         review.show({ ...base, final: null, comparison: null, comparisonUnavailable: true });
@@ -194,7 +200,7 @@ export function mountDecisionMode(app: AppHandle, env: DecisionModeEnv): Decisio
         .compute(mx)
         .then(
           (res) => {
-            if (!stale()) review.show({ ...base, final, comparison: { deaths: finalStats(mx, res).deaths, escalated } });
+            if (!stale()) review.show({ ...base, final, comparison: { ...pick(finalStats(mx, res)), escalated } });
           },
           () => {
             if (!stale()) review.show({ ...base, final, comparison: null, comparisonUnavailable: true });

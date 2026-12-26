@@ -119,3 +119,16 @@ describe('review panel', () => {
     for (const d of [en, de, hu]) for (const s of collect((d as unknown as { review: unknown }).review)) expect(s).not.toMatch(BANNED);
   });
 });
+
+describe('review global effects', () => {
+  it('shows a central-estimate line for both paths when the burned population is known, and nothing otherwise', () => {
+    setLocale('en');
+    const { p } = mk();
+    p.show(data());
+    expect(p.el.querySelector('.rv-global')).toBeNull();
+    p.show(data({ final: { detonations: 3, megatons: 1, deaths: 1, injured: 1, affected: 1, burned: 30e6 }, comparison: { deaths: 0, burned: 0, escalated: false } }));
+    const lines = [...p.el.querySelectorAll('.rv-global-line')].map((e) => e.textContent);
+    expect(lines[0]).toMatch(/^Your path: 4\.5 Tg of soot, peak cooling 1\.\d °C, .+ at risk of starvation$/);
+    expect(lines[1]).toBe('Holding at every point: too little smoke for a marked global climate effect');
+  });
+});

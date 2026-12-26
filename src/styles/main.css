@@ -1720,11 +1720,18 @@ button:focus-visible,
 }
 
 .rv-compare,
+.rv-global-line,
 .rv-final-unavailable {
   margin: 0 0 12px;
   font-size: 12px;
   line-height: 1.5;
   color: var(--text-dim, var(--text));
+}
+
+.rv-global-note {
+  margin: -6px 0 12px;
+  font-size: 10px;
+  color: var(--text-faint, var(--text-dim));
 }
 
 .rv-actions {

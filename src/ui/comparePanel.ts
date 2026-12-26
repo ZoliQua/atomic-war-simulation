@@ -2,17 +2,25 @@
 // of a registry scenario is on screen. Same counters as the live data, for the original and this version, at the
 // same moment of the timeline. Plain differences only: no "saved" or "better" wording.
 import { fmtCompact, fmtDuration, fmtNumber, t } from '../i18n';
+import { globalEffects } from '../sim/global';
 import type { Stats } from '../sim/types';
 import { h } from './dom';
 
-type Key = 'detonations' | 'megatons' | 'deaths' | 'injured' | 'affected';
+/** Counters plus the people in burned areas (the global-effects input, src/sim/global.ts). */
+export type CompareStats = Stats & { burned: number };
 
-const ROWS: { key: Key; label: string; fmt: (v: number) => string }[] = [
-  { key: 'detonations', label: 'stats.detonations', fmt: (v) => fmtNumber(Math.round(v)) },
-  { key: 'megatons', label: 'stats.yield', fmt: (v) => t('stats.megatons', { n: fmtNumber(Math.round(v * 10) / 10) }) },
-  { key: 'deaths', label: 'stats.deaths', fmt: (v) => fmtCompact(Math.round(v)) },
-  { key: 'injured', label: 'stats.injured', fmt: (v) => fmtCompact(Math.round(v)) },
-  { key: 'affected', label: 'stats.affected', fmt: (v) => fmtCompact(Math.round(v)) },
+const oneDecimal = (v: number): string => fmtNumber(Math.round(v * 10) / 10);
+
+const ROWS: { label: string; get: (s: CompareStats) => number; fmt: (v: number) => string }[] = [
+  { label: 'stats.detonations', get: (s) => s.detonations, fmt: (v) => fmtNumber(Math.round(v)) },
+  { label: 'stats.yield', get: (s) => s.megatons, fmt: (v) => t('stats.megatons', { n: oneDecimal(v) }) },
+  { label: 'stats.deaths', get: (s) => s.deaths, fmt: (v) => fmtCompact(Math.round(v)) },
+  { label: 'stats.injured', get: (s) => s.injured, fmt: (v) => fmtCompact(Math.round(v)) },
+  { label: 'stats.affected', get: (s) => s.affected, fmt: (v) => fmtCompact(Math.round(v)) },
+  // Global effects, central estimates (the ranges are in the Global effects section).
+  { label: 'global.soot', get: (s) => globalEffects(s.burned).soot.central, fmt: (v) => t('global.tg', { n: oneDecimal(v) }) },
+  { label: 'global.cooling', get: (s) => globalEffects(s.burned).cooling.central, fmt: (v) => t('global.deg', { n: oneDecimal(v) }) },
+  { label: 'global.famine', get: (s) => globalEffects(s.burned).famine.central, fmt: (v) => fmtCompact(Math.round(v)) },
 ];
 
 const MINUS = '−';
@@ -31,8 +39,8 @@ export function diffParts(base: number, variant: number, fmt: (v: number) => str
 
 export interface CompareValues {
   /** Original and this version at the current moment; null while still being computed. */
-  base: Stats | null;
-  variant: Stats | null;
+  base: CompareStats | null;
+  variant: CompareStats | null;
   /** Deaths by the end of the timeline, for the closing line. */
   baseEndDeaths: number | null;
   variantEndDeaths: number | null;
@@ -75,9 +83,9 @@ export function createComparePanel(): ComparePanel {
     if (!v) return;
     ROWS.forEach((r, i) => {
       const [, a, b, d, pct] = cells[i]!;
-      set(a!, v.base ? r.fmt(v.base[r.key]) : '—');
-      set(b!, v.variant ? r.fmt(v.variant[r.key]) : '—');
-      const diff = v.base && v.variant ? diffParts(v.base[r.key], v.variant[r.key], r.fmt) : { abs: '—', pct: '' };
+      set(a!, v.base ? r.fmt(r.get(v.base)) : '—');
+      set(b!, v.variant ? r.fmt(r.get(v.variant)) : '—');
+      const diff = v.base && v.variant ? diffParts(r.get(v.base), r.get(v.variant), r.fmt) : { abs: '—', pct: '' };
       set(d!, diff.abs);
       set(pct!, diff.pct);
     });

@@ -83,3 +83,21 @@ describe('playablePrefix', () => {
     expect(playablePrefix(c, 'india', [{ level: 5 }])).toEqual(playGame(c, 'india', []).pending!.levels.includes(5) ? [{ level: 5 }] : []);
   });
 });
+
+describe('global-effects map in links', () => {
+  it('round-trips estimate and years for both kinds, and is absent when the map is off', () => {
+    const pb = { kind: 'playback' as const, scenarioId: 'india-pakistan', t: 100, variant: DEFAULT_VARIANT, global: { estimate: 'high' as const, years: 2.5 } };
+    expect(formatLink(pb)).toContain('g=high&gy=2.5');
+    expect(parseLink(formatLink(pb))).toEqual(pb);
+    const dc = { kind: 'decision' as const, crisisId: 'false-alarm', sideId: 'usa', decisions: [{ level: 0 as const }], global: { estimate: 'low' as const, years: 0 } };
+    expect(parseLink(formatLink(dc))).toEqual(dc);
+    expect(parseLink('#s=india-pakistan&t=5')).not.toHaveProperty('global');
+  });
+
+  it('drops unknown estimates and falls back to year 2 for years outside the slider steps', () => {
+    expect(parseLink('#s=india-pakistan&g=worst&gy=3')).not.toHaveProperty('global');
+    expect(parseLink('#s=india-pakistan&g=central&gy=11')).toMatchObject({ global: { estimate: 'central', years: 2 } });
+    expect(parseLink('#s=india-pakistan&g=central&gy=1.3')).toMatchObject({ global: { years: 2 } });
+    expect(parseLink('#s=india-pakistan&g=central&gy=10')).toMatchObject({ global: { years: 10 } });
+  });
+});

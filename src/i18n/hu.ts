@@ -405,6 +405,12 @@ export const hu: Dict = {
     watch: 'A forgatókönyv megtekintése',
     replay: 'A válság újrafuttatása',
     back: 'Vissza a válságokhoz',
+    globalHeading: 'Globális hatások (középső becslés)',
+    globalYours: 'Az Ön útja',
+    globalHold: 'Ha minden ponton vár',
+    globalLine: '{soot} korom, legnagyobb lehűlés {cooling}, {famine} embert fenyeget éhhalál',
+    globalNone: 'túl kevés füst számottevő globális éghajlati hatáshoz',
+    globalNote: 'Durva becslések széles tartománnyal: lásd a Módszertan Globális hatások részét.',
     end: {
       ceasefire: 'A lefutás tűzszünettel ért véget: két egymást követő döntési ponton egyik fél sem lépett feljebb.',
       exchange: 'A lefutás nukleáris csapásváltással ért véget.',
