@@ -6,7 +6,7 @@
 
 ![The global exchange scenario three hours in: missile trajectories, detonations, live counters and the event log](docs/screens/global-exchange-peak.png)
 
-**Status:** Mode A (scripted playback) is implemented: seven scenarios, the full interface in three languages, the methodology panel and optional audio. Mode B (Decision mode, interactive) is implemented too: four crises with a rule-based adversary and a review at the end. A 3D globe view is implemented as well: a Map / Globe switch over the map shows the same simulation on a sphere, with ballistic missiles drawn on arcs above the surface. Scenarios can be modified (Modify scenario) and shared as links. On phones and tablets (under 1200 px) the map fills the screen and the panels open over it from a tab bar under the timeline. A Global effects section estimates the long-term consequences (soot in the stratosphere, global cooling, people at risk of famine) with low, central and high values and the reasons for the range, and can show the cooling on the map as a schematic pattern. Background: the [design](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) (Hungarian) and the [implementation plan](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md).
+**Status:** Mode A (scripted playback) is implemented: nine scenarios, the full interface in three languages, the methodology panel and optional audio. Mode B (Decision mode, interactive) is implemented too: four crises with a rule-based adversary and a review at the end. A 3D globe view is implemented as well: a Map / Globe switch over the map shows the same simulation on a sphere, with ballistic missiles drawn on arcs above the surface. Scenarios can be modified (Modify scenario) and shared as links. On phones and tablets (under 1200 px) the map fills the screen and the panels open over it from a tab bar under the timeline. A Global effects section estimates the long-term consequences (soot in the stratosphere, global cooling, people at risk of famine) with low, central and high values and the reasons for the range, and can show the cooling on the map as a schematic pattern. Background: the [design](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) (Hungarian) and the [implementation plan](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md).
 
 **Live:** [atomic-war-simulation.vercel.app](https://atomic-war-simulation.vercel.app)
 
@@ -26,6 +26,8 @@ Switch the list between **Real only** and **Mixed**. Switching never unloads the
 
 | Year | Scenario | Kind |
 | --- | --- | --- |
+| 1962 | Cuba, October 1962 | Historical what-if |
+| 1983 | Serpukhov-15, September 1983 | Historical what-if |
 | 2026 | False alarm | Real states |
 | 2027 | India–Pakistan (loaded at startup) | Real states |
 | 2028 | NATO–Russia | Real states |
@@ -34,7 +36,7 @@ Switch the list between **Real only** and **Mixed**. Switching never unloads the
 | 2040 | North Pact vs Eurasian Union | Fictional blocs |
 | 2047 | Fractured world | Fictional blocs |
 
-The scenarios are fictional and rest on plausible public knowledge, not on real war plans. Arsenal sizes are rounded public estimates (FAS 2025).
+The scenarios are fictional and rest on plausible public knowledge, not on real war plans. Arsenal sizes are rounded public estimates (FAS 2025). The two historical what-ifs follow a real moment, the B-59 submarine on 27 October 1962 and Stanislav Petrov's false alarm on 26 September 1983, with one decision taken the other way; they use the weapons of their year, name their sources in the captions, and say what happened in reality. Their deaths are estimated on today's population.
 
 ## Controls
 
@@ -102,6 +104,10 @@ The Map / Globe switch in the top-left corner of the map shows the same simulati
 While a modified version is on screen, **Compared with the original** in the right panel puts its counters next to the original's at the same moment of the timeline (detonations, yield, deaths, injured, affected, with the difference), and gives the deaths by the end of both. The original is computed with the same model in a second worker.
 
 **Share** in the top bar copies a link to what is on screen. In Playback it holds the scenario, the moment and any changes; in Decision mode it holds the crisis, the side and every decision so far, and opening it replays the same run (the same decisions always give the same run) up to the next decision point, or to the review of a finished run. The state lives in the link's fragment (after `#`), so nothing is sent to a server.
+
+**Report** in the top bar prints a report of what is on screen: the scenario (or the crisis and your decisions), the moment, any changes, the counters, the global-effect estimates with their ranges, a summary of the methodology, the sources and a link that reopens the run. The browser's print dialog can save it as a PDF, for teaching or discussion. The report is built in the page; nothing is sent anywhere.
+
+The editor can also assume that most people shelter from fallout (cellars, about ten times less dose). The map shows the areas assumed to burn (fire areas, as a layer), and the counters are followed by an estimate of further fallout deaths on days 3–14, kept out of the counters.
 
 ## Screenshots
 

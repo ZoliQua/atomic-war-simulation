@@ -83,7 +83,7 @@ export function createScenarioPanel(opts: ScenarioPanelOptions): ScenarioPanel {
     list.replaceChildren(
       ...v.list.map((s) => {
         const loaded = s.id === loadedId;
-        const meta = h('span', 'sp-meta', {}, [`${s.year} · ${t(s.type === 'real' ? 'scenario.real' : 'scenario.fictional')}`]);
+        const meta = h('span', 'sp-meta', {}, [`${s.year} · ${t(s.historical ? 'scenario.historical' : s.type === 'real' ? 'scenario.real' : 'scenario.fictional')}`]);
         const btn = h('button', `sp-item${loaded ? ' is-loaded' : ''}`, { type: 'button', 'aria-current': String(loaded) }, [
           h('span', 'sp-title', {}, [loc(s.title)]),
           meta,
