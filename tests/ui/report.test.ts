@@ -96,3 +96,20 @@ describe('report', () => {
     expect(document.documentElement.classList.contains('is-printing')).toBe(false);
   });
 });
+
+describe('report: health care and buildings, food calories', () => {
+  beforeEach(() => setLocale('en'));
+
+  it('prints the health estimate with country names when there is one, and the calories row', async () => {
+    const { healthEffects } = await import('../../src/sim/health');
+    const effects = healthEffects([{ iso: 'USA', deaths: 1e6, injured: 2e6, severePop: 3e6, moderatePop: 4e6 }], 1962);
+    const el = buildReport(data({ health: { effects, names: { USA: 'United States' } }, populationYear: 1962 }));
+    const text = el.textContent ?? '';
+    expect(el.querySelectorAll('.rp-sec').length).toBe(6);
+    expect(text).toContain('Health care and buildings (estimate)');
+    expect(text).toContain('Injured per hospital bed still standing: United States');
+    expect(text).toContain('Food calories, year 2');
+    expect(text).toContain('Historical scenarios: population of the year');
+    expect(buildReport(data({ health: null })).querySelectorAll('.rp-sec').length).toBe(5);
+  });
+});

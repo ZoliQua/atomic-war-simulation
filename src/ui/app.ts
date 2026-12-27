@@ -1,7 +1,7 @@
 import type { Layer } from '@deck.gl/core';
 import { loadBasemapCore, loadBasemapDetail, loadCities, type Basemap, type City } from '../data/basemap';
 import { fetchTileProvider, localDensity, type PopTileProvider } from '../data/population';
-import { fmtNumber, getLocale, loc, onLocaleChange, t } from '../i18n';
+import { fmtNumber, getLocale, loc, onLocaleChange, t, type LocalizedText } from '../i18n';
 import { Player } from '../player';
 import { basemapLodKey, buildBasemapLayers, loadMapFonts } from '../render/basemapLayers';
 import { CameraDirector } from '../render/camera';
@@ -16,7 +16,7 @@ import { getCrisis } from '../decision/crises';
 import { LEVELS } from '../decision/ladder';
 import { expandScenario } from '../sim/expand';
 import { nextEventTime } from '../sim/nextEvent';
-import { burnedPopAt, computeState, falloutLaterAt, statsAt } from '../sim/timeline';
+import { burnedPopAt, computeState, countryTotalsAt, falloutLaterAt, statsAt } from '../sim/timeline';
 import type { CasualtyResult, ExpandedScenario, Scenario, Stats } from '../sim/types';
 import { runCasualtiesInWorker, type CasualtyRun } from '../workers/casualtyClient';
 import { createAudio, isPlaybackStep, readAudioPref, writeAudioPref } from './audio';
@@ -40,6 +40,8 @@ import { createVariantEditor } from './variantEditor';
 import { createComparePanel, type CompareValues } from './comparePanel';
 import { createMobileNav, type MobilePanel } from './mobileNav';
 import { createGlobalPanel } from './globalPanel';
+import { createHealthPanel } from './healthPanel';
+import { healthEffects } from '../sim/health';
 import { createDisplayPanel } from './displayPrefs';
 import { createLiveSummary } from './liveSummary';
 import { buildReport, printReport, variantChanges, type ReportData } from './report';
@@ -293,7 +295,16 @@ export function startApp(root: HTMLElement): AppHandle {
       dirty = true;
     },
   });
-  const right = h('aside', 'panel panel-right', {}, [stats.el, compare.el, globalPanel.el, eventLog.el]);
+  /** ISO alpha-3 → localised country name, from the basemap's countries (the code until it has loaded). */
+  let countryNames = new Map<string, LocalizedText>();
+  const healthPanel = createHealthPanel({
+    countryName: (iso) => {
+      const n = countryNames.get(iso);
+      return n ? (n[getLocale()] || n.en) : iso;
+    },
+  });
+  let healthKey = '';
+  const right = h('aside', 'panel panel-right', {}, [stats.el, compare.el, healthPanel.el, globalPanel.el, eventLog.el]);
   const mapEl = h('div', 'map', { role: 'img', 'aria-label': t('a11y.map') });
   const ovText = h('div', 'ov-text');
   const ovFill = h('div', 'ov-fill');
@@ -483,6 +494,13 @@ export function startApp(root: HTMLElement): AppHandle {
     .then(([b, c]) => {
       basemap = b;
       cities = c;
+      countryNames = new Map(
+        b.countries50.features.flatMap((f) => {
+          const p = f.properties as { iso?: string; name_en?: string; name_de?: string; name_hu?: string } | null;
+          return p?.iso && p.name_en ? [[p.iso, { en: p.name_en, de: p.name_de ?? p.name_en, hu: p.name_hu ?? p.name_en }] as const] : [];
+        }),
+      );
+      healthKey = '';
       eventLog.setCities(c);
       rebuildBase(true);
       pushLayers();
@@ -520,8 +538,8 @@ export function startApp(root: HTMLElement): AppHandle {
     const end = cur.scenario.durationSec;
     const ready = cur.casualties !== null;
     return {
-      base: b.casualties ? { ...statsAt(b.x, b.casualties, tNow), burned: burnedPopAt(b.x, b.casualties, tNow) } : null,
-      variant: ready ? { ...now, burned: burnedPopAt(cur.x, cur.casualties, tNow) } : null,
+      base: b.casualties ? { ...statsAt(b.x, b.casualties, tNow), burned: burnedPopAt(b.x, b.casualties, tNow), populationYear: b.x.scenario.populationYear } : null,
+      variant: ready ? { ...now, burned: burnedPopAt(cur.x, cur.casualties, tNow), populationYear: cur.scenario.populationYear } : null,
       baseEndDeaths: b.casualties ? statsAt(b.x, b.casualties, end).deaths : null,
       variantEndDeaths: ready ? statsAt(cur.x, cur.casualties, end).deaths : null,
       durationSec: end,
@@ -564,7 +582,13 @@ export function startApp(root: HTMLElement): AppHandle {
     compare.update(compareValues(s.stats, tNow));
     liveSummary.update(s.stats, cur.player.playing, performance.now());
     const burned = cur.casualties ? burnedPopAt(cur.x, cur.casualties, tNow) : null;
-    globalPanel.update(burned, s.stats.detonations === 0);
+    globalPanel.update(burned, s.stats.detonations === 0, cur.scenario.populationYear);
+    // Per-country totals loop over the detonations: only when the counters have moved.
+    const hKey = cur.casualties ? `${s.stats.detonations}|${Math.round(s.stats.injured / 500)}|${Math.round(s.stats.deaths / 500)}|${getLocale()}` : 'pending';
+    if (hKey !== healthKey || s.stats.detonations === 0) {
+      healthKey = hKey;
+      healthPanel.update(cur.casualties ? countryTotalsAt(cur.x, cur.casualties, tNow) : null, cur.scenario.populationYear, s.stats.detonations === 0);
+    }
     updateGlobalLayer(s.stats.detonations === 0 ? null : burned);
     arsenal.update(s);
     eventLog.update(s);
@@ -620,6 +644,8 @@ export function startApp(root: HTMLElement): AppHandle {
     stats.relabel();
     compare.relabel();
     globalPanel.relabel();
+    healthPanel.relabel();
+    healthKey = '';
     display.relabel();
     setAttr(mapEl, 'aria-label', t('a11y.map'));
     mobileNav.relabel(mode);
@@ -701,6 +727,13 @@ export function startApp(root: HTMLElement): AppHandle {
       stats: s.stats,
       later: falloutLaterAt(cur.x, cur.casualties, tNow),
       burned: cur.casualties ? burnedPopAt(cur.x, cur.casualties, tNow) : null,
+      populationYear: cur.scenario.populationYear,
+      health: cur.casualties
+        ? {
+            effects: healthEffects(countryTotalsAt(cur.x, cur.casualties, tNow), cur.scenario.populationYear),
+            names: Object.fromEntries([...countryNames].map(([iso, n]) => [iso, n[getLocale()] || n.en])),
+          }
+        : null,
       link: run ? shareUrl(run, location) : null,
       createdMs: Date.now(),
     };

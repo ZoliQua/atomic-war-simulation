@@ -36,7 +36,7 @@ A lista a **Csak valós** és a **Vegyes** nézet között váltható. A váltá
 | 2040 | Északi Paktum kontra Eurázsiai Unió | Kitalált tömbök |
 | 2047 | Töredezett világ | Kitalált tömbök |
 
-A forgatókönyvek kitaláltak, hihető nyilvános ismeretekre épülnek, nem valós háborús tervekre. Az arzenálméretek kerekített nyilvános becslések (FAS 2025). A két történelmi alternatíva egy valós pillanatot követ, a B-59 tengeralattjárót 1962. október 27-én és Sztanyiszlav Petrov téves riasztását 1983. szeptember 26-án, amelyben egy döntés másként dől el; az adott év fegyvereivel számolnak, a feliratokban megnevezik forrásaikat, és elmondják, mi történt a valóságban. Halottaikat a mai népességre becsüljük.
+A forgatókönyvek kitaláltak, hihető nyilvános ismeretekre épülnek, nem valós háborús tervekre. Az arzenálméretek kerekített nyilvános becslések (FAS 2025). A két történelmi alternatíva egy valós pillanatot követ, a B-59 tengeralattjárót 1962. október 27-én és Sztanyiszlav Petrov téves riasztását 1983. szeptember 26-án, amelyben egy döntés másként dől el; az adott év fegyvereivel számolnak, a feliratokban megnevezik forrásaikat, és elmondják, mi történt a valóságban. Áldozataikat az adott év népességére becsüljük: minden robbanás érintettjeit az ország akkori és mai népességének arányával skálázzuk (Világbank / ENSZ World Population Prospects).
 
 ## Vezérlés
 
@@ -125,7 +125,7 @@ npm run data   # letölti és előfeldolgozza a Natural Earth- és a GHSL-népes
 npm run dev
 ```
 
-Az `npm run data` kb. 480 MB-ot tölt le, és kb. 65 MB gzip-elt, 5°-os népességcsempét ír a `public/data/` mappába (gitignore-olt). A rendszer `unzip` programját igényli. További parancsok: `npm test` (Vitest), `npm run build` (típusellenőrzés és éles build), `npm run e2e` (Playwright végponttól végpontig tartó tesztek Chromiumban; egyszer kell `npx playwright install chromium`; kis helyettesítő adatokkal futnak, így `npm run data` nélkül is). A GitHub Actions minden `main`-re történő feltöltésnél és pull requestnél lefuttatja az egységteszteket, a buildet és a végponttól végpontig tartó teszteket.
+Az `npm run data` kb. 480 MB-ot tölt le, és kb. 65 MB gzip-elt, 5°-os népességcsempét ír a `public/data/` mappába (gitignore-olt). A rendszer `unzip` programját igényli. További parancsok: `npm test` (Vitest), `npm run build` (típusellenőrzés és éles build), `npm run benchmark` (a modell összevetése publikált tanulmányokkal a valódi népességi rácson; `npm run data` kell hozzá), `npm run e2e` (Playwright végponttól végpontig tartó tesztek Chromiumban; egyszer kell `npx playwright install chromium`; kis helyettesítő adatokkal futnak, így `npm run data` nélkül is). A GitHub Actions minden `main`-re történő feltöltésnél és pull requestnél lefuttatja az egységteszteket, a buildet és a végponttól végpontig tartó teszteket.
 
 Az alkalmazás teljesen a böngészőben fut: backend nélkül, és futás közben a saját forrásán kívülre nem küld kérést. A betűtípusok be vannak építve.
 
@@ -138,7 +138,10 @@ A teljes szöveg az alkalmazásban olvasható (Módszertan). Röviden:
 - **Lökéshullám, hő, sugárzás:** a hatótávok az 1 kt-s referenciaértékekből a robbanóerő köbgyökével skálázódnak (Glasstone & Dolan, *The Effects of Nuclear Weapons*, 1977), a légi és a felszíni robbanásra külön görbékkel.
 - **Áldozatok:** minden kb. 1 km-es népességcellát a geodéziai távolsága alapján értékelünk minden detonációhoz, az OTA *The Effects of Nuclear War* (1979) tanulmányából származtatott folytonos dózis–hatás görbékkel. A túlélési valószínűségek cellánként szorzódnak, így senki sem számít kétszer.
 - **Radioaktív csapadék:** szándékosan egyszerűsített modell: egymásba ágyazott elliptikus sávok (halálos, súlyos, enyhe) egyetlen egyenletes szélben, csak felszíni robbanásra, 48 órán át követve. Nem WSEG-10- vagy HPAC-számítás.
-- **Nem modellezett:** tüzek és tűzviharok, az infrastruktúra összeomlása, késői daganatos betegségek, elektromágneses impulzus, kitelepítés és polgári védelem, valamint az éghajlati hatások, például a nukleáris tél és az éhínség. Nyilvános tanulmányok szerint ezek jóval több embert érinthetnek, mint a közvetlen hatások; a számlálók nem tartalmaznak rájuk számot.
+- **A számlálók mellett becsülve, sosem azokban:** a radioaktív csapadék halálos áldozatai a 3–14. napon; a leégettnek feltételezett területek; a globális hatások (korom, lehűlés, élelmiszer-kalóriák és az éhhaláltól fenyegetettek, Xia és mtsai 2022 alapján, a forgatókönyv évének világnépességére arányosítva); valamint az **Egészségügy és épületek**: a súlyos (5 psi felett) és a közepes (2–5 psi) rombolási zónában élők, az elpusztult vagy használhatatlan kórházi ágyak, az orvosok az áldozatok között és a sérültek egy megmaradt kórházi ágyra a leginkább sújtott országokban, országos átlagok alapján (Világbank).
+- **Korabeli népesség:** a népességi rács 2025-öt mutatja; az 1962-es és az 1983-as forgatókönyv minden robbanás érintettjeit az ország akkori népességével skálázza (Világbank / ENSZ World Population Prospects, mai határok).
+- **Összevetés publikált tanulmányokkal:** a Módszertan ablakban egy táblázat a modellt az OTA 1979 (Detroit, Leningrád, hatássugarak), Toon és mtsai 2007 és 2019, a princetoni Plan A és Xia és mtsai 2022 eredményei mellé teszi. Az India–Pakisztán forgatókönyv például kb. 57 millió közvetlen halottat ad, Toon és mtsai 2019 50–125 milliós tartományán belül, az 1 Mt-s robbanás 5 psi-s sugara pedig 6,7 km, az OTA 7,0 km-ével szemben. Az `npm run benchmark` újraszámolja a népességi rácsot igénylő számokat, és hibát jelez, ha bármelyik több mint 2,5-szeresen eltér a publikált értéktől.
+- **Nem modellezett:** az infrastruktúra és az ellátás (áram, víz, üzemanyag, szállítás) összeomlása és az általa később okozott halálesetek, a késői daganatos betegségek, az elektromágneses impulzus és a kitelepítés. A polgári védelmet egyetlen lehetőség képviseli: a csapadék elleni óvóhely.
 - **Determinizmus:** ugyanaz a forgatókönyv ugyanabban az időpontban mindig ugyanazt az állapotot mutatja, akár lejátszással, akár tekeréssel jutunk oda. Minden robbanófejet megrajzol és megszámol a program.
 
 ## Ütemterv
@@ -154,6 +157,7 @@ A teljes szöveg az alkalmazásban olvasható (Módszertan). Röviden:
 - GHSL GHS-POP R2023A (2025-ös időszak, 30 ívmásodperc), Európai Bizottság, Közös Kutatóközpont (JRC): CC BY 4.0. Az alkalmazás számára csempékké dolgozva.
 - Arzenálméretek: kerekített nyilvános becslések (Federation of American Scientists, Status of World Nuclear Forces, 2025).
 - Hatásmodellek: Glasstone & Dolan 1977; OTA 1979.
+- Népesség évenként, kórházi ágyak és orvosok: Világbank, World Development Indicators (CC BY 4.0), a `src/data/countryStats.ts` fájlban (az `npm run country-stats` újraépíti).
 
 ## Közreműködés
 

@@ -5,7 +5,8 @@
 // Sources: D. E. Hoffman, "The Dead Hand" (2009), ch. 1; P. Aksenov, "Stanislav Petrov: The man who may have saved
 // the world", BBC News, 26 September 2013; B. Fischer, "A Cold War Conundrum: The 1983 Soviet War Scare" (CIA Center
 // for the Study of Intelligence, 1997). Forces and yields are rounded from public data on the weapons of the time
-// (Minuteman II/III, Titan II, Poseidon C-3, Trident C-4; SS-18, SS-19, SS-17, SS-20, SS-N-6/8/18).
+// (Minuteman II/III, Titan II, Poseidon C-3, Trident C-4; SS-18, SS-19, SS-17, SS-20, SS-N-6/8/18; the SS-11, the
+// largest part of the Soviet ICBM force, is not shown) and from DIA, "Soviet Military Power 1983".
 // Targets are generic site descriptions and cities, not the war plans of either side.
 import type { LngLat } from '../sim/geo';
 import type { Scenario } from '../sim/types';
@@ -20,10 +21,11 @@ const RU = RU_SITE;
 const RC = RU_CITY;
 
 /**
- * Nuclear stockpiles in 1983, rounded: United States ~23 000, Soviet Union ~35 000 (Norris & Kristensen, "Global
- * nuclear weapons inventories, 1945–2010", Bulletin of the Atomic Scientists 66(4), 2010).
+ * Nuclear stockpiles in 1983, rounded: United States 23 305 (US Department of Defense, stockpile transparency fact
+ * sheet, 2010), Soviet Union 35 130–35 804 (FAS "Estimated Global Nuclear Warhead Inventories"; older Norris &
+ * Kristensen tables).
  */
-const STOCKPILE_1983 = { usa: 23000, ussr: 35000 } as const;
+const STOCKPILE_1983 = { usa: 23300, ussr: 35000 } as const;
 
 // ------------------------------------------------------------------------------------------------ launchers
 
@@ -35,8 +37,10 @@ const suIcbm: Launcher = (_p, i, at) => ballistic(SU_ICBM_FROM[i % SU_ICBM_FROM.
 const suSlbm: Launcher = (_p, i) => ({ carrier: 'slbm', from: i % 3 === 0 ? PATROL.ruBarentsSea : PATROL.ruNorthAtlantic });
 const SS20_FROM: LngLat[] = [LAUNCH.ruBelarus, LAUNCH.ruBryansk, LAUNCH.ruLuga, [30.0, 47.0]];
 const ss20: Launcher = (_p, _i, at) => ballistic(nearest(SS20_FROM, at), at);
-const US_ICBM_FROM: LngLat[] = [LAUNCH.usMontana, LAUNCH.usNorthDakota, LAUNCH.usWyoming, HIST_LAUNCH.usArkansas, HIST_LAUNCH.usKansas];
+const US_ICBM_FROM: LngLat[] = [LAUNCH.usMontana, LAUNCH.usNorthDakota, LAUNCH.usWyoming];
 const usIcbm: Launcher = (_p, i, at) => ballistic(US_ICBM_FROM[i % US_ICBM_FROM.length]!, at);
+/** Titan II, still on alert in Arkansas and Kansas in 1983 (retired 1982–1987). */
+const usTitan: Launcher = (_p, i, at) => ballistic(i % 2 === 0 ? HIST_LAUNCH.usArkansas : HIST_LAUNCH.usKansas, at);
 const usSlbm: Launcher = (_p, i, at) => ({ carrier: 'slbm', from: at[0] > 90 ? PATROL.usPacific : i % 2 === 0 ? PATROL.usNorwegianSea : PATROL.usAtlantic });
 
 // ------------------------------------------------------------------------------------------------ waves
@@ -53,7 +57,7 @@ const suIcbmWave = wave({
     field(HS.usWhitemanIcbm, 60, 55),
     field(HS.usLittleRockTitan, 12, 40),
     field(HS.usMcConnellTitan, 12, 40),
-    field(HS.usDavisMonthanTitan, 12, 40),
+    field(HS.usDavisMonthanTitan, 8, 40),
     { place: US.omahaCommand, n: 4, burst: 'surface' },
     { place: US.coloradoCommand, n: 4, burst: 'surface' },
     { place: US.barksdaleBomber, n: 3 },
@@ -84,7 +88,7 @@ const suIcbmWave = wave({
 
 /** Soviet submarine missiles (SS-N-6, SS-N-8, SS-N-18; 0.2–1 Mt) at submarine bases, ports and coastal cities. */
 const suSlbmWave = wave({
-  actor: 'ussr', t0: 840, t1: 1320, yields: [1000, 500, 200], launcher: suSlbm, spreadKm: 2,
+  actor: 'ussr', t0: 840, t1: 1320, yields: [1000, 800, 200], launcher: suSlbm, spreadKm: 2,
   strikes: [
     { place: US.kingsBaySsbn, n: 4 },
     { place: US.bangorSsbn, n: 4 },
@@ -158,7 +162,7 @@ const usIcbmWave = wave({
     { place: RU.nizhnyTagilIcbm, n: 12, spreadKm: 12 },
     { place: RU.yuryaIcbm, n: 12, spreadKm: 12 },
     { place: HS.suPlesetskIcbm, n: 12, spreadKm: 15, burst: 'surface' },
-    { place: RU.moscowCommand, n: 30, spreadKm: 12, burst: 'surface' },
+    { place: RU.moscowCommand, n: 24, spreadKm: 12, burst: 'surface' },
     { place: RU.engelsBomber, n: 4 },
     { place: RU.ukrainkaBomber, n: 4 },
     { place: RU.olenyaBomber, n: 4 },
@@ -169,6 +173,12 @@ const usIcbmWave = wave({
     { place: RU.lidaAir, n: 3 },
     { place: RU.baranovichiAir, n: 3 },
   ],
+});
+
+/** Titan II (W53, ~9 Mt), the largest US warheads of 1983: the hardened command centres around Moscow. */
+const titanWave = wave({
+  actor: 'usa', t0: 1230, t1: 1290, yields: [9000], launcher: usTitan, spreadKm: 6,
+  strikes: [{ place: RU.moscowCommand, n: 6, spreadKm: 12, burst: 'surface' }],
 });
 
 /** US submarine missiles (Poseidon C-3 40 kt, Trident C-4 100 kt): naval bases and cities. */
@@ -218,19 +228,24 @@ export const petrov1983: Scenario = {
   type: 'real',
   historical: true,
   sources: [
+    'D. E. Hoffman, “‘I Had A Funny Feeling in My Gut’”, The Washington Post, 10 February 1999.',
     'D. E. Hoffman, The Dead Hand: The Untold Story of the Cold War Arms Race and Its Dangerous Legacy, 2009.',
     'P. Aksenov, “Stanislav Petrov: The man who may have saved the world”, BBC News, 26 September 2013.',
     'B. B. Fischer, A Cold War Conundrum: The 1983 Soviet War Scare, CIA Center for the Study of Intelligence, 1997.',
-    'R. S. Norris and H. M. Kristensen, “Global nuclear weapons inventories, 1945–2010”, Bulletin of the Atomic Scientists 66(4), 2010.',
+    'National Security Archive, “Inside Able Archer 83”, briefing book, 6 December 2016.',
+    'US Defense Intelligence Agency, Soviet Military Power 1983, chapters 2–3.',
+    'US Department of Defense, “Increasing Transparency in the U.S. Nuclear Weapons Stockpile”, fact sheet, 3 May 2010.',
+    'H. M. Kristensen, M. Korda, R. S. Norris et al., “Estimated Global Nuclear Warhead Inventories”, Federation of American Scientists.',
   ],
   year: 1983,
+  populationYear: 1983,
   title: L('Serpukhov-15, September 1983', 'Serpuchow-15, September 1983', 'Szerpuhov–15, 1983. szeptember'),
   summary: L(
-    'A historical what-if. In 1983 a Soviet officer judged a satellite warning of five US missiles to be a false alarm. Here it is passed on as an attack. Weapons of 1983; deaths are estimated on today’s larger population.',
-    'Ein historisches Was-wäre-wenn. 1983 hielt ein sowjetischer Offizier eine Satellitenwarnung vor fünf US-Raketen für einen Fehlalarm. Hier wird sie als Angriff weitergemeldet. Waffen von 1983; die Toten werden für die heutige, größere Bevölkerung geschätzt.',
-    'Történelmi „mi lett volna, ha”. 1983-ban egy szovjet tiszt téves riasztásnak ítélte öt amerikai rakéta műholdas jelzését. Itt támadásként jelentik tovább. 1983-as fegyverek; a halottak számát a mai, nagyobb népességre becsüljük.',
+    'A historical what-if. In 1983 a Soviet officer judged a satellite warning of five US missiles to be a false alarm. Here it is passed on as an attack. Weapons and population of 1983.',
+    'Ein historisches Was-wäre-wenn. 1983 hielt ein sowjetischer Offizier eine Satellitenwarnung vor fünf US-Raketen für einen Fehlalarm. Hier wird sie als Angriff weitergemeldet. Waffen und Bevölkerung von 1983.',
+    'Történelmi „mi lett volna, ha”. 1983-ban egy szovjet tiszt téves riasztásnak ítélte öt amerikai rakéta műholdas jelzését. Itt támadásként jelentik tovább. 1983-as fegyverek és népesség.',
   ),
-  startUtc: '1983-09-25T20:14:00Z',
+  startUtc: '1983-09-25T20:14:00Z', // 00:14 Moscow summer time (UTC+4, in force until 1 October 1983)
   durationSec: 3 * H,
   seed: 1983,
   actors: [
@@ -305,9 +320,9 @@ export const petrov1983: Scenario = {
     {
       kind: 'log', t: 780, severity: 'critical',
       text: L(
-        'US early-warning satellites detect hundreds of launches across the Soviet Union.',
-        'US-Frühwarnsatelliten erfassen Hunderte Starts in der ganzen Sowjetunion.',
-        'Az amerikai korai előrejelző műholdak több száz indítást észlelnek a Szovjetunió területén.',
+        'US early-warning satellites detect a massive launch across the Soviet Union.',
+        'US-Frühwarnsatelliten erfassen einen massiven Start in der ganzen Sowjetunion.',
+        'Az amerikai korai előrejelző műholdak tömeges rakétaindítást észlelnek a Szovjetunió területén.',
       ),
     },
     {
@@ -320,6 +335,7 @@ export const petrov1983: Scenario = {
     },
     { kind: 'camera', t: 1150, center: [10, 50], zoom: 3.0, durationSec: 4 },
     ...usIcbmWave,
+    ...titanWave,
     ...usSlbmWave,
     {
       kind: 'caption', t: 1200, durationSec: 600,
@@ -367,9 +383,9 @@ export const petrov1983: Scenario = {
     {
       kind: 'caption', t: 8500, durationSec: 2200,
       text: L(
-        'Sources: D. E. Hoffman, The Dead Hand (2009); BBC News, 26 September 2013; B. Fischer, A Cold War Conundrum (CIA, 1997).',
-        'Quellen: D. E. Hoffman, The Dead Hand (2009); BBC News, 26. September 2013; B. Fischer, A Cold War Conundrum (CIA, 1997).',
-        'Források: D. E. Hoffman: The Dead Hand (2009); BBC News, 2013. szeptember 26.; B. Fischer: A Cold War Conundrum (CIA, 1997).',
+        'Sources: D. E. Hoffman, The Dead Hand (2009); BBC News, 26 September 2013; B. Fischer, A Cold War Conundrum (CIA, 1997); DIA, Soviet Military Power (1983).',
+        'Quellen: D. E. Hoffman, The Dead Hand (2009); BBC News, 26. September 2013; B. Fischer, A Cold War Conundrum (CIA, 1997); DIA, Soviet Military Power (1983).',
+        'Források: D. E. Hoffman: The Dead Hand (2009); BBC News, 2013. szeptember 26.; B. Fischer: A Cold War Conundrum (CIA, 1997); DIA: Soviet Military Power (1983).',
       ),
     },
   ],

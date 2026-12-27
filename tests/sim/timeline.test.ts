@@ -151,3 +151,21 @@ describe('impactAt', () => {
     expect(impactAt(imp, -5).deaths).toBe(imp.deaths);
   });
 });
+
+describe('countryTotalsAt', () => {
+  it('sums the detonations up to t by country, with the fallout accrued by then', async () => {
+    const { countryTotalsAt, statsAt } = await import('../../src/sim/timeline');
+    const { xManyAt } = await import('../fixtures/scenario');
+    const { fakeCasualties } = await import('../fixtures/casualties');
+    const x = xManyAt([19, 47], 6, 100, 'surface');
+    const c = fakeCasualties(x);
+    c.impacts.forEach((imp, i) => (imp.iso = i % 2 === 0 ? 'AAA' : 'BBB'));
+    const t = x.warheads[3]!.detT + 7200;
+    const rows = countryTotalsAt(x, c, t);
+    expect(rows.map((r) => r.iso).sort()).toEqual(['AAA', 'BBB']);
+    const s = statsAt(x, c, t);
+    expect(rows.reduce((a, r) => a + r.deaths, 0)).toBeCloseTo(s.deaths, 3);
+    expect(rows.reduce((a, r) => a + r.injured, 0)).toBeCloseTo(s.injured, 3);
+    expect(countryTotalsAt(x, null, t)).toEqual([]);
+  });
+});

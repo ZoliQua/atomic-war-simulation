@@ -36,7 +36,7 @@ Switch the list between **Real only** and **Mixed**. Switching never unloads the
 | 2040 | North Pact vs Eurasian Union | Fictional blocs |
 | 2047 | Fractured world | Fictional blocs |
 
-The scenarios are fictional and rest on plausible public knowledge, not on real war plans. Arsenal sizes are rounded public estimates (FAS 2025). The two historical what-ifs follow a real moment, the B-59 submarine on 27 October 1962 and Stanislav Petrov's false alarm on 26 September 1983, with one decision taken the other way; they use the weapons of their year, name their sources in the captions, and say what happened in reality. Their deaths are estimated on today's population.
+The scenarios are fictional and rest on plausible public knowledge, not on real war plans. Arsenal sizes are rounded public estimates (FAS 2025). The two historical what-ifs follow a real moment, the B-59 submarine on 27 October 1962 and Stanislav Petrov's false alarm on 26 September 1983, with one decision taken the other way; they use the weapons of their year, name their sources in the captions, and say what happened in reality. Their casualties are estimated for the population of their year: each detonation's people are scaled by its country's population then, as a share of today's (World Bank / UN World Population Prospects).
 
 ## Controls
 
@@ -125,7 +125,7 @@ npm run data   # downloads and preprocesses Natural Earth + GHSL population (lar
 npm run dev
 ```
 
-`npm run data` downloads about 480 MB and writes about 65 MB of gzipped 5° population tiles to `public/data/` (gitignored). It needs the system `unzip`. Other commands: `npm test` (Vitest), `npm run build` (type check and production build), `npm run e2e` (Playwright end-to-end tests in Chromium; run `npx playwright install chromium` once; they serve small stand-ins for the data, so they run without `npm run data`). GitHub Actions runs the unit tests, the build and the end-to-end tests on every push to `main` and every pull request.
+`npm run data` downloads about 480 MB and writes about 65 MB of gzipped 5° population tiles to `public/data/` (gitignored). It needs the system `unzip`. Other commands: `npm test` (Vitest), `npm run build` (type check and production build), `npm run benchmark` (the model against published studies, on the real population grid; needs `npm run data`), `npm run e2e` (Playwright end-to-end tests in Chromium; run `npx playwright install chromium` once; they serve small stand-ins for the data, so they run without `npm run data`). GitHub Actions runs the unit tests, the build and the end-to-end tests on every push to `main` and every pull request.
 
 The app runs fully client-side: no backend, and no requests beyond its own origin at runtime. Fonts are bundled.
 
@@ -138,7 +138,10 @@ The full text is in the app (Methodology). In brief:
 - **Blast, heat, radiation:** ranges scale from 1 kt reference values with the cube root of the yield (Glasstone & Dolan, *The Effects of Nuclear Weapons*, 1977), with separate air-burst and surface-burst curves.
 - **Casualties:** every population cell of about 1 km is evaluated from its geodesic distance to each detonation, using continuous dose–response curves derived from OTA, *The Effects of Nuclear War* (1979). Survival probabilities are multiplied per cell, so nobody is counted twice.
 - **Fallout:** a deliberately simplified model of nested elliptical bands (lethal, severe, light) under one uniform wind, for surface bursts only, followed for 48 hours. It is not a WSEG-10 or HPAC calculation.
-- **Not modelled:** fires and firestorms, infrastructure collapse, long-term cancers, electromagnetic pulse, evacuation and civil defence, and climate effects such as nuclear winter and famine. Public studies suggest these could affect far more people than the immediate effects; no number for them is included in the counters.
+- **Estimated beside the counters, never in them:** fallout deaths on days 3–14; the areas assumed to burn; global effects (soot, cooling, food calories and people at risk of famine, after Xia et al. 2022, scaled to the world population of the scenario's year); and **Health care and buildings**: the people in the severe (5 psi and more) and moderate (2–5 psi) damage zones, hospital beds destroyed or unusable, physicians among the casualties and injured per remaining hospital bed in the countries hit hardest, from national averages (World Bank).
+- **Historical population:** the population grid shows 2025; the 1962 and 1983 scenarios scale each detonation's people by its country's population in that year (World Bank / UN World Population Prospects, today's borders).
+- **Compared with published studies:** the Methodology panel has a table that sets the model next to OTA 1979 (Detroit, Leningrad, effect radii), Toon et al. 2007 and 2019, Princeton's Plan A and Xia et al. 2022. For example, the India–Pakistan scenario gives about 57 million prompt deaths, inside the 50–125 million of Toon et al. 2019, and the 5 psi radius of 1 Mt is 6.7 km against OTA's 7.0 km. `npm run benchmark` recomputes the figures that need the population grid and fails if any moves more than 2.5 times away from the published value.
+- **Not modelled:** the collapse of infrastructure and supply (power, water, fuel, transport) and the later deaths it would cause, long-term cancers, electromagnetic pulse and evacuation. Civil defence is reduced to one option, sheltering from fallout.
 - **Determinism:** the same scenario at the same time always shows the same state, whether reached by playback or by seeking. Every warhead is drawn and counted.
 
 ## Roadmap
@@ -154,6 +157,7 @@ The full text is in the app (Methodology). In brief:
 - GHSL GHS-POP R2023A (epoch 2025, 30 arc-second), European Commission, Joint Research Centre (JRC): CC BY 4.0. Processed into tiles for this application.
 - Arsenal sizes: rounded public estimates (Federation of American Scientists, Status of World Nuclear Forces, 2025).
 - Effect models: Glasstone & Dolan 1977; OTA 1979.
+- Population by year, hospital beds and physicians: World Bank, World Development Indicators (CC BY 4.0), in `src/data/countryStats.ts` (`npm run country-stats` rebuilds it).
 
 ## Contributing
 

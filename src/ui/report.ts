@@ -3,9 +3,12 @@
 // the browser's own dialog, which can also save it as a PDF: no library, nothing leaves the page.
 import { fmtCompact, fmtDuration, fmtNumber, fmtUtcDate, fmtYield, loc, t } from '../i18n';
 import { globalEffects } from '../sim/global';
+import type { HealthEffects } from '../sim/health';
 import type { Variant } from '../scenarios/variant';
 import type { Scenario, Stats } from '../sim/types';
 import { h } from './dom';
+import { fmtPct } from './globalPanel';
+import { fmtPerBed, HEALTH_TOP_COUNTRIES } from './healthPanel';
 
 export interface ReportData {
   mode: 'playback' | 'decision';
@@ -22,6 +25,10 @@ export interface ReportData {
   later: number;
   /** People in burned areas (global-effects input); null while the casualty estimate is still being computed. */
   burned: number | null;
+  /** The scenario's population year, if any (src/sim/period.ts). */
+  populationYear?: number;
+  /** Health care and buildings estimate (src/sim/health.ts) with localised country names; null while pending. */
+  health?: { effects: HealthEffects; names: Record<string, string> } | null;
   /** Deaths of the original scenario at this moment, for a modified version; null otherwise. */
   originalDeaths: number | null;
   /** The scenario's own sources (historical scenarios), as citations; empty for none. */
@@ -32,9 +39,9 @@ export interface ReportData {
 }
 
 /** Methodology sections summarised in the report (first paragraph each) and the one printed in full. */
-const SUMMARY_SECTIONS = ['scope', 'blast', 'casualties', 'fallout', 'global'] as const;
+const SUMMARY_SECTIONS = ['scope', 'blast', 'casualties', 'fallout', 'global', 'period', 'health'] as const;
 const LIMITS_PARAGRAPHS = 6;
-const SOURCES = 5;
+const SOURCES = 9;
 
 /** The changes a Modify-scenario variant makes to `base`, one line each in the editor's words; empty for none. */
 export function variantChanges(base: Scenario, v: Variant): string[] {
@@ -100,7 +107,7 @@ export function buildReport(d: ReportData): HTMLElement {
   const global = sec(t('global.title'));
   if (d.burned === null) global.append(h('p', 'rp-p', {}, [t('global.pending')]));
   else {
-    const g = globalEffects(d.burned);
+    const g = globalEffects(d.burned, d.populationYear);
     if (s.detonations === 0 || !g.measurable) global.append(h('p', 'rp-p', {}, [t('global.none')]));
     else {
       const range = (v: { low: number; central: number; high: number }, f: (n: number) => string): string =>
@@ -111,11 +118,34 @@ export function buildReport(d: ReportData): HTMLElement {
           h('tbody', '', {}, [
             row(t('global.soot'), range(g.soot, (n) => t('global.tg', { n: oneDecimal(n) }))),
             row(t('global.cooling'), range(g.cooling, (n) => t('global.deg', { n: oneDecimal(n) }))),
+            row(t('global.calories'), range(g.calories, fmtPct)),
             row(t('global.famine'), range(g.famine, (n) => fmtCompact(Math.round(n)))),
           ]),
         ]),
       );
     }
+  }
+
+  let health: HTMLElement | null = null;
+  const he = d.health?.effects;
+  if (he && s.detonations > 0 && he.severePop + he.moderatePop + he.injured > 0) {
+    const people = (n: number): string => fmtCompact(Math.round(n));
+    const rangeOf = (v: { low: number; central: number; high: number }, f: (n: number) => string): string =>
+      `${f(v.central)} (${t('global.range', { low: f(v.low), high: f(v.high) })})`;
+    const top = he.countries.filter((c) => c.injured > 0).slice(0, HEALTH_TOP_COUNTRIES);
+    health = sec(
+      t('health.title'),
+      h('p', 'rp-p', {}, [t('health.intro')]),
+      h('table', 'rp-table', {}, [
+        h('tbody', '', {}, [
+          row(t('health.severe'), people(he.severePop)),
+          row(t('health.moderate'), people(he.moderatePop)),
+          row(t('health.beds'), rangeOf(he.bedsLost, people)),
+          row(t('health.doctors'), people(he.doctorsHit)),
+          ...top.map((c) => row(`${t('health.perBed')}: ${d.health!.names[c.iso!] ?? c.iso}`, rangeOf(c.injuredPerBed, fmtPerBed))),
+        ]),
+      ]),
+    );
   }
 
   const method = sec(t('report.method'), h('p', 'rp-p', {}, [t('methodology.intro')]));
@@ -140,7 +170,7 @@ export function buildReport(d: ReportData): HTMLElement {
     h('p', 'rp-p', {}, [t('report.created', { date: fmtUtcDate(d.createdMs) })]),
   ]);
 
-  return h('article', 'report', { lang: document.documentElement.lang }, [head, changesSec, figures, global, method, sourcesSec, foot]);
+  return h('article', 'report', { lang: document.documentElement.lang }, [head, changesSec, figures, ...(health ? [health] : []), global, method, sourcesSec, foot]);
 }
 
 /**

@@ -12,7 +12,7 @@ export function fakeCasualties(x: ExpandedScenario): CasualtyResult {
         fd[h] = (w.yieldKt * h) / 4;
         fi[h] = (w.yieldKt * h) / 2;
       }
-      return { warheadId: w.id, deaths, injured, affected: w.yieldKt * 50, firePop: w.yieldKt * 20, falloutLaterDeaths: w.burst === 'surface' ? w.yieldKt : 0, falloutDeathsByHour: fd, falloutInjuredByHour: fi };
+      return { warheadId: w.id, deaths, injured, affected: w.yieldKt * 50, firePop: w.yieldKt * 20, severePop: w.yieldKt * 10, moderatePop: w.yieldKt * 15, iso: null, falloutLaterDeaths: w.burst === 'surface' ? w.yieldKt : 0, falloutDeathsByHour: fd, falloutInjuredByHour: fi };
     }),
   };
 }

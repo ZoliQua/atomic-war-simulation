@@ -97,3 +97,17 @@ describe('blocTint', () => {
     }
   });
 });
+
+describe('historical what-ifs', () => {
+  it('use the population of their year, and only the historical ones do', async () => {
+    const { SCENARIOS } = await import('../../src/scenarios');
+    const { isPeriodYear } = await import('../../src/sim/period');
+    for (const s of SCENARIOS) {
+      if (s.historical) {
+        expect(s.populationYear, s.id).toBe(s.year);
+        expect(isPeriodYear(s.populationYear), s.id).toBe(true);
+        expect(s.sources?.length, s.id).toBeGreaterThan(0);
+      } else expect(s.populationYear, s.id).toBeUndefined();
+    }
+  });
+});

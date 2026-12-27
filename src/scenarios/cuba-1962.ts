@@ -1,10 +1,13 @@
 // Cuban missile crisis, 27 October 1962: a historical "what if". In history, the Soviet submarine B-59, forced to
 // the surface by US destroyers dropping signalling depth charges, did not fire its nuclear torpedo: by later
-// accounts the flotilla's chief of staff, Vasily Arkhipov, refused to agree. This scenario follows the other path.
+// accounts the flotilla's chief of staff on board, Vasily Arkhipov, talked the captain out of it. This scenario
+// follows the other path.
 // Sources: National Security Archive, "The Submarines of October" (Electronic Briefing Book 75, 2002); M. Dobbs,
 // "One Minute to Midnight" (2008); R. S. Norris & H. M. Kristensen, "The Cuban Missile Crisis: A nuclear order of
 // battle", Bulletin of the Atomic Scientists 68(6), 2012. Forces and yields are rounded from these and from public
-// data on the weapons of the time (Atlas, Titan I, Polaris A-1/A-2, Jupiter, B-52 bombs; R-7, R-12, R-5, Tu-95).
+// data on the weapons of the time (Atlas, Titan I, Polaris A-1/A-2, Jupiter, B-52 bombs; R-7, R-16, R-12, R-14,
+// Tu-95, 3M), above all Norris's detailed order of battle (Wilson Center, 24 October 2012). The 60 Thor missiles in
+// Britain are not shown.
 // Targets are generic site descriptions and cities, not the war plans of either side.
 import type { LngLat } from '../sim/geo';
 import type { Scenario } from '../sim/types';
@@ -19,14 +22,15 @@ const RC = RU_CITY;
 const RU = RU_SITE;
 
 /**
- * Nuclear stockpiles in 1962, rounded: United States ~25 500, Soviet Union ~3 300 (Norris & Kristensen, "Global
- * nuclear weapons inventories, 1945–2010", Bulletin of the Atomic Scientists 66(4), 2010).
+ * Nuclear stockpiles in 1962, rounded: United States 25 540 at the end of fiscal 1962 (US Department of Defense,
+ * stockpile transparency fact sheet, 2010; ~26 400 by October per Norris 2012), Soviet Union 3 322–3 346 (FAS
+ * "Estimated Global Nuclear Warhead Inventories"; older Norris & Kristensen tables).
  */
 const STOCKPILE_1962 = { usa: 25500, ussr: 3300 } as const;
 
 // ------------------------------------------------------------------------------------------------ launchers
 
-const cuba: Launcher = (_p, i, at) => ballistic(i % 2 === 0 ? HL.cuSanCristobal : HL.cuSaguaLaGrande, at);
+const cuba: Launcher = (_p, _i, at) => ballistic(nearest([HL.cuSanCristobal, HL.cuSaguaLaGrande], at), at);
 const suIcbm: Launcher = (_p, i, at) => ballistic(i % 3 === 0 ? HL.suBaikonur : HL.suPlesetsk, at);
 const SU_MRBM_FROM: LngLat[] = [LAUNCH.ruBelarus, LAUNCH.ruLuga, LAUNCH.ruBryansk, LAUNCH.ruKursk, [30.0, 47.0]];
 const suMrbm: Launcher = (_p, _i, at) => ballistic(nearest(SU_MRBM_FROM, at), at);
@@ -42,39 +46,33 @@ const usBomber: Launcher = (_p, _i, at) => ({ carrier: 'bomber', from: nearest(B
 
 // ------------------------------------------------------------------------------------------------ waves
 
-/** Soviet missiles in Cuba (R-12, ~1 Mt), launched before the planned US air strike can destroy them. */
+/**
+ * Soviet missiles in Cuba (R-12, ~1 Mt, range ~2 080 km), launched before the planned US air strike can destroy
+ * them. 24 launchers and 36 warheads were on the island; by the later account of their commander, General Statsenko,
+ * only six to eight launchers were ready by 27 October (Norris 2012). Each target is fired at from the nearer site.
+ */
 const cubaMissiles = wave({
-  actor: 'ussr', t0: 2700, t1: 3060, yields: [1000], launcher: cuba, spreadKm: 3,
+  actor: 'ussr', t0: 2700, t1: 2900, yields: [1000], launcher: cuba, spreadKm: 3,
   strikes: [
-    city(UC.washington, 3),
-    city(UC.atlanta, 2),
-    city(UC.houston, 2),
-    city(UC.dallas, 2),
-    city(UC.stLouis, 1),
-    city(UC.baltimore, 1),
-    city(UC.pittsburgh, 1),
-    city(HC.newOrleans, 1),
+    city(UC.washington, 2),
+    city(UC.atlanta, 1),
+    city(UC.houston, 1),
+    city(UC.dallas, 1),
     city(UC.miami, 1),
-    city(HC.tampa, 1),
+    { place: US_SITE.norfolkNaval, n: 1 },
     { place: HS.usHomesteadAir, n: 1 },
-    { place: HS.usMacDillAir, n: 1 },
-    { place: HS.usKeyWestNaval, n: 1 },
-    { place: US_SITE.norfolkNaval, n: 2 },
-    { place: US_SITE.barksdaleBomber, n: 1 },
-    { place: US_SITE.dyessBomber, n: 1 },
-    { place: US_SITE.whitemanBomber, n: 1 },
   ],
-});
+})
 
 /** Front-line cruise missiles (FKR-1, ~14 kt) in eastern Cuba at the US naval base. */
 const guantanamo = wave({
-  actor: 'ussr', t0: 2760, t1: 2790, yields: [14], launcher: () => ({ carrier: 'cruise', from: [-75.6, 20.25] }), spreadKm: 1.5,
+  actor: 'ussr', t0: 2760, t1: 2790, yields: [14], launcher: () => ({ carrier: 'cruise', from: [-75.3, 20.1] }), spreadKm: 1.5,
   strikes: [{ place: HS.usGuantanamoNaval, n: 2 }],
 });
 
 /** US Atlas and Titan I missiles (1.4–3.75 Mt): Soviet missile and bomber bases, command and the capital. */
 const usIcbmWave = wave({
-  actor: 'usa', t0: 3000, t1: 3600, yields: [3750, 1440], launcher: usIcbm, spreadKm: 3,
+  actor: 'usa', t0: 3000, t1: 3600, yields: [3750, 3750, 3750, 1440], launcher: usIcbm, spreadKm: 3,
   strikes: [
     { place: HS.suPlesetskIcbm, n: 8, burst: 'surface' },
     { place: HS.suBaikonurIcbm, n: 6, burst: 'surface' },
@@ -96,7 +94,7 @@ const usIcbmWave = wave({
 
 /** Polaris submarine missiles (0.6–1.2 Mt): naval bases and cities in the western Soviet Union. */
 const polarisWave = wave({
-  actor: 'usa', t0: 3300, t1: 4200, yields: [600, 1200], launcher: polaris, spreadKm: 3,
+  actor: 'usa', t0: 3300, t1: 4200, yields: [600, 600, 600, 1200], launcher: polaris, spreadKm: 3,
   strikes: [
     { place: RU.severomorskNaval, n: 4 },
     { place: HS.suSeverodvinskSsbn, n: 4 },
@@ -190,9 +188,9 @@ const suIcbmWave = wave({
   ],
 });
 
-/** Soviet medium-range missiles (R-12, R-5; 0.3–1 Mt) on NATO Europe. */
+/** Soviet medium- and intermediate-range missiles (R-12, R-14; ~1 Mt) on NATO Europe. */
 const europeWave = wave({
-  actor: 'ussr', t0: 3300, t1: 4800, yields: [1000, 300], launcher: suMrbm, spreadKm: 3,
+  actor: 'ussr', t0: 3300, t1: 4800, yields: [1000], launcher: suMrbm, spreadKm: 3,
   strikes: [
     city(EU_CITY.london, 8),
     city(EU_CITY.paris, 8),
@@ -226,7 +224,7 @@ const europeWave = wave({
   ],
 });
 
-/** Soviet long-range bombers (Tu-95, M-4; ~3 Mt), of which few would have reached North America. */
+/** Soviet long-range bombers (Tu-95, 3M; ~3 Mt), of which few would have reached North America. */
 const suBomberWave = wave({
   actor: 'ussr', t0: 3600, t1: 5400, yields: [3000], launcher: suBomber, spreadKm: 4,
   strikes: [
@@ -245,17 +243,21 @@ export const cuba1962: Scenario = {
   type: 'real',
   historical: true,
   sources: [
-    'National Security Archive, “The Submarines of October: U.S. and Soviet Naval Encounters During the Cuban Missile Crisis”, Electronic Briefing Book No. 75, 2002.',
+    'R. S. Norris, “The Cuban Missile Crisis: A Nuclear Order of Battle, October/November 1962”, Woodrow Wilson International Center for Scholars, 24 October 2012.',
+    'H. M. Kristensen and R. S. Norris, “The Cuban Missile Crisis: A nuclear order of battle, October and November 1962”, Bulletin of the Atomic Scientists 68(6), 2012.',
+    'W. Burr and T. S. Blanton (eds.), “The Submarines of October: U.S. and Soviet Naval Encounters During the Cuban Missile Crisis”, National Security Archive Electronic Briefing Book No. 75, 2002.',
+    'National Security Archive, “Cuban Missile Crisis @ 60: The Most Dangerous Day”, briefing book, 27 October 2022.',
     'M. Dobbs, One Minute to Midnight: Kennedy, Khrushchev, and Castro on the Brink of Nuclear War, 2008.',
-    'R. S. Norris and H. M. Kristensen, “The Cuban Missile Crisis: A nuclear order of battle, October and November 1962”, Bulletin of the Atomic Scientists 68(6), 2012.',
-    'R. S. Norris and H. M. Kristensen, “Global nuclear weapons inventories, 1945–2010”, Bulletin of the Atomic Scientists 66(4), 2010.',
+    'US Department of Defense, “Increasing Transparency in the U.S. Nuclear Weapons Stockpile”, fact sheet, 3 May 2010.',
+    'H. M. Kristensen, M. Korda, R. S. Norris et al., “Estimated Global Nuclear Warhead Inventories”, Federation of American Scientists.',
   ],
   year: 1962,
+  populationYear: 1962,
   title: L('Cuba, October 1962', 'Kuba, Oktober 1962', 'Kuba, 1962. október'),
   summary: L(
-    'A historical what-if. On 27 October 1962 a Soviet submarine forced to the surface did not fire its nuclear torpedo. Here it does. Weapons of 1962; deaths are estimated on today’s much larger population.',
-    'Ein historisches Was-wäre-wenn. Am 27. Oktober 1962 feuerte ein zum Auftauchen gezwungenes sowjetisches U-Boot seinen Atomtorpedo nicht ab. Hier tut es das. Waffen von 1962; die Toten werden für die heutige, viel größere Bevölkerung geschätzt.',
-    'Történelmi „mi lett volna, ha”. 1962. október 27-én egy felszínre kényszerített szovjet tengeralattjáró nem lőtte ki nukleáris torpedóját. Itt kilövi. 1962-es fegyverek; a halottak számát a mai, jóval nagyobb népességre becsüljük.',
+    'A historical what-if. On 27 October 1962 a Soviet submarine forced to the surface did not fire its nuclear torpedo. Here it does. Weapons and population of 1962.',
+    'Ein historisches Was-wäre-wenn. Am 27. Oktober 1962 feuerte ein zum Auftauchen gezwungenes sowjetisches U-Boot seinen Atomtorpedo nicht ab. Hier tut es das. Waffen und Bevölkerung von 1962.',
+    'Történelmi „mi lett volna, ha”. 1962. október 27-én egy felszínre kényszerített szovjet tengeralattjáró nem lőtte ki nukleáris torpedóját. Itt kilövi. 1962-es fegyverek és népesség.',
   ),
   startUtc: '1962-10-27T21:00:00Z',
   durationSec: 12 * H,
@@ -274,9 +276,9 @@ export const cuba1962: Scenario = {
     {
       kind: 'caption', t: 5, durationSec: 115,
       text: L(
-        'Saturday, 27 October 1962, the thirteenth day of the crisis. In the morning a US reconnaissance plane was shot down over Cuba; its pilot was killed.',
-        'Samstag, 27. Oktober 1962, der dreizehnte Tag der Krise. Am Morgen wurde über Kuba ein US-Aufklärungsflugzeug abgeschossen; sein Pilot kam ums Leben.',
-        '1962. október 27., szombat, a válság tizenharmadik napja. Délelőtt Kuba felett lelőttek egy amerikai felderítő repülőgépet; a pilóta meghalt.',
+        'Saturday, 27 October 1962, the twelfth of the crisis’s thirteen days. In the morning a US reconnaissance plane was shot down over Cuba; its pilot was killed.',
+        'Samstag, 27. Oktober 1962, der zwölfte der dreizehn Tage der Krise. Am Morgen wurde über Kuba ein US-Aufklärungsflugzeug abgeschossen; sein Pilot kam ums Leben.',
+        '1962. október 27., szombat, a válság tizenhárom napja közül a tizenkettedik. Délelőtt Kuba felett lelőttek egy amerikai felderítő repülőgépet; a pilóta meghalt.',
       ),
     },
     {
@@ -298,20 +300,20 @@ export const cuba1962: Scenario = {
     {
       kind: 'caption', t: 240, durationSec: 115,
       text: L(
-        'B-59 carries a torpedo with a nuclear warhead. By later accounts, its use needed the agreement of three officers, and one of them, Vasily Arkhipov, refused.',
-        'B-59 hat einen Torpedo mit Atomsprengkopf an Bord. Späteren Berichten zufolge mussten drei Offiziere seinem Einsatz zustimmen, und einer von ihnen, Wassili Archipow, weigerte sich.',
-        'A B-59 fedélzetén nukleáris robbanófejes torpedó van. A későbbi beszámolók szerint bevetéséhez három tiszt egyetértése kellett, és egyikük, Vaszilij Arhipov, megtagadta.',
+        'B-59 carries a torpedo with a nuclear warhead. By later accounts, the captain ordered it readied; the flotilla’s chief of staff on board, Vasily Arkhipov, talked him out of it.',
+        'B-59 hat einen Torpedo mit Atomsprengkopf an Bord. Späteren Berichten zufolge ließ der Kommandant ihn einsatzbereit machen; der an Bord befindliche Stabschef der Flottille, Wassili Archipow, brachte ihn davon ab.',
+        'A B-59 fedélzetén nukleáris robbanófejes torpedó van. A későbbi beszámolók szerint a parancsnok előkészíttette; a fedélzeten tartózkodó flottillatörzsfőnök, Vaszilij Arhipov lebeszélte róla.',
       ),
     },
     {
       kind: 'caption', t: 360, durationSec: 100,
       text: L(
-        'This is where the what-if begins: here, he agrees. The torpedo is fired.',
-        'Hier beginnt das Was-wäre-wenn: Hier stimmt er zu. Der Torpedo wird abgefeuert.',
-        'Itt kezdődik a „mi lett volna, ha”: itt beleegyezik. A torpedót kilövik.',
+        'This is where the what-if begins: here, the captain is not talked out of it. The torpedo is fired.',
+        'Hier beginnt das Was-wäre-wenn: Hier lässt sich der Kommandant nicht abbringen. Der Torpedo wird abgefeuert.',
+        'Itt kezdődik a „mi lett volna, ha”: itt a parancsnokot nem sikerül lebeszélni. A torpedót kilövik.',
       ),
     },
-    { kind: 'launch', t: 400, actor: 'ussr', carrier: 'tactical', from: HL.suB59, to: { at: HS.usNavyGroup.at, name: HS.usNavyGroup.name }, yieldKt: 10, burst: 'surface' },
+    { kind: 'launch', t: 400, actor: 'ussr', carrier: 'tactical', from: HL.suB59, to: { at: HS.usNavyGroup.at, name: HS.usNavyGroup.name }, yieldKt: 15, burst: 'surface' },
     { kind: 'defcon', t: 480, level: 1 },
     {
       kind: 'caption', t: 480, durationSec: 240,
@@ -337,9 +339,9 @@ export const cuba1962: Scenario = {
     {
       kind: 'caption', t: 2650, durationSec: 400,
       text: L(
-        'The missiles in Cuba that are ready are launched before they can be destroyed. They reach Washington in about thirteen minutes.',
-        'Die einsatzbereiten Raketen in Kuba werden gestartet, bevor sie zerstört werden können. Sie erreichen Washington in etwa dreizehn Minuten.',
-        'A bevethető kubai rakétákat kilövik, mielőtt megsemmisíthetnék őket. Mintegy tizenhárom perc alatt érik el Washingtont.',
+        'The few missiles in Cuba that are ready, six to eight by their commander’s later account, are launched before they can be destroyed. They reach Washington in about thirteen minutes.',
+        'Die wenigen einsatzbereiten Raketen in Kuba, nach späterer Aussage ihres Kommandeurs sechs bis acht, werden gestartet, bevor sie zerstört werden können. Sie erreichen Washington in etwa dreizehn Minuten.',
+        'A kevés bevethető kubai rakétát, parancsnokuk későbbi állítása szerint hatot-nyolcat, kilövik, mielőtt megsemmisíthetnék őket. Mintegy tizenhárom perc alatt érik el Washingtont.',
       ),
     },
     ...cubaMissiles,
@@ -351,9 +353,9 @@ export const cuba1962: Scenario = {
     {
       kind: 'caption', t: 3050, durationSec: 600,
       text: L(
-        'The war plan of the United States allows for no limited reply. Missiles, submarines and the bombers on alert are sent against the Soviet Union.',
-        'Der Kriegsplan der Vereinigten Staaten sieht keine begrenzte Antwort vor. Raketen, U-Boote und die Bomber in Bereitschaft werden gegen die Sowjetunion eingesetzt.',
-        'Az Egyesült Államok haditerve nem ismer korlátozott választ. Rakétákat, tengeralattjárókat és a készültségben álló bombázókat indítják a Szovjetunió ellen.',
+        'The US war plan of 1962 offers only massive options. Missiles, submarines and the bombers on alert are sent against the Soviet Union.',
+        'Der US-Kriegsplan von 1962 kennt nur massive Optionen. Raketen, U-Boote und die Bomber in Bereitschaft werden gegen die Sowjetunion eingesetzt.',
+        'Az Egyesült Államok 1962-es haditerve csak tömeges csapásokat ismer. Rakétákat, tengeralattjárókat és a készültségben álló bombázókat indítják a Szovjetunió ellen.',
       ),
     },
     ...usIcbmWave,
@@ -392,9 +394,9 @@ export const cuba1962: Scenario = {
     {
       kind: 'caption', t: 12500, durationSec: 3000,
       text: L(
-        'Four hours after the torpedo, the first bombers arrive over the Soviet Union. The war plans of the time also covered China and Eastern Europe; those strikes are not shown here.',
-        'Vier Stunden nach dem Torpedo erreichen die ersten Bomber die Sowjetunion. Die Kriegspläne jener Zeit umfassten auch China und Osteuropa; diese Angriffe sind hier nicht dargestellt.',
-        'Négy órával a torpedó után megérkeznek az első bombázók a Szovjetunió fölé. A korabeli haditervek Kínára és Kelet-Európára is kiterjedtek; ezeket a csapásokat itt nem mutatjuk.',
+        'Four hours after the torpedo, the first bombers arrive over the Soviet Union. The war plans of the time also covered China and Eastern Europe; those strikes, and the Thor missiles in Britain, are not shown here.',
+        'Vier Stunden nach dem Torpedo erreichen die ersten Bomber die Sowjetunion. Die Kriegspläne jener Zeit umfassten auch China und Osteuropa; diese Angriffe und die Thor-Raketen in Großbritannien sind hier nicht dargestellt.',
+        'Négy órával a torpedó után megérkeznek az első bombázók a Szovjetunió fölé. A korabeli haditervek Kínára és Kelet-Európára is kiterjedtek; ezeket a csapásokat és a nagy-britanniai Thor rakétákat itt nem mutatjuk.',
       ),
     },
     { kind: 'camera', t: 22000, center: [-95, 42], zoom: 2.8, durationSec: 8 },
@@ -410,17 +412,17 @@ export const cuba1962: Scenario = {
     {
       kind: 'caption', t: 36500, durationSec: 3200,
       text: L(
-        'In reality, B-59 surfaced and turned back without firing. The next morning Khrushchev announced that the missiles would be withdrawn from Cuba; in secret, the United States agreed to remove its missiles from Turkey.',
-        'In Wirklichkeit tauchte B-59 auf und kehrte um, ohne zu feuern. Am nächsten Morgen kündigte Chruschtschow den Abzug der Raketen aus Kuba an; im Geheimen sagten die Vereinigten Staaten den Abzug ihrer Raketen aus der Türkei zu.',
-        'A valóságban a B-59 felszínre emelkedett, és tüzelés nélkül visszafordult. Másnap reggel Hruscsov bejelentette a rakéták kivonását Kubából; titokban az Egyesült Államok vállalta, hogy kivonja rakétáit Törökországból.',
+        'In reality, B-59 surfaced without firing and later slipped away from its escorts. The next morning Khrushchev announced that the missiles would be withdrawn from Cuba; in secret, the United States agreed to remove its missiles from Turkey.',
+        'In Wirklichkeit tauchte B-59 auf, ohne zu feuern, und entkam später seinen Bewachern. Am nächsten Morgen kündigte Chruschtschow den Abzug der Raketen aus Kuba an; im Geheimen sagten die Vereinigten Staaten den Abzug ihrer Raketen aus der Türkei zu.',
+        'A valóságban a B-59 tüzelés nélkül felszínre emelkedett, később pedig lerázta kísérőit. Másnap reggel Hruscsov bejelentette a rakéták kivonását Kubából; titokban az Egyesült Államok vállalta, hogy kivonja rakétáit Törökországból.',
       ),
     },
     {
       kind: 'caption', t: 39800, durationSec: 3300,
       text: L(
-        'Sources: National Security Archive, “The Submarines of October” (2002); M. Dobbs, One Minute to Midnight (2008); Norris & Kristensen, Bulletin of the Atomic Scientists (2012).',
-        'Quellen: National Security Archive, „The Submarines of October“ (2002); M. Dobbs, One Minute to Midnight (2008); Norris & Kristensen, Bulletin of the Atomic Scientists (2012).',
-        'Források: National Security Archive, „The Submarines of October” (2002); M. Dobbs: One Minute to Midnight (2008); Norris és Kristensen, Bulletin of the Atomic Scientists (2012).',
+        'Sources: National Security Archive, “The Submarines of October” (2002); M. Dobbs, One Minute to Midnight (2008); R. S. Norris, Wilson Center (2012) and Bulletin of the Atomic Scientists (2012).',
+        'Quellen: National Security Archive, „The Submarines of October“ (2002); M. Dobbs, One Minute to Midnight (2008); R. S. Norris, Wilson Center (2012) und Bulletin of the Atomic Scientists (2012).',
+        'Források: National Security Archive, „The Submarines of October” (2002); M. Dobbs: One Minute to Midnight (2008); R. S. Norris, Wilson Center (2012) és Bulletin of the Atomic Scientists (2012).',
       ),
     },
   ],

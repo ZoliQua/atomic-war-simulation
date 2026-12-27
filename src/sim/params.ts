@@ -81,6 +81,14 @@ export const THERMAL_EXPOSURE_FRACTION = 0.25;
  */
 export const BURNED_AREA_KM2_AT_15KT = 13;
 
+/**
+ * Building damage classes for the health-care and buildings estimate: at 5 psi most residential buildings collapse
+ * and from 2 psi to 5 psi they are heavily damaged (Glasstone & Dolan 1977, §5.139–5.146 and Table 5.146; FEMA,
+ * "Planning Guidance for Response to a Nuclear Detonation", 2nd ed. 2010, severe and moderate damage zones).
+ */
+export const DAMAGE_SEVERE_PSI = 5;
+export const DAMAGE_MODERATE_PSI = 2;
+
 /** A cell counts as affected when psi >= this or fluence >= AFFECTED_FLUENCE_CAL_CM2. Numerical/visual threshold. */
 export const AFFECTED_PSI = 1;
 export const AFFECTED_FLUENCE_CAL_CM2 = 3;
@@ -213,8 +221,10 @@ export const COOLING_RISE_YEARS = 0.15;
 export const COOLING_PEAK_UNTIL_YEARS = 2;
 export const COOLING_DECAY_YEARS = 6;
 /**
- * People at risk of starvation in year 2, by stratospheric soot (Tg → people), Xia et al. 2022, scenarios with no
- * international food trade. Linear between the points, 0 at 0 Tg, held above the largest case.
+ * People at risk of starvation in year 2, by stratospheric soot (Tg → people): Xia et al. 2022, Table 1, people
+ * without food at the end of year 2 when everyone else gets 1,911 kcal a day, no international trade, half of the
+ * livestock feed going to people ("partial livestock"). Linear between the points, 0 at 0 Tg, held above the largest
+ * case. The study counts the population of 2010; see FAMINE_STUDY_POP.
  */
 export const FAMINE_AT_RISK: readonly (readonly [number, number])[] = [
   [0, 0],
@@ -224,6 +234,21 @@ export const FAMINE_AT_RISK: readonly (readonly [number, number])[] = [
   [37, 2.081e9],
   [47, 2.512e9],
   [150, 5.341e9],
+];
+/** Population of the nations in Xia et al. 2022 (2010 data): famine figures are scaled from it to the scenario's world. */
+export const FAMINE_STUDY_POP = 6.7e9;
+/**
+ * Change in the world's food calories in year 2, %, by soot (Tg → %): Xia et al. 2022, Table 2, "livestock" case
+ * (livestock kept and fed as before), no trade, against 2010. Linear between the points, held above the largest.
+ */
+export const CALORIES_YEAR2: readonly (readonly [number, number])[] = [
+  [0, 0],
+  [5, -8.2],
+  [16, -23.8],
+  [27, -33.4],
+  [37, -42.1],
+  [47, -49.2],
+  [150, -81.3],
 ];
 /** Below this central soot estimate (Tg) the studies give no marked global climate effect; the panel says so. Judgment. */
 export const SOOT_MEASURABLE_TG = 0.5;
@@ -240,3 +265,14 @@ export const PATTERN_OCEAN_EXTRA = 0.3;
 /** Latitudes (°) over which the pattern rises from tropical to mid-latitude strength. */
 export const PATTERN_LAT_FROM = 15;
 export const PATTERN_LAT_TO = 50;
+
+// ---- Health care and buildings (an estimate shown beside the counters, never in them). National rates per person
+// from the World Bank (src/data/countryStats.ts); hospitals are assumed to stand where people live.
+
+/**
+ * Share of the hospital beds lost in each damage zone: [severe zone, moderate zone] for the low, central and high
+ * estimate. In Hiroshima almost every hospital within about 2 km of ground zero (≈ the 5 psi range of 15 kt) was
+ * destroyed and most within the city were unusable (US Strategic Bombing Survey, "The Effects of Atomic Bombs on
+ * Hiroshima and Nagasaki", 1946). Judgment for the moderate zone.
+ */
+export const BEDS_LOST_SHARE = { low: [1, 0], central: [1, 0.5], high: [1, 1] } as const;

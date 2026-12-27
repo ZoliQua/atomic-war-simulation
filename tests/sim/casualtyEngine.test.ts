@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { memoryTileProvider, TILE_CELLS, type PopTile, type PopTileProvider } from '../../src/data/population';
 import { computeCasualties } from '../../src/sim/casualtyEngine';
+import { radiusForPsi } from '../../src/sim/effects';
 import { cellAreaKm2 } from '../../src/sim/geo';
+import { popScale } from '../../src/sim/period';
 import { mulberry32 } from '../../src/sim/rng';
 import type { ExpandedScenario, Warhead } from '../../src/sim/types';
 import { denseStrip, uniformCityTile } from '../fixtures/population';
@@ -168,5 +170,51 @@ describe('fallout: shelter and days 3-14', () => {
     const two = await computeCasualties(xManyAt([19.04, 47.5], 2, 1000, 'surface'), memoryTileProvider(denseStrip(19.04, 47.5)));
     const later = (r: typeof one) => r.impacts.reduce((a, i) => a + i.falloutLaterDeaths, 0);
     expect(later(two)).toBeLessThanOrEqual(later(one) * 1.0001);
+  });
+});
+
+describe('country, period population and building damage', () => {
+  const city = () => memoryTileProvider(uniformCityTile(19.04, 47.5, 10_000, 30).tiles);
+
+  it('stores the country of each ground zero and leaves the counts alone without a population year', async () => {
+    const x = xAt([19.04, 47.5], 300, 'surface');
+    const plain = await computeCasualties(x, city());
+    const tagged = await computeCasualties(x, city(), undefined, new Map(), { countryOf: () => 'HUN' });
+    expect(plain.impacts[0]!.iso).toBeNull();
+    expect(tagged.impacts[0]!.iso).toBe('HUN');
+    expect(tagged.impacts[0]!.deaths).toBeCloseTo(plain.impacts[0]!.deaths, 6);
+  });
+
+  it('a population year scales every count by the country’s population then', async () => {
+    const x = xAt([19.04, 47.5], 300, 'surface');
+    const now = await computeCasualties(x, city(), undefined, new Map(), { countryOf: () => 'HUN' });
+    const past = { ...x, scenario: { ...x.scenario, populationYear: 1962 } };
+    const then = await computeCasualties(past, city(), undefined, new Map(), { countryOf: () => 'HUN' });
+    const k = popScale('HUN', 1962);
+    expect(k).toBeGreaterThan(1); // Hungary had more people in 1962 than in 2025
+    const a = now.impacts[0]!;
+    const b = then.impacts[0]!;
+    for (const f of ['deaths', 'injured', 'affected', 'firePop', 'severePop', 'moderatePop', 'falloutLaterDeaths'] as const) {
+      expect(b[f]).toBeCloseTo(a[f] * k, 0);
+    }
+    expect(b.falloutDeathsByHour[48]!).toBeCloseTo(a.falloutDeathsByHour[48]! * k, 0);
+  });
+
+  it('counts people in the severe (≥5 psi) and moderate (2–5 psi) damage zones once, in the worst class', async () => {
+    const perKm2 = 10_000 / cellAreaKm2(47.5, 1 / 120);
+    const one = await computeCasualties(xAt([19.04, 47.5], 1000, 'air'), city());
+    const i = one.impacts[0]!;
+    const rs = radiusForPsi(5, 1000, 'air');
+    const rm = radiusForPsi(2, 1000, 'air');
+    expect(i.severePop / (Math.PI * rs * rs * perKm2)).toBeGreaterThan(0.9);
+    expect(i.severePop / (Math.PI * rs * rs * perKm2)).toBeLessThan(1.1);
+    expect(i.moderatePop / (Math.PI * (rm * rm - rs * rs) * perKm2)).toBeGreaterThan(0.9);
+    expect(i.moderatePop / (Math.PI * (rm * rm - rs * rs) * perKm2)).toBeLessThan(1.1);
+    // A second, smaller burst beside the first moves cells up a class but never counts a cell twice.
+    const x2 = xManyAt([19.04, 47.5], 2, 1000, 'air');
+    const two = await computeCasualties(x2, city());
+    const sev = two.impacts.reduce((s, m) => s + m.severePop, 0);
+    const mod = two.impacts.reduce((s, m) => s + m.moderatePop, 0);
+    expect(sev + mod).toBeCloseTo(i.severePop + i.moderatePop, 0);
   });
 });
