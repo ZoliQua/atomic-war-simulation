@@ -148,6 +148,7 @@ export const en = {
   },
   scenario: {
     real: 'Real states',
+    historical: 'Historical what-if',
     fictional: 'Fictional',
     loaded: 'Loaded',
   },

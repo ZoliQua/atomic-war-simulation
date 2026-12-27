@@ -6,7 +6,7 @@
 
 ![Das Szenario Globaler Schlagabtausch drei Stunden nach Beginn: Raketenbahnen, Detonationen, Live-Zähler und Ereignisprotokoll](docs/screens/global-exchange-peak.png)
 
-**Status:** Modus A (geskriptete Wiedergabe) ist umgesetzt: sieben Szenarien, die vollständige Oberfläche in drei Sprachen, das Methodik-Fenster und optionaler Ton. Auch Modus B (Entscheidungsmodus, interaktiv) ist umgesetzt: vier Krisen mit regelbasiertem Gegner und eine Auswertung am Ende. Auch eine 3D-Globus-Ansicht ist umgesetzt: Ein Umschalter Karte / Globus über der Karte zeigt dieselbe Simulation auf einer Kugel, ballistische Raketen fliegen dort auf Bögen über der Oberfläche. Szenarien lassen sich verändern (Szenario verändern) und als Link teilen. Auf Telefonen und Tablets (unter 1200 px) füllt die Karte den Bildschirm, die Bereiche öffnen sich über ihr aus einer Leiste unter der Zeitleiste. Der Bereich Globale Folgen schätzt die Langzeitfolgen (Ruß in der Stratosphäre, globale Abkühlung, vom Hunger bedrohte Menschen) mit niedrigen, mittleren und hohen Werten samt den Gründen für die Spanne und kann die Abkühlung als schematisches Muster auf der Karte zeigen. Hintergrund: der [Entwurf](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) (ungarisch) und der [Umsetzungsplan](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md) (englisch).
+**Status:** Modus A (geskriptete Wiedergabe) ist umgesetzt: neun Szenarien, die vollständige Oberfläche in drei Sprachen, das Methodik-Fenster und optionaler Ton. Auch Modus B (Entscheidungsmodus, interaktiv) ist umgesetzt: vier Krisen mit regelbasiertem Gegner und eine Auswertung am Ende. Auch eine 3D-Globus-Ansicht ist umgesetzt: Ein Umschalter Karte / Globus über der Karte zeigt dieselbe Simulation auf einer Kugel, ballistische Raketen fliegen dort auf Bögen über der Oberfläche. Szenarien lassen sich verändern (Szenario verändern) und als Link teilen. Auf Telefonen und Tablets (unter 1200 px) füllt die Karte den Bildschirm, die Bereiche öffnen sich über ihr aus einer Leiste unter der Zeitleiste. Der Bereich Globale Folgen schätzt die Langzeitfolgen (Ruß in der Stratosphäre, globale Abkühlung, vom Hunger bedrohte Menschen) mit niedrigen, mittleren und hohen Werten samt den Gründen für die Spanne und kann die Abkühlung als schematisches Muster auf der Karte zeigen. Hintergrund: der [Entwurf](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) (ungarisch) und der [Umsetzungsplan](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md) (englisch).
 
 **Online:** [atomic-war-simulation.vercel.app](https://atomic-war-simulation.vercel.app)
 
@@ -26,6 +26,8 @@ Die Liste lässt sich zwischen **Nur real** und **Gemischt** umschalten. Das Ums
 
 | Jahr | Szenario | Art |
 | --- | --- | --- |
+| 1962 | Kuba, Oktober 1962 | Historische Alternative |
+| 1983 | Serpuchow-15, September 1983 | Historische Alternative |
 | 2026 | Fehlalarm | Reale Staaten |
 | 2027 | Indien–Pakistan (beim Start geladen) | Reale Staaten |
 | 2028 | NATO–Russland | Reale Staaten |
@@ -34,7 +36,7 @@ Die Liste lässt sich zwischen **Nur real** und **Gemischt** umschalten. Das Ums
 | 2040 | Nordpakt gegen Eurasische Union | Fiktive Blöcke |
 | 2047 | Zersplitterte Welt | Fiktive Blöcke |
 
-Die Szenarien sind fiktiv und stützen sich auf plausibles öffentliches Wissen, nicht auf reale Kriegspläne. Arsenalgrößen sind gerundete öffentliche Schätzungen (FAS 2025).
+Die Szenarien sind fiktiv und stützen sich auf plausibles öffentliches Wissen, nicht auf reale Kriegspläne. Arsenalgrößen sind gerundete öffentliche Schätzungen (FAS 2025). Die beiden historischen Alternativen folgen einem realen Moment, dem U-Boot B-59 am 27. Oktober 1962 und Stanislaw Petrows Fehlalarm am 26. September 1983, in dem eine Entscheidung anders fällt; sie verwenden die Waffen ihres Jahres, nennen ihre Quellen in den Untertiteln und sagen, was wirklich geschah. Ihre Toten werden für die heutige Bevölkerung geschätzt.
 
 ## Bedienung
 

@@ -682,3 +682,66 @@ export const SOUTH_SITE = {
   mountPleasantAir: airBase(town('Mount Pleasant, Falkland Islands', 'Mount Pleasant (Falklandinseln)', 'Mount Pleasant (Falkland-szigetek)'), -58.45, -51.82),
   ascensionAir: airBase(town('Wideawake, Ascension Island', 'Wideawake (Ascension)', 'Wideawake (Ascension-sziget)'), -14.39, -7.97),
 } satisfies Record<string, Place>;
+
+// ------------------------------------------------------------------------------------------------ historical (1962, 1983)
+// Sites as they were at the time, generic descriptions at approximate public locations.
+
+export const HIST_LAUNCH = {
+  // Soviet missile sites in Cuba, October 1962 (US reconnaissance photographs, released)
+  cuSanCristobal: [-83.05, 22.72],
+  cuSaguaLaGrande: [-80.08, 22.81],
+  // Soviet ICBM sites, 1962
+  suPlesetsk: [40.6, 62.9],
+  suBaikonur: [63.3, 45.9],
+  // US Jupiter missiles, 1962
+  usJupiterTurkey: [27.0, 38.5],
+  usJupiterItaly: [16.9, 40.8],
+  // US bombers on airborne alert, 1962
+  usBomberAlaska: [-150.0, 71.0],
+  usBomberMediterranean: [18.0, 37.0],
+  // US Titan II fields, 1983
+  usArkansas: [-92.2, 35.3],
+  usKansas: [-97.3, 37.7],
+  usArizona: [-110.9, 32.2],
+  // B-59 near the US anti-submarine group, evening of 27 October 1962 (approximate)
+  suB59: [-67.4, 28.6],
+} satisfies Record<string, LngLat>;
+
+export const HIST_SITE = {
+  cuSanCristobalMissile: missileBase(town('San Cristóbal'), -83.05, 22.72),
+  cuSaguaMissile: missileBase(town('Sagua la Grande'), -80.08, 22.81),
+  usGuantanamoNaval: naval(town('Guantánamo'), -75.15, 19.9),
+  usHomesteadAir: airBase(town('Homestead'), -80.38, 25.49),
+  usMacDillAir: airBase(town('Tampa'), -82.52, 27.85),
+  usKeyWestNaval: naval(town('Key West'), -81.78, 24.56),
+  usNavyGroup: {
+    name: { en: 'US Navy anti-submarine group (approximate position)', de: 'U-Boot-Jagdgruppe der US-Marine (ungefähre Position)', hu: 'Az amerikai haditengerészet tengeralattjáró-elhárító köteléke (hozzávetőleges helyzet)' },
+    at: [-67.3, 28.65],
+  },
+  suPlesetskIcbm: icbmField(town('Plesetsk', 'Plessezk', 'Pleszeck'), 40.6, 62.9),
+  suBaikonurIcbm: icbmField(town('Baikonur', 'Baikonur', 'Bajkonur'), 63.3, 45.9),
+  usGrandForksIcbm: icbmField(town('Grand Forks'), -97.9, 47.95),
+  usEllsworthIcbm: icbmField(town('Rapid City'), -102.5, 44.2),
+  usWhitemanIcbm: icbmField(town('Knob Noster'), -93.5, 38.9),
+  usLittleRockTitan: icbmField(town('Little Rock'), -92.2, 35.3),
+  usMcConnellTitan: icbmField(town('Wichita'), -97.3, 37.7),
+  usDavisMonthanTitan: icbmField(town('Tucson'), -110.9, 32.2),
+  usHolyLochSsbn: ssbnBase(town('Holy Loch'), -4.93, 55.99),
+  usRotaSsbn: ssbnBase(town('Rota'), -6.35, 36.62),
+  suJupiterTurkeyTarget: missileBase(town('İzmir'), 27.0, 38.5),
+  suJupiterItalyTarget: missileBase(town('Gioia del Colle'), 16.9, 40.8),
+  thorFeltwell: missileBase(town('Feltwell'), 0.52, 52.48),
+  suSeverodvinskSsbn: ssbnBase(town('Severodvinsk', 'Sewerodwinsk', 'Szeverodvinszk'), 39.8, 64.57),
+} satisfies Record<string, Place>;
+
+export const HIST_CITY = {
+  havana: city('Havana', 'Havanna', 'Havanna', -82.38, 23.13),
+  bonn: city('Bonn', 'Bonn', 'Bonn', 7.1, 50.73),
+  kyiv: city('Kyiv', 'Kyjiw', 'Kijev', 30.52, 50.45),
+  kharkiv: city('Kharkiv', 'Charkiw', 'Harkiv', 36.23, 49.99),
+  newOrleans: city('New Orleans', 'New Orleans', 'New Orleans', -90.07, 29.95),
+  tampa: city('Tampa', 'Tampa', 'Tampa', -82.46, 27.95),
+  istanbul: city('Istanbul', 'Istanbul', 'Isztambul', 28.98, 41.01),
+  izmir: city('İzmir', 'İzmir', 'İzmir', 27.14, 38.42),
+  naples: city('Naples', 'Neapel', 'Nápoly', 14.27, 40.85),
+} satisfies Record<string, Place>;

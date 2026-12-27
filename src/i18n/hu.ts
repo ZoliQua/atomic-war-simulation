@@ -150,6 +150,7 @@ export const hu: Dict = {
   },
   scenario: {
     real: 'Valós államok',
+    historical: 'Történelmi alternatíva',
     fictional: 'Fiktív',
     loaded: 'Betöltve',
   },

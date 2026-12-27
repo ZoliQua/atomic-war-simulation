@@ -1,14 +1,16 @@
 import type { Scenario } from '../sim/types';
+import { cuba1962 } from './cuba-1962';
 import { falseAlarm } from './false-alarm';
 import { fracturedWorld2047 } from './fractured-world-2047';
 import { globalExchange } from './global-exchange';
 import { indiaPakistan } from './india-pakistan';
 import { natoRussia } from './nato-russia';
 import { northPact2040 } from './north-pact-2040';
+import { petrov1983 } from './petrov-1983';
 import { taiwanStrait } from './taiwan-strait';
 
 /** Every scenario the app can load. */
-export const SCENARIOS: Scenario[] = [indiaPakistan, natoRussia, falseAlarm, taiwanStrait, globalExchange, northPact2040, fracturedWorld2047];
+export const SCENARIOS: Scenario[] = [indiaPakistan, natoRussia, falseAlarm, taiwanStrait, globalExchange, northPact2040, fracturedWorld2047, cuba1962, petrov1983];
 
 /** The scenario loaded at startup (the spec lists it first). */
 export const DEFAULT_SCENARIO_ID = 'india-pakistan';

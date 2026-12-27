@@ -6,7 +6,7 @@
 
 ![A globális csapásváltás forgatókönyv három órával a kezdet után: rakétapályák, detonációk, élő számlálók és eseménynapló](docs/screens/global-exchange-peak.png)
 
-**Állapot:** az A mód (forgatókönyvezett lejátszás) elkészült: hét forgatókönyv, a teljes felület három nyelven, a módszertani ablak és opcionális hang. A B mód (döntési mód, interaktív) is elkészült: négy válsághelyzet szabályalapú ellenféllel és egy áttekintés a végén. A 3D-s földgömb nézet is elkészült: a térkép fölötti Térkép / Földgömb kapcsolóval ugyanaz a szimuláció gömbön is látható, a ballisztikus rakéták a felszín fölötti íven repülnek. A forgatókönyvek módosíthatók (Forgatókönyv módosítása), és linkként megoszthatók. Telefonon és táblagépen (1200 px alatt) a térkép kitölti a képernyőt, a panelek az idővonal alatti sávból nyílnak meg fölötte. A Globális hatások rész becsüli a hosszú távú következményeket (korom a sztratoszférában, globális lehűlés, éhínség által fenyegetett emberek) alacsony, középső és magas értékkel, a tartomány okaival együtt, és a lehűlést vázlatos mintázatként a térképen is meg tudja mutatni. Háttér: a [tervdokumentum](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) és a [megvalósítási terv](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md) (angol).
+**Állapot:** az A mód (forgatókönyvezett lejátszás) elkészült: kilenc forgatókönyv, a teljes felület három nyelven, a módszertani ablak és opcionális hang. A B mód (döntési mód, interaktív) is elkészült: négy válsághelyzet szabályalapú ellenféllel és egy áttekintés a végén. A 3D-s földgömb nézet is elkészült: a térkép fölötti Térkép / Földgömb kapcsolóval ugyanaz a szimuláció gömbön is látható, a ballisztikus rakéták a felszín fölötti íven repülnek. A forgatókönyvek módosíthatók (Forgatókönyv módosítása), és linkként megoszthatók. Telefonon és táblagépen (1200 px alatt) a térkép kitölti a képernyőt, a panelek az idővonal alatti sávból nyílnak meg fölötte. A Globális hatások rész becsüli a hosszú távú következményeket (korom a sztratoszférában, globális lehűlés, éhínség által fenyegetett emberek) alacsony, középső és magas értékkel, a tartomány okaival együtt, és a lehűlést vázlatos mintázatként a térképen is meg tudja mutatni. Háttér: a [tervdokumentum](docs/superpowers/specs/2026-12-06-atomic-war-simulation-design.md) és a [megvalósítási terv](docs/superpowers/plans/2026-12-06-atomic-war-simulation.md) (angol).
 
 **Élőben:** [atomic-war-simulation.vercel.app](https://atomic-war-simulation.vercel.app)
 
@@ -26,6 +26,8 @@ A lista a **Csak valós** és a **Vegyes** nézet között váltható. A váltá
 
 | Év | Forgatókönyv | Típus |
 | --- | --- | --- |
+| 1962 | Kuba, 1962. október | Történelmi alternatíva |
+| 1983 | Szerpuhov–15, 1983. szeptember | Történelmi alternatíva |
 | 2026 | Téves riasztás | Valós államok |
 | 2027 | India–Pakisztán (induláskor ez töltődik be) | Valós államok |
 | 2028 | NATO–Oroszország | Valós államok |
@@ -34,7 +36,7 @@ A lista a **Csak valós** és a **Vegyes** nézet között váltható. A váltá
 | 2040 | Északi Paktum kontra Eurázsiai Unió | Kitalált tömbök |
 | 2047 | Töredezett világ | Kitalált tömbök |
 
-A forgatókönyvek kitaláltak, hihető nyilvános ismeretekre épülnek, nem valós háborús tervekre. Az arzenálméretek kerekített nyilvános becslések (FAS 2025).
+A forgatókönyvek kitaláltak, hihető nyilvános ismeretekre épülnek, nem valós háborús tervekre. Az arzenálméretek kerekített nyilvános becslések (FAS 2025). A két történelmi alternatíva egy valós pillanatot követ, a B-59 tengeralattjárót 1962. október 27-én és Sztanyiszlav Petrov téves riasztását 1983. szeptember 26-án, amelyben egy döntés másként dől el; az adott év fegyvereivel számolnak, a feliratokban megnevezik forrásaikat, és elmondják, mi történt a valóságban. Halottaikat a mai népességre becsüljük.
 
 ## Vezérlés
 

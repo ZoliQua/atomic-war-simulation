@@ -29,6 +29,8 @@ export type ScenarioEvent =
 export interface Scenario {
   id: string;
   type: 'real' | 'fictional';
+  /** A historical what-if: real states, forces and events of the year, with one decision taken differently. */
+  historical?: boolean;
   year: number;
   title: LocalizedText;
   summary: LocalizedText;

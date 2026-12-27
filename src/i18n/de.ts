@@ -150,6 +150,7 @@ export const de: Dict = {
   },
   scenario: {
     real: 'Reale Staaten',
+    historical: 'Historische Alternative',
     fictional: 'Fiktiv',
     loaded: 'Geladen',
   },
