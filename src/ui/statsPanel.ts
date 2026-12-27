@@ -66,6 +66,8 @@ export interface StatsPanel {
   tick(now: number): void;
   /** Small "updating" marker for a quiet same-timeline refresh (Decision mode) instead of the map overlay. */
   setUpdating(on: boolean): void;
+  /** Further fallout deaths on days 3–14 (outside the counters): a line under them while above 0. */
+  setLater(deaths: number): void;
   relabel(): void;
 }
 
@@ -89,7 +91,18 @@ export function createStatsPanel(): StatsPanel {
   add('stats.deaths', fmtPeople, true, 'is-grave');
   add('stats.injured', fmtPeople, true);
   add('stats.affected', fmtPeople, true);
-  const el = h('section', 'pn-section st', {}, [h('div', 'st-head', {}, [heading, updating]), list, note]);
+  const later = h('p', 'st-later');
+  later.hidden = true;
+  let laterShown = '';
+  let laterValue = 0;
+  const paintLater = (): void => {
+    const text = laterValue >= 1 ? t('stats.later', { n: fmtPeople(laterValue) }) : '';
+    if (text === laterShown) return;
+    laterShown = text;
+    later.textContent = text;
+    later.hidden = text === '';
+  };
+  const el = h('section', 'pn-section st', {}, [h('div', 'st-head', {}, [heading, updating]), list, later, note]);
 
   let ready = false;
   let animating = false;
@@ -123,6 +136,8 @@ export function createStatsPanel(): StatsPanel {
     heading.textContent = t('panel.liveData');
     note.textContent = t('panel.estimates');
     updating.textContent = t('stats.updating');
+    laterShown = '';
+    paintLater();
     for (const c of counters) {
       c.label.textContent = t(c.key);
       c.shown = Number.NaN;
@@ -136,6 +151,10 @@ export function createStatsPanel(): StatsPanel {
 
   return {
     el,
+    setLater(deaths) {
+      laterValue = deaths;
+      paintLater();
+    },
     reset() {
       ready = false;
       for (const c of counters) {

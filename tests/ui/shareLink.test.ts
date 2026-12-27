@@ -101,3 +101,13 @@ describe('global-effects map in links', () => {
     expect(parseLink('#s=india-pakistan&g=central&gy=10')).toMatchObject({ global: { years: 10 } });
   });
 });
+
+describe('shelter in links', () => {
+  it('round-trips the shelter option and ignores other values', () => {
+    const s = { kind: 'playback' as const, scenarioId: 'india-pakistan', t: 0, variant: { ...DEFAULT_VARIANT, shelter: true } };
+    expect(formatLink(s)).toContain('sh=1');
+    expect(parseLink(formatLink(s))).toEqual(s);
+    expect(parseLink('#s=india-pakistan&sh=yes')).toMatchObject({ variant: { share: {} } });
+    expect((parseLink('#s=india-pakistan&sh=yes') as { variant: object }).variant).not.toHaveProperty('shelter');
+  });
+});

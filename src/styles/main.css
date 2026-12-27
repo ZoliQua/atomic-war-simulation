@@ -1910,6 +1910,16 @@ button:focus-visible,
   color: var(--text-dim);
 }
 
+.st-later {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--amber);
+}
+.st-later[hidden] {
+  display: none;
+}
+
 /* ---- accessibility: screen-reader-only text and the Display settings (src/ui/displayPrefs.ts) */
 .sr-only {
   position: absolute;

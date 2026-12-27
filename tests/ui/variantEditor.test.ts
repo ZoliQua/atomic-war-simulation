@@ -17,8 +17,8 @@ describe('variant editor', () => {
     expect(ed.el.hidden).toBe(true);
     ed.setScenario(ip, DEFAULT_VARIANT);
     expect(ed.el.hidden).toBe(false);
-    // One select per actor plus yield, burst and wind.
-    expect(ed.el.querySelectorAll('select')).toHaveLength(ip.actors.length + 3);
+    // One select per actor plus yield, burst, wind and shelter.
+    expect(ed.el.querySelectorAll('select')).toHaveLength(ip.actors.length + 4);
   });
 
   it('applies only a changed variant, normalized to the scenario', () => {

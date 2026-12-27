@@ -31,6 +31,9 @@ export const de: Dict = {
     wind: 'Wind für den Fallout',
     windKeep: 'Wie im Szenario',
     windTo: 'Nach {dir}',
+    shelter: 'Schutz vor Fallout',
+    shelterNone: 'Wie im Szenario (keine Warnung)',
+    shelterMost: 'Die meisten suchen Schutz (Keller, ~10-fach)',
     dirs: 'Norden|Nordosten|Osten|Südosten|Süden|Südwesten|Westen|Nordwesten',
     apply: 'Diese Version zeigen',
     reset: 'Original',
@@ -151,6 +154,7 @@ export const de: Dict = {
     loaded: 'Geladen',
   },
   stats: {
+    later: 'Nicht in den Zählern: an den Tagen 3–14 könnten durch Fallout etwa {n} weitere Menschen sterben (Schätzung).',
     deaths: 'Geschätzte Todesopfer',
     injured: 'Geschätzte Verletzte',
     detonations: 'Detonationen',
@@ -176,6 +180,7 @@ export const de: Dict = {
     blast: 'Druckwelle',
     thermal: 'Hitzestrahlung',
     fallout: 'Radioaktiver Niederschlag',
+    fires: 'Brandflächen',
     trajectories: 'Flugbahnen',
     rings: 'Wirkungsradien',
     labels: 'Städtenamen',
@@ -252,6 +257,7 @@ export const de: Dict = {
       p1: 'Der Niederschlag ist ein bewusst vereinfachtes, veranschaulichendes Modell, keine WSEG-10- oder HPAC-Berechnung. Er gilt nur für Bodenexplosionen. Ein einheitlicher Wind von 24 km/h trägt die Wolke als drei ineinander liegende elliptische Zonen (tödlich, schwer, leicht).',
       p2: 'Bei 1 Mt sind die Zonen 90, 160 und 300 km lang; die Länge skaliert mit der Sprengkraft hoch 0,45, die Breite beträgt 12 % der Länge. Von den Überlebenden in den Zonen sterben 50 %, 5 % bzw. 0 %, und 30 %, 30 % bzw. 5 % werden verletzt. Die Wolke wächst mit der Windgeschwindigkeit über die Zeit.',
       p3: 'Der Wind weht zwischen 30 und 60 Grad Breite (nördlich oder südlich) nach Osten und sonst nach Westen, sofern ein Szenario keine eigene Richtung vorgibt. Der echte Niederschlag hängt vom tatsächlichen Wetter, vom Gelände und von den Partikelgrößen ab.',
+      p4: 'Schutzsuche (Szenario verändern): In einem Keller oder im Kern eines großen Gebäudes sinkt die Fallout-Dosis etwa auf ein Zehntel oder weniger (Schutzfaktor, Glasstone & Dolan 1977). Das Modell behandelt eine geschützte Person eine Zone milder: tödlich wird schwer, schwer wird leicht, leicht entfällt. Die unmittelbaren Wirkungen der Detonationen bleiben unverändert.',
     },
     global: {
       h: 'Globale Folgen',
@@ -264,7 +270,7 @@ export const de: Dict = {
       h: 'Bekannte Näherungen',
       p1: 'Das Detailfenster zeigt je Detonation nur die zusätzlichen (marginalen) Opfer: Menschen, die schon durch frühere Detonationen betroffen sind, werden nicht erneut gezählt, sodass ein wiederholter Schlag auf denselben Ort etwa null anzeigen kann. Die Summen in den Zählern sind davon nicht betroffen.',
       p2: 'Wiederholte Bodenexplosionen am selben Nullpunkt mit gleicher Sprengkraft und gleichem Wind werden als eine einzige Niederschlagswolke gezeichnet. Die Opferzahlen bleiben davon unberührt.',
-      p3: 'Der Niederschlag wird nur über 48 Stunden verfolgt, und seine Dosiszonen sind vereinfachte Ellipsen ohne zeitabhängiges Dosisintegral. Spätere Strahlentote sind nicht enthalten.',
+      p3: 'Die Fallout-Opfer in den Zählern werden über 48 Stunden verfolgt, und die Dosiszonen sind vereinfachte Ellipsen ohne zeitabhängiges Dosisintegral. Weitere Tote an den Tagen 3–14 werden getrennt mit beispielhaften Anteilen geschätzt (20 % der Überlebenden in der tödlichen Zone, 2 % in der schweren Zone; beim üblichen Abklingen mit t^-1,2 ist die Dosis bis zu zwei Wochen etwa das 1,28-Fache der Dosis bis 48 Stunden, Glasstone & Dolan 1977) und unter den Zählern angezeigt, nicht in ihnen. Strahlentote nach zwei Wochen, auch durch Krebs, sind nicht enthalten.',
       p4: 'Tote und Verletzte durch Niederschlag kommen Stunde für Stunde hinzu, während die Wolke eintrifft; die Menschen innerhalb einer Wolke werden aber schon im Moment der Detonation zu den „Betroffenen“ gezählt. Dieser Zähler kann daher für weit windabwärts gelegene Gebiete (bei 1 Mt etwa 300 km) Stunden vor dem Eintreffen des Niederschlags steigen. Außerdem wird der Niederschlag erst nach den Sofortwirkungen (Druckwelle, Hitze, Anfangsstrahlung) aller Detonationen des Szenarios angewendet. Er wirkt also immer auf die nach dem gesamten Angriff verbliebene Bevölkerung, auch dort, wo eine spätere Detonation eine Zelle in Wirklichkeit erst nach dem Eintreffen der Wolke träfe.',
       p5: 'Auf dem Globus werden ballistische Raketen auf einem einfachen Bogen gezeichnet, dessen Scheitel etwa ein Viertel der Bodenentfernung beträgt (höchstens 1.300 km); Flugzeuge und Marschflugkörper werden knapp über der Oberfläche gezeichnet. Diese Höhen dienen nur der Veranschaulichung. Flugzeiten, Ziele und alle gezählten Werte sind in beiden Ansichten gleich.',
       p6: 'Eine veränderte Version (Szenario verändern) behält einen gleichmäßig verteilten Anteil der Starts jeder Seite und skaliert jede Sprengkraft; Detonationshöhe und Wind lassen sich für alle Sprengköpfe festlegen. Ziele, Flugbahnen und Zeitablauf bleiben die des Szenarios, und Einblendungen und Protokoll beschreiben weiterhin das ursprüngliche Szenario.',
@@ -279,7 +285,7 @@ export const de: Dict = {
     },
     omitted: {
       h: 'Nicht modelliert',
-      p1: 'Brände und Feuerstürme, der Zusammenbruch von Infrastruktur, Versorgung und Gesundheitswesen, Spätfolgen wie Krebs, der elektromagnetische Impuls sowie Evakuierung und Zivilschutz werden nicht simuliert. Klimafolgen (Ruß in der Stratosphäre, nuklearer Winter) und die dadurch möglichen Hungersnöte werden nur grob geschätzt, im Bereich Globale Folgen, nach Anpassungen an veröffentlichte Studien (siehe oben): Bei einem großen Schlagabtausch könnten sie weit mehr Menschen betreffen als die unmittelbaren Wirkungen. In den Zählern sind sie nicht enthalten.',
+      p1: 'Der Zusammenbruch von Infrastruktur, Versorgung und Gesundheitswesen, Spätfolgen wie Krebs, der elektromagnetische Impuls und Evakuierung werden nicht simuliert. Brände werden als die Fläche gezeigt, die als verbrannt angenommen wird (etwa 13 km² je 15 kt), und gehen in die Rußschätzung ein; Tote in den Bränden sind aber nur so weit enthalten, wie das Hitzemodell Verbrennungen zählt. Zivilschutz ist auf eine Option reduziert, den Schutz vor Fallout. Klimafolgen (Ruß in der Stratosphäre, nuklearer Winter) und die dadurch möglichen Hungersnöte werden nur grob geschätzt, im Bereich Globale Folgen, nach Anpassungen an veröffentlichte Studien (siehe oben): Bei einem großen Schlagabtausch könnten sie weit mehr Menschen betreffen als die unmittelbaren Wirkungen. In den Zählern sind sie nicht enthalten.',
     },
     sources: {
       h: 'Daten und Quellen',

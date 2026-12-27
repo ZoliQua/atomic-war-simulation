@@ -13,6 +13,7 @@ import {
   THERMAL_FRACTION,
   THIRD_DEGREE_CAL_CM2,
   VISIBILITY_KM,
+  BURNED_AREA_KM2_AT_15KT,
 } from './params';
 
 export type Burst = 'air' | 'surface';
@@ -116,4 +117,9 @@ export function effectRadii(yieldKt: number, burst: Burst): EffectRadii {
     thermal3rd: radiusForFluence(THIRD_DEGREE_CAL_CM2, yieldKt, burst),
     rad500: radiusForDose(RAD_REFERENCE_REM, yieldKt),
   };
+}
+
+/** Radius (km) of the area assumed to burn: BURNED_AREA_KM2_AT_15KT scaled linearly with yield (Toon et al. 2007). */
+export function fireRadiusKm(yieldKt: number): number {
+  return Math.sqrt((BURNED_AREA_KM2_AT_15KT * Math.max(0, yieldKt)) / 15 / Math.PI);
 }

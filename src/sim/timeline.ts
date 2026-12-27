@@ -12,6 +12,7 @@ interface Pre {
   injured: Float64Array;
   affected: Float64Array;
   burned: Float64Array; // people in burned areas (DetonationImpact.firePop)
+  later: Float64Array; // further fallout deaths on days 3–14 (DetonationImpact.falloutLaterDeaths)
   falloutDeathsEnd: Float64Array; // prefix of cumulative fallout at hour 48
   falloutInjuredEnd: Float64Array;
   log: LogEntry[]; // sorted by t (stable: detonations before scenario events on ties)
@@ -51,7 +52,7 @@ function detonationLog(w: Warhead): LogEntry {
 function build(x: ExpandedScenario, c: CasualtyResult | null): Pre {
   const n = x.warheads.length;
   const mt = new Float64Array(n + 1), deaths = new Float64Array(n + 1), injured = new Float64Array(n + 1), affected = new Float64Array(n + 1);
-  const fd = new Float64Array(n + 1), fi = new Float64Array(n + 1), burned = new Float64Array(n + 1);
+  const fd = new Float64Array(n + 1), fi = new Float64Array(n + 1), burned = new Float64Array(n + 1), later = new Float64Array(n + 1);
   for (let i = 0; i < n; i++) {
     const w = x.warheads[i]!;
     const imp = c?.impacts[i];
@@ -60,6 +61,7 @@ function build(x: ExpandedScenario, c: CasualtyResult | null): Pre {
     injured[i + 1] = injured[i]! + (imp?.injured ?? 0);
     affected[i + 1] = affected[i]! + (imp?.affected ?? 0);
     burned[i + 1] = burned[i]! + (imp?.firePop ?? 0);
+    later[i + 1] = later[i]! + (imp?.falloutLaterDeaths ?? 0);
     fd[i + 1] = fd[i]! + (imp?.falloutDeathsByHour[FALLOUT_HORIZON_H] ?? 0);
     fi[i + 1] = fi[i]! + (imp?.falloutInjuredByHour[FALLOUT_HORIZON_H] ?? 0);
   }
@@ -82,7 +84,7 @@ function build(x: ExpandedScenario, c: CasualtyResult | null): Pre {
     else if (e.kind === 'caption') captions.push({ t: e.t, end: e.t + e.durationSec, text: e.text });
   }
   return {
-    detT: x.warheads.map((w) => w.detT), mt, deaths, injured, affected, burned,
+    detT: x.warheads.map((w) => w.detT), mt, deaths, injured, affected, burned, later,
     falloutDeathsEnd: fd, falloutInjuredEnd: fi,
     log: entries, logT: entries.map((e) => e.t), launchTs, defcon, defconT: defcon.map((d) => d.t), captions,
   };
@@ -150,6 +152,13 @@ export function burnedPopAt(x: ExpandedScenario, c: CasualtyResult | null, t: nu
   if (!c) return 0;
   const p = getPre(x, c);
   return p.burned[upperBound(p.detT, t)]!;
+}
+
+/** Further fallout deaths on days 3–14 from the detonations up to `t` (0 without casualties); not in the counters. */
+export function falloutLaterAt(x: ExpandedScenario, c: CasualtyResult | null, t: number): number {
+  if (!c) return 0;
+  const p = getPre(x, c);
+  return p.later[upperBound(p.detT, t)]!;
 }
 
 export function computeState(x: ExpandedScenario, c: CasualtyResult | null, t: number): SimState {

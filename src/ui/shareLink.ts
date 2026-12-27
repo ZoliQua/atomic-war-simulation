@@ -1,5 +1,5 @@
 // Shareable links: the state worth sharing lives in the URL fragment (never sent to a server).
-//   Playback:  #s=<scenario>&t=<sec>[&n.<actor>=<pct>…][&y=<pct>][&b=air|surface][&w=<deg>]
+//   Playback:  #s=<scenario>&t=<sec>[&n.<actor>=<pct>…][&y=<pct>][&b=air|surface][&w=<deg>][&sh=1]
 //   Decision:  #c=<crisis>&side=<actor>&d=<decisions>
 //   Either may add the global-effects map: &g=low|central|high&gy=<years, 0–10 in quarter steps>
 // Decisions are '.'-separated: a level digit, or for a limited strike `3~site,weapon,kt,a|s~…`.
@@ -73,6 +73,7 @@ export function formatLink(s: LinkState): string {
       if (v.yieldPct !== 100) q.set('y', String(v.yieldPct));
       if (v.burst !== 'keep') q.set('b', v.burst);
       if (v.windDeg !== null) q.set('w', String(v.windDeg));
+      if (v.shelter) q.set('sh', '1');
     }
   } else {
     q.set('c', s.crisisId);
@@ -108,6 +109,7 @@ export function parseLink(hash: string): LinkState | null {
       burst: b !== null && BURST_OPTIONS.includes(b as Variant['burst']) && b !== 'keep' ? (b as Variant['burst']) : 'keep',
       windDeg: step(WIND_STEPS, q.get('w')) ?? null,
     };
+    if (q.get('sh') === '1') variant.shelter = true;
     const global = parseGlobal(q);
     return global ? { kind: 'playback', scenarioId, t, variant, global } : { kind: 'playback', scenarioId, t, variant };
   }

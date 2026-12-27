@@ -1,7 +1,7 @@
 import { CompositeLayer, type DefaultProps, type Layer, type LayerProps, type UpdateParameters } from '@deck.gl/core';
 import { TripsLayer } from '@deck.gl/geo-layers';
 import { PathLayer, ScatterplotLayer, SolidPolygonLayer } from '@deck.gl/layers';
-import { effectRadii, type EffectRadii } from '../sim/effects';
+import { effectRadii, fireRadiusKm, type EffectRadii } from '../sim/effects';
 import { plumeLengthKm, plumePolygon, windBearingDeg, type FalloutBand } from '../sim/fallout';
 import { destination, unwrapPath, type LngLat } from '../sim/geo';
 import { FALLOUT_WIDTH_RATIO, FALLOUT_WIND_KMH } from '../sim/params';
@@ -13,7 +13,8 @@ type RGBA = [number, number, number, number];
 
 export interface SimLayerOptions {
   quality: 'high' | 'normal';
-  show: { trajectories: boolean; rings: boolean; fallout: boolean };
+  /** `fires`: the areas assumed to burn (absent: shown). */
+  show: { trajectories: boolean; rings: boolean; fallout: boolean; fires?: boolean };
   actorColors: Record<string, RGB>;
   windOverrideDeg?: number;
   /** Globe projection: trajectories are lofted (apogee) and far-side fragments are culled. */
@@ -916,10 +917,13 @@ const colorKey = (c: Record<string, RGB>): string => {
   return k;
 };
 const FALLBACK_COLOR: RGB = [255, 90, 60];
+/** Burned areas: a dim ember red under the rings. */
+const FIRE_FILL: [number, number, number, number] = [200, 60, 20, 70];
+const FIRE_LINE: [number, number, number, number] = [255, 120, 50, 120];
 
 /**
  * Animated simulation layers for one frame. Ids are stable; draw order bottom → top:
- * fallout, rings, trajectories, heads, flashes.
+ * fallout, fire areas, rings, trajectories, heads, flashes.
  */
 export function buildSimLayers(s: SimState, opts: SimLayerOptions): Layer[] {
   const { quality, show, actorColors, windOverrideDeg } = opts;
@@ -936,6 +940,28 @@ export function buildSimLayers(s: SimState, opts: SimLayerOptions): Layer[] {
   }
 
   const markers = detonatedRows(s.detonated);
+  if (show.fires !== false) {
+    // The area assumed to burn (mass fires and possible firestorms), as counted for the soot estimate.
+    layers.push(
+      new ScatterplotLayer<Warhead>({
+        id: 'fires',
+        data: markers,
+        visible: markers.length > 0,
+        getPosition: (w) => w.to,
+        getRadius: (w) => fireRadiusKm(w.yieldKt) * 1000,
+        radiusUnits: 'meters',
+        filled: true,
+        stroked: true,
+        getFillColor: FIRE_FILL,
+        getLineColor: FIRE_LINE,
+        lineWidthUnits: 'pixels',
+        getLineWidth: 1,
+        pickable: false,
+        parameters: NO_DEPTH,
+        extensions: GLOBE_EXTENSIONS,
+      }),
+    );
+  }
   if (show.rings) {
     const [settled, fresh] = splitByAge(settledRings, markers, s.t, RING_SETTLE_SEC);
     layers.push(new RingsLayer({ id: 'rings', data: markers, settled, fresh, t: s.t, extensions: GLOBE_EXTENSIONS }));
