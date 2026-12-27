@@ -1910,6 +1910,44 @@ button:focus-visible,
   color: var(--text-dim);
 }
 
+/* ---- accessibility: screen-reader-only text and the Display settings (src/ui/displayPrefs.ts) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* Set from prefers-reduced-motion by default; the WebGL flash and shake are handled in src/render/fx.ts. */
+.is-reduced-motion *,
+.is-reduced-motion *::before,
+.is-reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+.is-high-contrast {
+  --text: #ffffff;
+  --text-dim: rgba(228, 242, 252, 0.92);
+  --text-faint: rgba(214, 234, 248, 0.8);
+  --line: rgba(120, 215, 255, 0.45);
+  --line-strong: rgba(150, 228, 255, 0.85);
+  --cyan-dim: rgba(64, 200, 255, 0.75);
+  --panel: rgba(2, 5, 10, 0.98);
+  --panel-hi: #03080f;
+}
+.is-high-contrast button:focus-visible,
+.is-high-contrast .tl-track:focus-visible,
+.is-high-contrast .ly-input:focus-visible + .ly-box {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
 /* ---- global effects (right panel) */
 .gl[hidden],
 .gl-body[hidden],

@@ -60,6 +60,15 @@ export const hu: Dict = {
     crisis: 'Válság',
     data: 'Adatok',
   },
+  display: {
+    title: 'Megjelenítés',
+    reducedMotion: 'Kevesebb mozgás (nincs rázkódás, halványabb villanások)',
+    highContrast: 'Erős kontraszt',
+  },
+  a11y: {
+    summary: 'Robbanások: {detonations}. Becsült halálos áldozatok: {deaths}. Becsült sebesültek: {injured}.',
+    map: 'A szimuláció térképe. A számok az Élő adatok panelen, az események az Eseménynaplóban olvashatók.',
+  },
   global: {
     title: 'Globális hatások (becslés)',
     intro: 'Ha a háború itt érne véget: az égő városok füstje a sztratoszféráig emelkedhet, tompíthatja a napfényt, és évekig hűtheti a Földet. A háborútól távol is elmaradnának a termések.',
