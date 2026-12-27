@@ -21,7 +21,7 @@ import { runCasualtiesInWorker, type CasualtyRun } from '../workers/casualtyClie
 import { createAudio, isPlaybackStep, readAudioPref, writeAudioPref } from './audio';
 import { createCaptions } from './captions';
 import { createDetailPopup, nearestCopy, pickDetonation, PICK_PX } from './detailPopup';
-import { h } from './dom';
+import { h, setAttr } from './dom';
 import { createEventLog } from './eventLog';
 import { createFollowCamera } from './followCamera';
 import { createProjectionSwitch, readProjection, writeProjection } from './projectionSwitch';
@@ -39,6 +39,8 @@ import { createVariantEditor } from './variantEditor';
 import { createComparePanel, type CompareValues } from './comparePanel';
 import { createMobileNav, type MobilePanel } from './mobileNav';
 import { createGlobalPanel } from './globalPanel';
+import { createDisplayPanel } from './displayPrefs';
+import { createLiveSummary } from './liveSummary';
 import { buildGlobalLayer, coolingPixels, GLOBAL_H, GLOBAL_W, landMask } from '../render/globalLayer';
 import { coolingFor, globalEffects, regionalGrid } from '../sim/global';
 
@@ -272,6 +274,9 @@ export function startApp(root: HTMLElement): AppHandle {
     },
     partiesEl: arsenal.el,
   });
+  const display = createDisplayPanel(root);
+  scenarioPanel.el.append(display.el);
+  const liveSummary = createLiveSummary();
   const left = h('aside', 'panel panel-left', {}, [scenarioPanel.el]);
   const setLeftPanel = (el: HTMLElement | null): void => {
     const next = el ?? scenarioPanel.el;
@@ -285,7 +290,7 @@ export function startApp(root: HTMLElement): AppHandle {
     },
   });
   const right = h('aside', 'panel panel-right', {}, [stats.el, compare.el, globalPanel.el, eventLog.el]);
-  const mapEl = h('div', 'map');
+  const mapEl = h('div', 'map', { role: 'img', 'aria-label': t('a11y.map') });
   const ovText = h('div', 'ov-text');
   const ovFill = h('div', 'ov-fill');
   const ovRetry = h('button', 'ov-retry', { type: 'button' });
@@ -331,11 +336,11 @@ export function startApp(root: HTMLElement): AppHandle {
   // Phones: one panel at a time over the map, chosen in a tab bar under the timeline.
   const mobileNav = createMobileNav(root);
   mobileNav.relabel(mode);
-  root.append(topBar.el, left, stage, right, timeline.el, mobileNav.el, splash.el, methodology.el);
+  root.append(topBar.el, left, stage, right, timeline.el, mobileNav.el, splash.el, methodology.el, liveSummary.el);
   if (shouldShowSplash()) splash.open();
 
   const map = createDeck(mapEl, { projection });
-  const fx = createFx(root, mapEl);
+  const fx = createFx(root, mapEl, () => display.prefs.reducedMotion);
   fx.setScanlines(quality === 'high');
 
   // ---- detonation detail popup (click a ground zero)
@@ -552,6 +557,7 @@ export function startApp(root: HTMLElement): AppHandle {
     timeline.update();
     stats.update(s, cur.casualties !== null, performance.now());
     compare.update(compareValues(s.stats, tNow));
+    liveSummary.update(s.stats, cur.player.playing, performance.now());
     const burned = cur.casualties ? burnedPopAt(cur.x, cur.casualties, tNow) : null;
     globalPanel.update(burned, s.stats.detonations === 0);
     updateGlobalLayer(s.stats.detonations === 0 ? null : burned);
@@ -609,6 +615,8 @@ export function startApp(root: HTMLElement): AppHandle {
     stats.relabel();
     compare.relabel();
     globalPanel.relabel();
+    display.relabel();
+    setAttr(mapEl, 'aria-label', t('a11y.map'));
     mobileNav.relabel(mode);
     eventLog.relabel();
     captions.relabel();

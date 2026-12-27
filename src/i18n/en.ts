@@ -58,6 +58,15 @@ export const en = {
     crisis: 'Crisis',
     data: 'Data',
   },
+  display: {
+    title: 'Display',
+    reducedMotion: 'Reduce motion (no shaking, fainter flashes)',
+    highContrast: 'High contrast',
+  },
+  a11y: {
+    summary: 'Detonations: {detonations}. Estimated deaths: {deaths}. Estimated injured: {injured}.',
+    map: 'Map of the simulation. The figures are in the Live data panel, the events in the Event log.',
+  },
   global: {
     title: 'Global effects (estimate)',
     intro: 'If the war ended here: smoke from burning cities can rise into the stratosphere, dim the sunlight and cool the Earth for years. Harvests would fail far from the war.',

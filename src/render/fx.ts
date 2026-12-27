@@ -1,6 +1,6 @@
 /**
  * Screen effects (DOM/CSS, no WebGL passes): white flash overlay, map shake and scanlines.
- * Respects `prefers-reduced-motion`: no shake and a dimmer flash.
+ * Reduced motion (the system setting, or the app's Display setting): no shake and a dimmer flash.
  */
 export interface Fx {
   /** Brief white flash, intensity 0..1. */
@@ -36,9 +36,13 @@ export function detonationFx(fx: Fx, sumKt: number, quality: 'high' | 'normal'):
 /**
  * @param overlayParent element that receives the full-screen overlays (flash, scanlines)
  * @param shakeTarget element shaken via CSS transform (the map container)
+ * @param isReduced whether motion is reduced now (read at every effect); defaults to the system setting
  */
-export function createFx(overlayParent: HTMLElement, shakeTarget: HTMLElement): Fx {
-  const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+export function createFx(
+  overlayParent: HTMLElement,
+  shakeTarget: HTMLElement,
+  isReduced: () => boolean = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+): Fx {
 
   const overlay = (cls: string, css: Partial<CSSStyleDeclaration>): HTMLDivElement => {
     const el = document.createElement('div');
@@ -72,7 +76,7 @@ export function createFx(overlayParent: HTMLElement, shakeTarget: HTMLElement): 
     flash(intensity) {
       const k = Math.min(1, Math.max(0, intensity));
       if (k <= 0) return;
-      const peak = k * (reduced ? FLASH_PEAK_REDUCED : FLASH_PEAK);
+      const peak = k * (isReduced() ? FLASH_PEAK_REDUCED : FLASH_PEAK);
       // Coalesce batches arriving every frame: pulse after the cooldown, or sooner only for a much bigger batch.
       const since = performance.now() - flashStart;
       if (since < FLASH_MIN_GAP_MS || (since < FLASH_COOLDOWN_MS && peak <= flashPeak * 1.5)) return;
@@ -82,7 +86,7 @@ export function createFx(overlayParent: HTMLElement, shakeTarget: HTMLElement): 
       flashAnim = flashEl.animate([{ opacity: peak }, { opacity: 0 }], { duration: FLASH_MS, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' });
     },
     shake(intensity) {
-      if (reduced) return;
+      if (isReduced()) return;
       const k = Math.min(1, Math.max(0, intensity));
       if (k <= 0) return;
       const amp = k * SHAKE_PX;

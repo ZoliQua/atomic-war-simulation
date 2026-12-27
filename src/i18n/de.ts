@@ -60,6 +60,15 @@ export const de: Dict = {
     crisis: 'Krise',
     data: 'Daten',
   },
+  display: {
+    title: 'Darstellung',
+    reducedMotion: 'Bewegung reduzieren (kein Wackeln, schwächere Blitze)',
+    highContrast: 'Hoher Kontrast',
+  },
+  a11y: {
+    summary: 'Detonationen: {detonations}. Geschätzte Tote: {deaths}. Geschätzte Verletzte: {injured}.',
+    map: 'Karte der Simulation. Die Zahlen stehen im Bereich Live-Daten, die Ereignisse im Ereignisprotokoll.',
+  },
   global: {
     title: 'Globale Folgen (Schätzung)',
     intro: 'Wenn der Krieg hier endete: Rauch brennender Städte kann bis in die Stratosphäre steigen, das Sonnenlicht dämpfen und die Erde über Jahre abkühlen. Ernten würden weit entfernt vom Krieg ausfallen.',
