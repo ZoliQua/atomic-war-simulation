@@ -9,8 +9,9 @@ test('the default scenario loads and its timeline plays', async ({ app }) => {
 
 test('a link at the end shows every warhead counted', async ({ app }) => {
   await app.goto('/#s=india-pakistan&t=172800');
-  await expect.poll(() => stat(app, 'Detonations')).toBe('250');
-  await expect.poll(() => stat(app, 'Total yield')).toBe('12 Mt');
+  // The counters count up to their values; under a loaded CI machine that takes a while.
+  await expect.poll(() => stat(app, 'Detonations'), { timeout: 45_000 }).toBe('250');
+  await expect.poll(() => stat(app, 'Total yield'), { timeout: 45_000 }).toBe('12 Mt');
 });
 
 test('switching the language relabels the interface', async ({ app }) => {

@@ -105,6 +105,10 @@ Amíg módosított változat látható, a jobb oldali panel **Összevetés az er
 
 A felső sáv **Megosztás** gombja linket másol arra, ami látható. Lejátszásban ez a forgatókönyvet, az időpontot és a módosításokat tartalmazza; döntési módban a válsághelyzetet, az oldalt és az addigi összes döntést. Megnyitáskor ugyanaz a menet játszódik le újra (ugyanazok a döntések mindig ugyanazt a menetet adják) a következő döntési pontig, befejezett menetnél pedig az áttekintésig. Az állapot a link `#` utáni részében van, így semmi sem kerül szerverre.
 
+A felső sáv **Jelentés** gombja jelentést nyomtat arról, ami a képernyőn látható: a forgatókönyvet (vagy a válsághelyzetet és a döntéseidet), az időpontot, a módosításokat, a számlálókat, a globális hatások becslését a tartományokkal, a módszertan összefoglalását, a forrásokat és egy linket, amely újra megnyitja a menetet. A böngésző nyomtatási ablaka PDF-be is mentheti, oktatáshoz vagy beszélgetéshez. A jelentés az oldalon belül készül, semmi nem kerül el sehova.
+
+A szerkesztőben azt is feltételezheted, hogy a legtöbben óvóhelyre húzódnak a csapadék elől (pince, nagyjából tizedannyi dózis). A térkép rétegként mutatja a leégettnek feltételezett területeket (tűzterületek), a számlálók alatt pedig becslés áll a 3–14. nap további, csapadék okozta halálos áldozatairól, a számlálókon kívül.
+
 ## Képernyőképek
 
 | | |

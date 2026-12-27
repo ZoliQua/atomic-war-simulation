@@ -105,6 +105,10 @@ Solange eine veränderte Version zu sehen ist, stellt **Verglichen mit dem Origi
 
 **Teilen** in der oberen Leiste kopiert einen Link auf das Gezeigte. In der Wiedergabe enthält er das Szenario, den Zeitpunkt und etwaige Änderungen; im Entscheidungsmodus die Krise, die Seite und alle bisherigen Entscheidungen. Beim Öffnen wird derselbe Ablauf erneut gespielt (gleiche Entscheidungen ergeben immer denselben Ablauf), bis zum nächsten Entscheidungspunkt oder bis zur Auswertung eines beendeten Durchlaufs. Der Zustand steht im Fragment des Links (nach `#`) und wird an keinen Server gesendet.
 
+**Bericht** in der oberen Leiste druckt einen Bericht über das Gezeigte: das Szenario (oder die Krise und Ihre Entscheidungen), den Zeitpunkt, etwaige Änderungen, die Zähler, die Schätzungen der globalen Folgen mit ihren Spannen, eine Zusammenfassung der Methodik, die Quellen und einen Link, der den Ablauf wieder öffnet. Der Druckdialog des Browsers kann ihn als PDF speichern, für Unterricht oder Diskussion. Der Bericht entsteht in der Seite; nichts wird irgendwohin gesendet.
+
+Der Editor kann außerdem annehmen, dass die meisten Menschen Schutz vor Fallout suchen (Keller, etwa zehnmal weniger Dosis). Die Karte zeigt die als verbrannt angenommenen Flächen (Brandflächen, als Ebene), und unter den Zählern steht eine Schätzung weiterer Fallout-Toter an den Tagen 3–14, außerhalb der Zähler.
+
 ## Screenshots
 
 | | |

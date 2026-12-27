@@ -1,7 +1,7 @@
 import type { Layer } from '@deck.gl/core';
 import { loadBasemapCore, loadBasemapDetail, loadCities, type Basemap, type City } from '../data/basemap';
 import { fetchTileProvider, localDensity, type PopTileProvider } from '../data/population';
-import { fmtNumber, getLocale, onLocaleChange, t } from '../i18n';
+import { fmtNumber, getLocale, loc, onLocaleChange, t } from '../i18n';
 import { Player } from '../player';
 import { basemapLodKey, buildBasemapLayers, loadMapFonts } from '../render/basemapLayers';
 import { CameraDirector } from '../render/camera';
@@ -13,6 +13,7 @@ import { buildSimLayers, newDetonationYieldKt, resetSimLayerCaches, type SimLaye
 import { blocTint, getScenario, loadFilter, SCENARIOS, startupScenarioId } from '../scenarios';
 import { applyVariant, DEFAULT_VARIANT, isDefaultVariant, normalizeVariant, variantBase, type Variant } from '../scenarios/variant';
 import { getCrisis } from '../decision/crises';
+import { LEVELS } from '../decision/ladder';
 import { expandScenario } from '../sim/expand';
 import { nextEventTime } from '../sim/nextEvent';
 import { burnedPopAt, computeState, falloutLaterAt, statsAt } from '../sim/timeline';
@@ -41,6 +42,7 @@ import { createMobileNav, type MobilePanel } from './mobileNav';
 import { createGlobalPanel } from './globalPanel';
 import { createDisplayPanel } from './displayPrefs';
 import { createLiveSummary } from './liveSummary';
+import { buildReport, printReport, variantChanges, type ReportData } from './report';
 import { buildGlobalLayer, coolingPixels, GLOBAL_H, GLOBAL_W, landMask } from '../render/globalLayer';
 import { coolingFor, globalEffects, regionalGrid } from '../sim/global';
 
@@ -238,6 +240,7 @@ export function startApp(root: HTMLElement): AppHandle {
     onAbout: () => splash.open(),
     onMethodology: () => methodology.open(),
     onShare: () => share(),
+    onReport: () => report(),
     getMode: () => mode,
     onMode: (m) => setMode(m),
   });
@@ -686,6 +689,58 @@ export function startApp(root: HTMLElement): AppHandle {
     copy.then(() => showToast(t('share.copied')), inBar);
   }
 
+  /** The report's data for what is on screen, or null when there is nothing to report yet. */
+  function reportData(): ReportData | null {
+    if (!cur) return null;
+    const run = currentLink();
+    const tNow = cur.player.t;
+    const s = computeState(cur.x, cur.casualties, tNow);
+    const common = {
+      elapsedSec: tNow,
+      utcMs: Date.parse(cur.scenario.startUtc) + tNow * 1000,
+      stats: s.stats,
+      later: falloutLaterAt(cur.x, cur.casualties, tNow),
+      burned: cur.casualties ? burnedPopAt(cur.x, cur.casualties, tNow) : null,
+      link: run ? shareUrl(run, location) : null,
+      createdMs: Date.now(),
+    };
+    if (mode === 'decision') {
+      const ctl = decisionMode.controller;
+      const crisis = ctl.crisisId ? getCrisis(ctl.crisisId) : undefined;
+      const side = crisis?.sides.find((x) => x.actor.id === ctl.sideId);
+      if (!crisis || !side) return null;
+      return {
+        ...common,
+        mode: 'decision',
+        title: loc(crisis.title),
+        meta: t('report.side', { name: loc(side.actor.name) }),
+        summary: loc(crisis.summary),
+        changes: ctl.decisions.map((d, i) => t('report.decisionItem', { n: i + 1, level: t(`decision.level.${LEVELS[d.level]!.key}`) })),
+        originalDeaths: null,
+        scenarioSources: [],
+      };
+    }
+    const base = playbackId ? getScenario(playbackId) : undefined;
+    if (!base || cur.scenario !== playbackScenario) return null;
+    const cmp = compareValues(s.stats, tNow);
+    return {
+      ...common,
+      mode: 'playback',
+      title: loc(base.title),
+      meta: `${base.year} · ${t(base.historical ? 'scenario.historical' : base.type === 'real' ? 'scenario.real' : 'scenario.fictional')}`,
+      summary: loc(base.summary),
+      changes: variantChanges(base, playbackVariant),
+      originalDeaths: cmp?.base?.deaths ?? null,
+      scenarioSources: base.sources ?? [],
+    };
+  }
+
+  function report(): void {
+    const d = reportData();
+    if (!d) return showToast(t('report.unavailable'));
+    printReport(buildReport(d));
+  }
+
   function openLink(hash: string): boolean {
     const opened = applyLink(parseLink(hash));
     if (!opened && hash.replace(/^#/, '') !== '') showToast(t('share.invalid'));
@@ -809,7 +864,8 @@ export function startApp(root: HTMLElement): AppHandle {
     setStatus({ casualties: { kind: 'ok' } });
     syncTimeline();
     dirty = true;
-    if (autoplay()) gate.requestPlay();
+    // A link to the very end stays there: playing from the end would rewind to the start.
+    if (autoplay() && player.t < scenario.durationSec) gate.requestPlay();
   }
 
   /**

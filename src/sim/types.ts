@@ -31,6 +31,8 @@ export interface Scenario {
   type: 'real' | 'fictional';
   /** A historical what-if: real states, forces and events of the year, with one decision taken differently. */
   historical?: boolean;
+  /** Citations the scenario rests on (shown in the printed report); language-neutral. */
+  sources?: string[];
   year: number;
   title: LocalizedText;
   summary: LocalizedText;

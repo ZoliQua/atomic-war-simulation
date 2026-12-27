@@ -244,6 +244,12 @@ export const cuba1962: Scenario = {
   id: 'cuba-1962',
   type: 'real',
   historical: true,
+  sources: [
+    'National Security Archive, “The Submarines of October: U.S. and Soviet Naval Encounters During the Cuban Missile Crisis”, Electronic Briefing Book No. 75, 2002.',
+    'M. Dobbs, One Minute to Midnight: Kennedy, Khrushchev, and Castro on the Brink of Nuclear War, 2008.',
+    'R. S. Norris and H. M. Kristensen, “The Cuban Missile Crisis: A nuclear order of battle, October and November 1962”, Bulletin of the Atomic Scientists 68(6), 2012.',
+    'R. S. Norris and H. M. Kristensen, “Global nuclear weapons inventories, 1945–2010”, Bulletin of the Atomic Scientists 66(4), 2010.',
+  ],
   year: 1962,
   title: L('Cuba, October 1962', 'Kuba, Oktober 1962', 'Kuba, 1962. október'),
   summary: L(

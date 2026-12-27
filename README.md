@@ -105,6 +105,10 @@ While a modified version is on screen, **Compared with the original** in the rig
 
 **Share** in the top bar copies a link to what is on screen. In Playback it holds the scenario, the moment and any changes; in Decision mode it holds the crisis, the side and every decision so far, and opening it replays the same run (the same decisions always give the same run) up to the next decision point, or to the review of a finished run. The state lives in the link's fragment (after `#`), so nothing is sent to a server.
 
+**Report** in the top bar prints a report of what is on screen: the scenario (or the crisis and your decisions), the moment, any changes, the counters, the global-effect estimates with their ranges, a summary of the methodology, the sources and a link that reopens the run. The browser's print dialog can save it as a PDF, for teaching or discussion. The report is built in the page; nothing is sent anywhere.
+
+The editor can also assume that most people shelter from fallout (cellars, about ten times less dose). The map shows the areas assumed to burn (fire areas, as a layer), and the counters are followed by an estimate of further fallout deaths on days 3–14, kept out of the counters.
+
 ## Screenshots
 
 | | |

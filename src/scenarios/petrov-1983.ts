@@ -217,6 +217,12 @@ export const petrov1983: Scenario = {
   id: 'petrov-1983',
   type: 'real',
   historical: true,
+  sources: [
+    'D. E. Hoffman, The Dead Hand: The Untold Story of the Cold War Arms Race and Its Dangerous Legacy, 2009.',
+    'P. Aksenov, “Stanislav Petrov: The man who may have saved the world”, BBC News, 26 September 2013.',
+    'B. B. Fischer, A Cold War Conundrum: The 1983 Soviet War Scare, CIA Center for the Study of Intelligence, 1997.',
+    'R. S. Norris and H. M. Kristensen, “Global nuclear weapons inventories, 1945–2010”, Bulletin of the Atomic Scientists 66(4), 2010.',
+  ],
   year: 1983,
   title: L('Serpukhov-15, September 1983', 'Serpuchow-15, September 1983', 'Szerpuhov–15, 1983. szeptember'),
   summary: L(
