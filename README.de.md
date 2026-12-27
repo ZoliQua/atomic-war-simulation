@@ -119,7 +119,7 @@ npm run data   # lädt und verarbeitet Natural Earth + GHSL-Bevölkerung (groß,
 npm run dev
 ```
 
-`npm run data` lädt ca. 480 MB herunter und schreibt ca. 65 MB gzip-komprimierte 5°-Bevölkerungskacheln nach `public/data/` (per gitignore ausgeschlossen). Benötigt wird das System-Programm `unzip`. Weitere Befehle: `npm test` (Vitest), `npm run build` (Typprüfung und Produktions-Build).
+`npm run data` lädt ca. 480 MB herunter und schreibt ca. 65 MB gzip-komprimierte 5°-Bevölkerungskacheln nach `public/data/` (per gitignore ausgeschlossen). Benötigt wird das System-Programm `unzip`. Weitere Befehle: `npm test` (Vitest), `npm run build` (Typprüfung und Produktions-Build), `npm run e2e` (Playwright-End-to-End-Tests in Chromium; einmalig `npx playwright install chromium`; sie liefern kleine Ersatzdaten und laufen daher ohne `npm run data`). GitHub Actions führt bei jedem Push auf `main` und jedem Pull Request die Unit-Tests, den Build und die End-to-End-Tests aus.
 
 Die App läuft vollständig im Browser: ohne Backend und ohne Anfragen außerhalb des eigenen Ursprungs. Schriften sind eingebunden.
 

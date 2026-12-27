@@ -25,12 +25,14 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
+    "e2e": "playwright test",
     "data": "node scripts/data.mjs"
   },
   "engines": {
     "node": ">=22"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^26.6.11",
     "@types/pngjs": "^6.0.5",

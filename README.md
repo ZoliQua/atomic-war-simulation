@@ -119,7 +119,7 @@ npm run data   # downloads and preprocesses Natural Earth + GHSL population (lar
 npm run dev
 ```
 
-`npm run data` downloads about 480 MB and writes about 65 MB of gzipped 5° population tiles to `public/data/` (gitignored). It needs the system `unzip`. Other commands: `npm test` (Vitest), `npm run build` (type check and production build).
+`npm run data` downloads about 480 MB and writes about 65 MB of gzipped 5° population tiles to `public/data/` (gitignored). It needs the system `unzip`. Other commands: `npm test` (Vitest), `npm run build` (type check and production build), `npm run e2e` (Playwright end-to-end tests in Chromium; run `npx playwright install chromium` once; they serve small stand-ins for the data, so they run without `npm run data`). GitHub Actions runs the unit tests, the build and the end-to-end tests on every push to `main` and every pull request.
 
 The app runs fully client-side: no backend, and no requests beyond its own origin at runtime. Fonts are bundled.
 

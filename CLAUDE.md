@@ -19,6 +19,7 @@ npm install
 npm run data        # fetch + preprocess Natural Earth and GHSL into public/data (gitignored)
 npm run dev         # Vite dev server
 npm test            # Vitest
+npm run e2e         # Playwright end-to-end (Chromium; data served from e2e/fixtures.ts, no public/data needed)
 npm run build       # tsc --noEmit && vite build
 ```
 

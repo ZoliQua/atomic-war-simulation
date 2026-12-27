@@ -9,3 +9,6 @@ public/data/
 data-raw/
 .vercel
 .env*
+# Playwright
+test-results/
+playwright-report/
