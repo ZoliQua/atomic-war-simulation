@@ -18,10 +18,15 @@ describe('buildSimLayers', () => {
   const x = xManyAt([30, 50], 5, 300, 'surface');
   const s = computeState(x, null, 7200);
 
-  it('returns the five stable layer ids when everything is shown (fallout drawn first)', () => {
+  it('returns the six stable layer ids when everything is shown (fallout drawn first, fire areas under the rings)', () => {
     const layers = buildSimLayers(s, opts);
-    expect([...ids(layers)].sort()).toEqual(['fallout', 'flashes', 'heads', 'rings', 'trajectories']);
+    expect([...ids(layers)].sort()).toEqual(['fallout', 'fires', 'flashes', 'heads', 'rings', 'trajectories']);
     expect(ids(layers)[0]).toBe('fallout');
+    expect(ids(layers).indexOf('fires')).toBeLessThan(ids(layers).indexOf('rings'));
+  });
+
+  it('omits the fire areas when hidden', () => {
+    expect(ids(buildSimLayers(s, { ...opts, show: { ...opts.show, fires: false } }))).not.toContain('fires');
   });
 
   it('omits fallout when hidden', () => {
@@ -76,7 +81,7 @@ describe('buildSimLayers', () => {
   });
 
   it('keeps heads but drops trails when trajectories are hidden (every warhead stays rendered)', () => {
-    const layers = buildSimLayers(s, { ...opts, show: { trajectories: false, rings: false, fallout: false } });
+    const layers = buildSimLayers(s, { ...opts, show: { trajectories: false, rings: false, fallout: false, fires: false } });
     expect(ids(layers)).toEqual(['heads', 'flashes']);
   });
 });

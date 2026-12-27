@@ -31,6 +31,9 @@ export const hu: Dict = {
     wind: 'Szél a radioaktív csapadékhoz',
     windKeep: 'A forgatókönyv szerint',
     windTo: '{dir} felé',
+    shelter: 'Védekezés a csapadék ellen',
+    shelterNone: 'A forgatókönyv szerint (nincs riasztás)',
+    shelterMost: 'A legtöbben óvóhelyre húzódnak (pince, ~10× védelem)',
     dirs: 'Észak|Északkelet|Kelet|Délkelet|Dél|Délnyugat|Nyugat|Északnyugat',
     apply: 'Ezt a változatot mutasd',
     reset: 'Eredeti',
@@ -151,6 +154,7 @@ export const hu: Dict = {
     loaded: 'Betöltve',
   },
   stats: {
+    later: 'A számlálókban nincs benne: a 3–14. napon a radioaktív csapadék miatt további kb. {n} ember halhat meg (becslés).',
     deaths: 'Becsült halálos áldozatok',
     injured: 'Becsült sebesültek',
     detonations: 'Robbanások',
@@ -176,6 +180,7 @@ export const hu: Dict = {
     blast: 'Lökéshullám',
     thermal: 'Hősugárzás',
     fallout: 'Radioaktív csapadék',
+    fires: 'Tűzterületek',
     trajectories: 'Pályák',
     rings: 'Hatásgyűrűk',
     labels: 'Városnevek',
@@ -252,6 +257,7 @@ export const hu: Dict = {
       p1: 'A csapadék tudatosan egyszerűsített, szemléltető modell, nem WSEG-10 vagy HPAC számítás. Csak felszíni robbanásra vonatkozik. Egyetlen, egyenletes 24 km/h-s szél viszi a csóvát három egymásba ágyazott elliptikus sávként (halálos, súlyos, enyhe).',
       p2: '1 Mt-nál a sávok 90, 160 és 300 km hosszúak; a hossz a robbanóerő 0,45-ös hatványával skálázódik, a szélesség a hossz 12%-a. A sávokban lévő túlélők közül 50%, 5%, illetve 0% hal meg, és 30%, 30%, illetve 5% sérül meg. A csóva a szél sebességével nő az idő függvényében.',
       p3: 'A szél 30 és 60 fok földrajzi szélesség között (északon vagy délen) kelet felé fúj, máshol nyugat felé, hacsak egy forgatókönyv nem ad meg saját irányt. A valódi csapadék a tényleges időjárástól, a domborzattól és a részecskeméretektől függ.',
+      p4: 'Óvóhely (Forgatókönyv módosítása): pincében vagy egy nagy épület belsejében a csapadék dózisa nagyjából tizedére vagy annál kisebbre csökken (védelmi tényező, Glasstone & Dolan 1977). A modell az óvóhelyen lévőt egy sávval enyhébbnek veszi: a halálosból súlyos, a súlyosból enyhe, az enyhéből semmi lesz. A robbanások közvetlen hatásai nem változnak.',
     },
     global: {
       h: 'Globális hatások',
@@ -264,7 +270,7 @@ export const hu: Dict = {
       h: 'Ismert közelítések',
       p1: 'A részletező ablakban a robbanásonkénti szám csak a többletet mutatja: azokat, akiket korábbi robbanások már érintettek, nem számoljuk újra, ezért ugyanazon a helyen megismételt csapásnál nagyjából nulla is megjelenhet. A számlálók összesített értékét ez nem érinti.',
       p2: 'Ugyanazon a robbanási ponton, azonos robbanóerővel és széllel megismételt felszíni robbanásokat egyetlen csapadékcsóvaként rajzoljuk meg. Az áldozatszámokat ez nem érinti.',
-      p3: 'A csapadékot csak 48 órán át követjük, és dózissávjai egyszerűsített ellipszisek, időfüggő dózisintegrál nélkül. A későbbi sugárhalál nem szerepel a számokban.',
+      p3: 'A számlálókban a csapadék áldozatait 48 órán át követjük, a dózissávok pedig egyszerűsített ellipszisek, időfüggő dózisintegrál nélkül. A 3–14. nap további halálos áldozatait külön, szemléltető arányokkal becsüljük (a halálos sávban élők túlélőinek 20 %-a, a súlyos sávban 2 %; a szokásos t^-1,2 szerinti lecsengéssel a két hétig összegyűlő dózis kb. 1,28-szorosa a 48 óráig összegyűlőnek, Glasstone & Dolan 1977), és a számlálók alatt mutatjuk, nem bennük. A két hét utáni sugárhalál, a daganatos betegségeket is beleértve, nem szerepel.',
       p4: 'A csapadék okozta halálesetek és sérülések óráról órára adódnak hozzá, ahogy a csóva megérkezik, a csóván belül élőket viszont már a robbanás pillanatában az „Érintettek” közé számoljuk. Ez a számláló ezért a szél irányában messze fekvő területeken (1 Mt-nál kb. 300 km-ig) órákkal a csapadék megérkezése előtt is nőhet. A csapadékot ráadásul a forgatókönyv összes robbanásának azonnali hatásai (lökéshullám, hő, kezdeti sugárzás) után alkalmazzuk, így mindig a teljes támadás után megmaradt lakosságra hat, akkor is, ha egy későbbi robbanás a valóságban csak a csóva megérkezése után érné a cellát.',
       p5: 'A földgömbön a ballisztikus rakéták egyszerű íven repülnek, amelynek csúcsa a földi távolság nagyjából negyede (legfeljebb 1300 km); a repülőgépek és a robotrepülőgépek közvetlenül a felszín fölött látszanak. Ezek a magasságok csak szemléltetnek. A repülési idők, a célpontok és minden számolt adat mindkét nézetben ugyanaz.',
       p6: 'A módosított változat (Forgatókönyv módosítása) mindkét fél indításainak egyenletesen elosztott részét tartja meg, és minden robbanóerőt arányosan változtat; a robbanási magasság és a szél minden robbanófejre beállítható. A célpontok, a röppályák és az időzítés a forgatókönyv sajátjai, a feliratok és a napló pedig továbbra is az eredeti forgatókönyvet írják le.',
@@ -279,7 +285,7 @@ export const hu: Dict = {
     },
     omitted: {
       h: 'Amit nem modellezünk',
-      p1: 'Nem szimuláljuk a tüzeket és tűzviharokat, az infrastruktúra, az ellátás és az egészségügy összeomlását, a hosszú távú daganatos megbetegedéseket, az elektromágneses impulzust, a kitelepítést és a polgári védelmet. Az éghajlati hatásokat (korom a sztratoszférában, nukleáris tél) és az általuk okozható éhínséget csak durván becsüljük, a Globális hatások részben, publikált tanulmányokra illesztve (lásd fent): nagy csapásváltásnál ezek a közvetlen hatásoknál jóval több embert érinthetnének. A számlálók nem tartalmazzák őket.',
+      p1: 'Nem szimuláljuk az infrastruktúra, az ellátás és az egészségügy összeomlását, a hosszú távú daganatos megbetegedéseket, az elektromágneses impulzust és a kitelepítést. A tüzeket a leégettnek feltételezett területként mutatjuk (15 kt-onként kb. 13 km²), és ez a korombecslésbe is beszámít, de a tűzben meghaltak csak annyiban szerepelnek, amennyiben a hőhatás modellje égési sérülésként számolja őket. A polgári védelmet egyetlen lehetőség képviseli: a csapadék elleni óvóhely. Az éghajlati hatásokat (korom a sztratoszférában, nukleáris tél) és az általuk okozható éhínséget csak durván becsüljük, a Globális hatások részben, publikált tanulmányokra illesztve (lásd fent): nagy csapásváltásnál ezek a közvetlen hatásoknál jóval több embert érinthetnének. A számlálók nem tartalmazzák őket.',
     },
     sources: {
       h: 'Adatok és források',

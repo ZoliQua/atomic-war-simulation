@@ -15,6 +15,8 @@ export interface Variant {
   burst: BurstOverride;
   /** Wind the fallout drifts towards, degrees clockwise from north; null keeps the scenario's wind. */
   windDeg: number | null;
+  /** Most people shelter from fallout (civil defence); absent or false keeps the scenario's assumption (no shelter). */
+  shelter?: boolean;
 }
 
 export const SHARE_STEPS = [0, 10, 25, 50, 75, 100] as const;
@@ -25,7 +27,7 @@ export const WIND_STEPS = [0, 45, 90, 135, 180, 225, 270, 315] as const;
 export const DEFAULT_VARIANT: Variant = { share: {}, yieldPct: 100, burst: 'keep', windDeg: null };
 
 export function isDefaultVariant(v: Variant): boolean {
-  return v.yieldPct === 100 && v.burst === 'keep' && v.windDeg === null && Object.values(v.share).every((p) => p === 100);
+  return v.yieldPct === 100 && v.burst === 'keep' && v.windDeg === null && !v.shelter && Object.values(v.share).every((p) => p === 100);
 }
 
 /** The variant's settings that differ from the default, with the share list limited to `s`'s actors. */
@@ -35,7 +37,9 @@ export function normalizeVariant(s: Scenario, v: Variant): Variant {
     const p = v.share[a.id];
     if (p !== undefined && p !== 100) share[a.id] = p;
   }
-  return { share, yieldPct: v.yieldPct, burst: v.burst, windDeg: v.windDeg };
+  const out: Variant = { share, yieldPct: v.yieldPct, burst: v.burst, windDeg: v.windDeg };
+  if (v.shelter) out.shelter = true;
+  return out;
 }
 
 const bases = new WeakMap<Scenario, Scenario>();
@@ -46,9 +50,9 @@ export function variantBase(s: Scenario): Scenario | undefined {
 }
 
 const NOTE = L(
-  'Modified scenario: launches, yields, burst height or wind differ from the original. Captions and log entries still describe the original scenario.',
-  'Veränderte Version: Starts, Sprengkraft, Detonationshöhe oder Wind weichen vom Original ab. Einblendungen und Protokoll beschreiben weiterhin das ursprüngliche Szenario.',
-  'Módosított változat: az indítások, a robbanóerő, a robbanási magasság vagy a szél eltér az eredetitől. A feliratok és a napló továbbra is az eredeti forgatókönyvet írják le.',
+  'Modified scenario: launches, yields, burst height, wind or sheltering differ from the original. Captions and log entries still describe the original scenario.',
+  'Veränderte Version: Starts, Sprengkraft, Detonationshöhe, Wind oder Schutzsuche weichen vom Original ab. Einblendungen und Protokoll beschreiben weiterhin das ursprüngliche Szenario.',
+  'Módosított változat: az indítások, a robbanóerő, a robbanási magasság, a szél vagy az óvóhelyre húzódás eltér az eredetitől. A feliratok és a napló továbbra is az eredeti forgatókönyvet írják le.',
 );
 
 /**
@@ -83,6 +87,7 @@ export function applyVariant(s: Scenario, v: Variant): Scenario {
   }
   const out: Scenario = { ...s, events };
   if (v.windDeg !== null) out.windOverrideDeg = v.windDeg;
+  if (v.shelter) out.shelter = true;
   bases.set(out, s);
   return out;
 }

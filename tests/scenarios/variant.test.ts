@@ -75,3 +75,13 @@ describe('applyVariant', () => {
     expect(applyVariant(s, v({ share: { india: 0 } })).events.some((e) => e.kind === 'salvo')).toBe(false);
   });
 });
+
+describe('shelter option', () => {
+  it('marks the scenario as sheltered and keeps every launch', () => {
+    const out = applyVariant(ip, v({ shelter: true }));
+    expect(isDefaultVariant(v({ shelter: true }))).toBe(false);
+    expect(out.shelter).toBe(true);
+    expect(launches(out)).toEqual(launches(ip));
+    expect(ip.shelter).toBeUndefined();
+  });
+});

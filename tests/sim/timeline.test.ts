@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { expandScenario } from '../../src/sim/expand';
-import { burnedPopAt, computeState, impactAt, statsAt } from '../../src/sim/timeline';
+import { burnedPopAt, computeState, falloutLaterAt, impactAt, statsAt } from '../../src/sim/timeline';
 import type { SimState } from '../../src/sim/types';
 import { makeScenario } from '../fixtures/scenario';
 import { fakeCasualties } from '../fixtures/casualties';
@@ -47,6 +47,13 @@ describe('computeState', () => {
     expect(burnedPopAt(x, c, 1234)).toBeCloseTo(want, 6);
     expect(burnedPopAt(x, c, -1)).toBe(0);
     expect(burnedPopAt(x, null, 1e9)).toBe(0);
+  });
+
+  it('falloutLaterAt sums the later fallout deaths of the detonations so far', () => {
+    const k = computeState(x, c, 5000).stats.detonations;
+    const want = c.impacts.slice(0, k).reduce((s, i) => s + i.falloutLaterDeaths, 0);
+    expect(falloutLaterAt(x, c, 5000)).toBeCloseTo(want, 6);
+    expect(falloutLaterAt(x, null, 5000)).toBe(0);
   });
 
   it('defcon, captions, log', () => {

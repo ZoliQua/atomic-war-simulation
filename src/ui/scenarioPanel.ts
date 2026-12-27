@@ -7,16 +7,19 @@ export interface LayerToggles {
   trajectories: boolean;
   rings: boolean;
   fallout: boolean;
+  /** Areas assumed to burn (mass fires). */
+  fires: boolean;
   labels: boolean;
   density: boolean;
 }
 
-export const DEFAULT_LAYERS: LayerToggles = { trajectories: true, rings: true, fallout: true, labels: true, density: false };
+export const DEFAULT_LAYERS: LayerToggles = { trajectories: true, rings: true, fallout: true, fires: true, labels: true, density: false };
 
 const LAYER_KEYS: { key: keyof LayerToggles; label: string }[] = [
   { key: 'trajectories', label: 'layers.trajectories' },
   { key: 'rings', label: 'layers.rings' },
   { key: 'fallout', label: 'layers.fallout' },
+  { key: 'fires', label: 'layers.fires' },
   { key: 'labels', label: 'layers.labels' },
   { key: 'density', label: 'layers.population' },
 ];

@@ -63,6 +63,11 @@ export function createVariantEditor(opts: VariantEditorOptions): VariantEditor {
     draft = { ...draft, windDeg: windSel.value === '' ? null : Number(windSel.value) };
     sync();
   });
+  const shelterSel = select(() => {
+    draft = { ...draft, shelter: shelterSel.value === '1' };
+    sync();
+  });
+  const shelterLabel = h('span', 've-label');
   const yieldLabel = h('span', 've-label');
   const burstLabel = h('span', 've-label');
   const windLabel = h('span', 've-label');
@@ -85,6 +90,7 @@ export function createVariantEditor(opts: VariantEditorOptions): VariantEditor {
     h('label', 've-row', {}, [yieldLabel, yieldSel]),
     h('label', 've-row', {}, [burstLabel, burstSel]),
     h('label', 've-row', {}, [windLabel, windSel]),
+    h('label', 've-row', {}, [shelterLabel, shelterSel]),
     h('div', 've-actions', {}, [apply, reset]),
     status,
   ]);
@@ -127,6 +133,14 @@ export function createVariantEditor(opts: VariantEditorOptions): VariantEditor {
       [{ value: '', label: t('editor.windKeep') }, ...WIND_STEPS.map((d, i) => ({ value: String(d), label: t('editor.windTo', { dir: dirs[i] ?? `${d}°` }) }))],
       draft.windDeg === null ? '' : String(draft.windDeg),
     );
+    fill(
+      shelterSel,
+      [
+        { value: '', label: t('editor.shelterNone') },
+        { value: '1', label: t('editor.shelterMost') },
+      ],
+      draft.shelter ? '1' : '',
+    );
     sync();
   }
 
@@ -136,6 +150,7 @@ export function createVariantEditor(opts: VariantEditorOptions): VariantEditor {
     yieldLabel.textContent = t('editor.yield');
     burstLabel.textContent = t('editor.burst');
     windLabel.textContent = t('editor.wind');
+    shelterLabel.textContent = t('editor.shelter');
     apply.textContent = t('editor.apply');
     reset.textContent = t('editor.reset');
     status.textContent = t('editor.modified');

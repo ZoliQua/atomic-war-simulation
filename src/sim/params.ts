@@ -118,6 +118,19 @@ export const FALLOUT_BAND_PROB = {
 } as const;
 /** Plume growth/casualty horizon in hours. */
 export const FALLOUT_HORIZON_H = 48;
+/**
+ * Sheltering from fallout (the editor's civil-defence option): a basement or the core of a large building cuts the
+ * dose by about 10× or more (protection factor; Glasstone & Dolan 1977, §9.124 and Table 9.125). The bands stand for
+ * roughly an order of magnitude of dose each, so a sheltered person is treated as one band milder
+ * (lethal → severe → light → none). Illustrative, like the bands.
+ */
+export const FALLOUT_SHELTERED_BAND = { lethal: 'severe', severe: 'light', light: null } as const;
+/**
+ * Further deaths from fallout on days 3–14 among the people still alive in a band after the first 48 h, from
+ * continued exposure: with the t^-1.2 decay the dose from hour 1 to two weeks is about 1.28× the dose to 48 h
+ * (Glasstone & Dolan 1977, §9.145). Illustrative shares; shown as an estimate outside the counters.
+ */
+export const FALLOUT_LATER_DEATH = { lethal: 0.2, severe: 0.02, light: 0 } as const;
 /** Vertices per plume polygon. */
 export const FALLOUT_POLYGON_VERTICES = 48;
 

@@ -15,7 +15,7 @@ import { applyVariant, DEFAULT_VARIANT, isDefaultVariant, normalizeVariant, vari
 import { getCrisis } from '../decision/crises';
 import { expandScenario } from '../sim/expand';
 import { nextEventTime } from '../sim/nextEvent';
-import { burnedPopAt, computeState, statsAt } from '../sim/timeline';
+import { burnedPopAt, computeState, falloutLaterAt, statsAt } from '../sim/timeline';
 import type { CasualtyResult, ExpandedScenario, Scenario, Stats } from '../sim/types';
 import { runCasualtiesInWorker, type CasualtyRun } from '../workers/casualtyClient';
 import { createAudio, isPlaybackStep, readAudioPref, writeAudioPref } from './audio';
@@ -243,7 +243,7 @@ export function startApp(root: HTMLElement): AppHandle {
   });
   // ---- side panels (left: scenarios, parties, layers · right: live counters, event log)
   const layers: LayerToggles = { ...DEFAULT_LAYERS };
-  const show: SimLayerOptions['show'] = { trajectories: layers.trajectories, rings: layers.rings, fallout: layers.fallout };
+  const show: SimLayerOptions['show'] = { trajectories: layers.trajectories, rings: layers.rings, fallout: layers.fallout, fires: layers.fires };
   const stats = createStatsPanel();
   const arsenal = createArsenalPanel();
   const eventLog = createEventLog();
@@ -268,6 +268,7 @@ export function startApp(root: HTMLElement): AppHandle {
       show.trajectories = next.trajectories;
       show.rings = next.rings;
       show.fallout = next.fallout;
+      show.fires = next.fires;
       // Re-render the current frame only: toggling never seeks or resets the player.
       if (baseChanged && rebuildBase(true)) pushLayers();
       dirty = true;
@@ -556,6 +557,7 @@ export function startApp(root: HTMLElement): AppHandle {
     topBar.update(s, cur.scenario);
     timeline.update();
     stats.update(s, cur.casualties !== null, performance.now());
+    stats.setLater(falloutLaterAt(cur.x, cur.casualties, tNow));
     compare.update(compareValues(s.stats, tNow));
     liveSummary.update(s.stats, cur.player.playing, performance.now());
     const burned = cur.casualties ? burnedPopAt(cur.x, cur.casualties, tNow) : null;

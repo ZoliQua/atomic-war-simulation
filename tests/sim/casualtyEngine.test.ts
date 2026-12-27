@@ -138,3 +138,35 @@ describe('computeCasualties', () => {
     expect(peakHeap - used(heap0)).toBeLessThan(300 * 2 ** 20);
   }, 600_000);
 });
+
+describe('fallout: shelter and days 3-14', () => {
+  const run = (shelter: boolean, burst: 'surface' | 'air' = 'surface') => {
+    const x = xAt([19.04, 47.5], 1000, burst);
+    const sx = { ...x, scenario: { ...x.scenario, shelter } };
+    return computeCasualties(sx, memoryTileProvider(denseStrip(19.04, 47.5)));
+  };
+  const fallout = (r: Awaited<ReturnType<typeof run>>) => r.impacts[0]!.falloutDeathsByHour[48]!;
+
+  it('sheltering lowers fallout deaths and the later deaths, and leaves the prompt effects alone', async () => {
+    const open = await run(false);
+    const shel = await run(true);
+    expect(fallout(open)).toBeGreaterThan(0);
+    expect(fallout(shel)).toBeLessThan(fallout(open) * 0.3);
+    expect(shel.impacts[0]!.falloutLaterDeaths).toBeLessThan(open.impacts[0]!.falloutLaterDeaths);
+    expect(shel.impacts[0]!.deaths).toBeCloseTo(open.impacts[0]!.deaths, 6);
+  });
+
+  it('later deaths come only from surface bursts and are a share of the survivors in the bands', async () => {
+    const open = await run(false);
+    expect(open.impacts[0]!.falloutLaterDeaths).toBeGreaterThan(0);
+    expect(open.impacts[0]!.falloutLaterDeaths).toBeLessThan(fallout(open));
+    expect((await run(false, 'air')).impacts[0]!.falloutLaterDeaths).toBe(0);
+  });
+
+  it('overlapping plumes count the later deaths of a cell once', async () => {
+    const one = await computeCasualties(xManyAt([19.04, 47.5], 1, 1000, 'surface'), memoryTileProvider(denseStrip(19.04, 47.5)));
+    const two = await computeCasualties(xManyAt([19.04, 47.5], 2, 1000, 'surface'), memoryTileProvider(denseStrip(19.04, 47.5)));
+    const later = (r: typeof one) => r.impacts.reduce((a, i) => a + i.falloutLaterDeaths, 0);
+    expect(later(two)).toBeLessThanOrEqual(later(one) * 1.0001);
+  });
+});

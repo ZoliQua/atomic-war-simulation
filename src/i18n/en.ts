@@ -29,6 +29,9 @@ export const en = {
     wind: 'Fallout wind',
     windKeep: 'As in the scenario',
     windTo: 'Towards {dir}',
+    shelter: 'Shelter from fallout',
+    shelterNone: 'As in the scenario (no warning)',
+    shelterMost: 'Most people shelter (cellars, ~10× protection)',
     dirs: 'north|north-east|east|south-east|south|south-west|west|north-west',
     apply: 'Show this version',
     reset: 'Original',
@@ -149,6 +152,7 @@ export const en = {
     loaded: 'Loaded',
   },
   stats: {
+    later: 'Not in the counters: about {n} more could die from fallout on days 3–14 (estimate).',
     deaths: 'Estimated deaths',
     injured: 'Estimated injured',
     detonations: 'Detonations',
@@ -174,6 +178,7 @@ export const en = {
     blast: 'Blast effects',
     thermal: 'Thermal radiation',
     fallout: 'Fallout',
+    fires: 'Fire areas',
     trajectories: 'Trajectories',
     rings: 'Effect rings',
     labels: 'City names',
@@ -250,6 +255,7 @@ export const en = {
       p1: 'Fallout is a deliberately simplified, illustrative model, not a WSEG-10 or HPAC calculation. It applies to surface bursts only. One uniform wind of 24 km/h carries the plume as three nested elliptical bands (lethal, severe, light).',
       p2: 'At 1 Mt the bands are 90, 160 and 300 km long; the length scales with the yield to the power 0.45, the width is 12% of the length. Among survivors inside the bands, 50%, 5% and 0% die and 30%, 30% and 5% are injured, respectively. The plume grows with the wind speed over time.',
       p3: 'The wind blows towards the east between 30 and 60 degrees of latitude (north or south) and towards the west elsewhere, unless a scenario sets its own direction. Real fallout depends on the actual weather, the terrain and the particle sizes.',
+      p4: 'Sheltering (Modify scenario): in a cellar or the core of a large building the fallout dose falls about tenfold or more (protection factor, Glasstone & Dolan 1977). The model treats a sheltered person as one band milder: lethal becomes severe, severe becomes light, light becomes none. The prompt effects of the detonations are not changed.',
     },
     global: {
       h: 'Global effects',
@@ -262,7 +268,7 @@ export const en = {
       h: 'Known approximations',
       p1: 'Per-detonation casualties in the detail popup are marginal: people already harmed by earlier detonations are not counted again, so a repeat strike on the same place can show about zero. The totals in the counters are not affected.',
       p2: 'Repeated surface bursts at the same ground zero, with the same yield and wind, are drawn as one fallout plume. The casualties are not affected by this.',
-      p3: 'Fallout is followed for 48 hours only, and its dose bands are simplified ellipses without a time-dependent dose integral. Later deaths from radiation are not included.',
+      p3: 'Fallout casualties in the counters are followed for 48 hours, and its dose bands are simplified ellipses without a time-dependent dose integral. Further deaths on days 3–14 are estimated separately with illustrative shares (20 % of the survivors in the lethal band, 2 % in the severe band; with the usual t^-1.2 decay the dose to two weeks is about 1.28× the dose to 48 hours, Glasstone & Dolan 1977) and shown under the counters, not in them. Deaths from radiation after two weeks, including cancers, are not included.',
       p4: 'Fallout deaths and injuries are added hour by hour as the plume arrives, but the people inside a plume are added to "Affected" at the moment of the detonation. That counter can therefore rise for areas far downwind (about 300 km for 1 Mt) hours before the fallout reaches them. Fallout is also applied after the prompt effects (blast, heat, initial radiation) of every detonation in the scenario, so it always acts on the population left after the whole attack, even where a later detonation would in reality strike a cell after the plume had already arrived.',
       p5: 'On the globe, ballistic missiles are drawn on a simple arc whose peak is about a quarter of the ground range (at most 1,300 km); aircraft and cruise missiles are drawn just above the surface. These heights are for illustration only. Flight times, targets and every counted figure are the same in both views.',
       p6: 'A modified version (Modify scenario) keeps an evenly spread share of each side\'s launches and scales every yield; burst height and wind can be set for all warheads. Targets, flight paths and timing are the scenario\'s own, and the captions and log still describe the original scenario.',
@@ -277,7 +283,7 @@ export const en = {
     },
     omitted: {
       h: 'Not modelled',
-      p1: 'Fires and firestorms, the collapse of infrastructure, supply and health care, long-term cancers, electromagnetic pulse, evacuation and civil defence are not simulated. Climate effects (soot in the stratosphere, nuclear winter) and the famine they could cause are estimated only roughly, in the Global effects section, from fits to published studies (see above): for large exchanges they could affect far more people than the immediate effects. They are not included in the counters.',
+      p1: 'The collapse of infrastructure, supply and health care, long-term cancers, electromagnetic pulse and evacuation are not simulated. Fires are shown as the area assumed to burn (about 13 km² per 15 kt) and count towards the soot estimate, but deaths in the fires are only included as far as the heat model counts burns. Civil defence is reduced to one option, sheltering from fallout. Climate effects (soot in the stratosphere, nuclear winter) and the famine they could cause are estimated only roughly, in the Global effects section, from fits to published studies (see above): for large exchanges they could affect far more people than the immediate effects. They are not included in the counters.',
     },
     sources: {
       h: 'Data and sources',
