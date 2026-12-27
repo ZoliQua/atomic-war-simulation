@@ -7,7 +7,7 @@ import type { Stats } from '../sim/types';
 import { h } from './dom';
 
 /** Counters plus the people in burned areas (the global-effects input, src/sim/global.ts). */
-export type CompareStats = Stats & { burned: number };
+export type CompareStats = Stats & { burned: number; populationYear?: number };
 
 const oneDecimal = (v: number): string => fmtNumber(Math.round(v * 10) / 10);
 
@@ -20,7 +20,7 @@ const ROWS: { label: string; get: (s: CompareStats) => number; fmt: (v: number) 
   // Global effects, central estimates (the ranges are in the Global effects section).
   { label: 'global.soot', get: (s) => globalEffects(s.burned).soot.central, fmt: (v) => t('global.tg', { n: oneDecimal(v) }) },
   { label: 'global.cooling', get: (s) => globalEffects(s.burned).cooling.central, fmt: (v) => t('global.deg', { n: oneDecimal(v) }) },
-  { label: 'global.famine', get: (s) => globalEffects(s.burned).famine.central, fmt: (v) => fmtCompact(Math.round(v)) },
+  { label: 'global.famine', get: (s) => globalEffects(s.burned, s.populationYear).famine.central, fmt: (v) => fmtCompact(Math.round(v)) },
 ];
 
 const MINUS = '−';

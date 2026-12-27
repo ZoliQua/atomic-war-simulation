@@ -40,6 +40,11 @@ export interface Scenario {
   durationSec: number;
   seed: number;
   windOverrideDeg?: number;
+  /**
+   * The population is that of this year (a historical scenario): each detonation's people are scaled by its
+   * country's population then, as a share of the grid's 2025 (src/sim/period.ts). Only years in PERIOD_YEARS.
+   */
+  populationYear?: number;
   /** Most people shelter from fallout (the editor's civil-defence option; see FALLOUT_SHELTERED_BAND). */
   shelter?: boolean;
   actors: Actor[];
@@ -73,6 +78,12 @@ export interface DetonationImpact {
   affected: number;
   /** People in the area assumed to burn (each cell counted once over all detonations): the soot estimate's input. */
   firePop: number;
+  /** People in cells where most buildings collapse (≥ DAMAGE_SEVERE_PSI), each cell counted once in its worst class. */
+  severePop: number;
+  /** People in cells with heavy but mostly repairable damage (DAMAGE_MODERATE_PSI to DAMAGE_SEVERE_PSI). */
+  moderatePop: number;
+  /** Country (ISO alpha-3) of the ground zero; null at sea or when unknown. */
+  iso: string | null;
   /** Further fallout deaths on days 3–14 (an estimate outside the counters; see FALLOUT_LATER_DEATH). */
   falloutLaterDeaths: number;
   falloutDeathsByHour: Float32Array; // cumulative, length 49

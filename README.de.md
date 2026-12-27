@@ -36,7 +36,7 @@ Die Liste lässt sich zwischen **Nur real** und **Gemischt** umschalten. Das Ums
 | 2040 | Nordpakt gegen Eurasische Union | Fiktive Blöcke |
 | 2047 | Zersplitterte Welt | Fiktive Blöcke |
 
-Die Szenarien sind fiktiv und stützen sich auf plausibles öffentliches Wissen, nicht auf reale Kriegspläne. Arsenalgrößen sind gerundete öffentliche Schätzungen (FAS 2025). Die beiden historischen Alternativen folgen einem realen Moment, dem U-Boot B-59 am 27. Oktober 1962 und Stanislaw Petrows Fehlalarm am 26. September 1983, in dem eine Entscheidung anders fällt; sie verwenden die Waffen ihres Jahres, nennen ihre Quellen in den Untertiteln und sagen, was wirklich geschah. Ihre Toten werden für die heutige Bevölkerung geschätzt.
+Die Szenarien sind fiktiv und stützen sich auf plausibles öffentliches Wissen, nicht auf reale Kriegspläne. Arsenalgrößen sind gerundete öffentliche Schätzungen (FAS 2025). Die beiden historischen Alternativen folgen einem realen Moment, dem U-Boot B-59 am 27. Oktober 1962 und Stanislaw Petrows Fehlalarm am 26. September 1983, in dem eine Entscheidung anders fällt; sie verwenden die Waffen ihres Jahres, nennen ihre Quellen in den Untertiteln und sagen, was wirklich geschah. Ihre Opfer werden für die Bevölkerung ihres Jahres geschätzt: Die Menschen jeder Detonation werden mit der damaligen Bevölkerung ihres Landes im Verhältnis zur heutigen skaliert (Weltbank / UN World Population Prospects).
 
 ## Bedienung
 
@@ -125,7 +125,7 @@ npm run data   # lädt und verarbeitet Natural Earth + GHSL-Bevölkerung (groß,
 npm run dev
 ```
 
-`npm run data` lädt ca. 480 MB herunter und schreibt ca. 65 MB gzip-komprimierte 5°-Bevölkerungskacheln nach `public/data/` (per gitignore ausgeschlossen). Benötigt wird das System-Programm `unzip`. Weitere Befehle: `npm test` (Vitest), `npm run build` (Typprüfung und Produktions-Build), `npm run e2e` (Playwright-End-to-End-Tests in Chromium; einmalig `npx playwright install chromium`; sie liefern kleine Ersatzdaten und laufen daher ohne `npm run data`). GitHub Actions führt bei jedem Push auf `main` und jedem Pull Request die Unit-Tests, den Build und die End-to-End-Tests aus.
+`npm run data` lädt ca. 480 MB herunter und schreibt ca. 65 MB gzip-komprimierte 5°-Bevölkerungskacheln nach `public/data/` (per gitignore ausgeschlossen). Benötigt wird das System-Programm `unzip`. Weitere Befehle: `npm test` (Vitest), `npm run build` (Typprüfung und Produktions-Build), `npm run benchmark` (das Modell im Vergleich mit veröffentlichten Studien, auf dem echten Bevölkerungsraster; braucht `npm run data`), `npm run e2e` (Playwright-End-to-End-Tests in Chromium; einmalig `npx playwright install chromium`; sie liefern kleine Ersatzdaten und laufen daher ohne `npm run data`). GitHub Actions führt bei jedem Push auf `main` und jedem Pull Request die Unit-Tests, den Build und die End-to-End-Tests aus.
 
 Die App läuft vollständig im Browser: ohne Backend und ohne Anfragen außerhalb des eigenen Ursprungs. Schriften sind eingebunden.
 
@@ -138,7 +138,10 @@ Der vollständige Text steht in der App (Methodik). Kurz gefasst:
 - **Druckwelle, Hitze, Strahlung:** Die Reichweiten skalieren aus 1-kt-Referenzwerten mit der dritten Wurzel der Sprengkraft (Glasstone & Dolan, *The Effects of Nuclear Weapons*, 1977), getrennt für Luft- und Bodendetonationen.
 - **Opfer:** Jede Bevölkerungszelle von etwa 1 km wird anhand ihrer geodätischen Entfernung zu jeder Detonation bewertet, mit stetigen Dosis-Wirkungs-Kurven nach OTA, *The Effects of Nuclear War* (1979). Überlebenswahrscheinlichkeiten werden je Zelle multipliziert, niemand wird doppelt gezählt.
 - **Fallout:** ein bewusst vereinfachtes Modell aus verschachtelten elliptischen Zonen (tödlich, schwer, leicht) bei einem einheitlichen Wind, nur für Bodendetonationen und über 48 Stunden verfolgt. Es ist keine WSEG-10- oder HPAC-Rechnung.
-- **Nicht modelliert:** Brände und Feuerstürme, Zusammenbruch der Infrastruktur, Spätkrebs, elektromagnetischer Puls, Evakuierung und Zivilschutz sowie Klimafolgen wie nuklearer Winter und Hungersnot. Öffentliche Studien legen nahe, dass davon weit mehr Menschen betroffen sein könnten als von den unmittelbaren Wirkungen; in den Zählern ist dafür keine Zahl enthalten.
+- **Neben den Zählern geschätzt, nie darin:** Fallout-Tote an den Tagen 3–14; die als verbrannt angenommenen Flächen; globale Folgen (Ruß, Abkühlung, Nahrungskalorien und vom Hunger Bedrohte nach Xia et al. 2022, auf die Weltbevölkerung im Jahr des Szenarios umgerechnet); und **Gesundheitsversorgung und Gebäude**: die Menschen in der schweren (ab 5 psi) und mittleren (2–5 psi) Schadenszone, zerstörte oder unbrauchbare Krankenhausbetten, Ärzte unter den Opfern und Verletzte je verbliebenem Krankenhausbett in den am stärksten getroffenen Ländern, nach Landesdurchschnitten (Weltbank).
+- **Historische Bevölkerung:** Das Bevölkerungsraster zeigt 2025; die Szenarien von 1962 und 1983 skalieren die Menschen jeder Detonation mit der damaligen Bevölkerung ihres Landes (Weltbank / UN World Population Prospects, heutige Grenzen).
+- **Vergleich mit veröffentlichten Studien:** Das Methodik-Fenster enthält eine Tabelle, die das Modell neben OTA 1979 (Detroit, Leningrad, Wirkungsradien), Toon et al. 2007 und 2019, Plan A aus Princeton und Xia et al. 2022 stellt. Das Szenario Indien–Pakistan ergibt zum Beispiel etwa 57 Millionen unmittelbare Tote, innerhalb der 50–125 Millionen von Toon et al. 2019, und der 5-psi-Radius von 1 Mt beträgt 6,7 km gegenüber 7,0 km beim OTA. `npm run benchmark` berechnet die Zahlen neu, die das Bevölkerungsraster brauchen, und schlägt fehl, wenn eine mehr als das 2,5-Fache vom veröffentlichten Wert abweicht.
+- **Nicht modelliert:** der Zusammenbruch von Infrastruktur und Versorgung (Strom, Wasser, Treibstoff, Transport) und die Toten, die er später forderte, Spätkrebs, elektromagnetischer Puls und Evakuierung. Zivilschutz ist auf eine Option reduziert, den Schutz vor Fallout.
 - **Determinismus:** Dasselbe Szenario zum selben Zeitpunkt zeigt immer denselben Zustand, ob per Wiedergabe oder Spulen erreicht. Jeder Sprengkopf wird gezeichnet und gezählt.
 
 ## Fahrplan
@@ -154,6 +157,7 @@ Der vollständige Text steht in der App (Methodik). Kurz gefasst:
 - GHSL GHS-POP R2023A (Epoche 2025, 30 Bogensekunden), Europäische Kommission, Gemeinsame Forschungsstelle (JRC): CC BY 4.0. Für diese Anwendung zu Kacheln aufbereitet.
 - Arsenalgrößen: gerundete öffentliche Schätzungen (Federation of American Scientists, Status of World Nuclear Forces, 2025).
 - Wirkungsmodelle: Glasstone & Dolan 1977; OTA 1979.
+- Bevölkerung nach Jahren, Krankenhausbetten und Ärzte: Weltbank, World Development Indicators (CC BY 4.0), in `src/data/countryStats.ts` (`npm run country-stats` erzeugt die Datei neu).
 
 ## Mitwirken
 

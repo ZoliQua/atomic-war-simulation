@@ -1446,6 +1446,39 @@ button:focus-visible,
   color: var(--cyan);
 }
 
+.md-table-wrap {
+  overflow-x: auto;
+  margin: 0 0 12px;
+}
+
+.md-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-table th,
+.md-table td {
+  padding: 4px 8px 4px 0;
+  border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+  text-align: left;
+  vertical-align: top;
+}
+
+.md-table thead th {
+  color: var(--text-dim);
+  font-weight: normal;
+}
+
+.md-table tbody th {
+  font-weight: normal;
+}
+
+.md-study {
+  color: var(--text-faint);
+}
+
 /* ------------------------------------------------------------------ decision mode: crisis panel, dialog */
 .cp-intro,
 .cp-running,
@@ -2075,6 +2108,13 @@ button:focus-visible,
 }
 .gl-why li + li {
   margin-top: 4px;
+}
+.hl-sub {
+  display: block;
+  margin: 10px 0 4px;
+}
+.hl-sub[hidden] {
+  display: none;
 }
 
 /* ------------------------------------------------------------------ phones (narrow screens)

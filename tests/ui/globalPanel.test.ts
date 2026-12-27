@@ -15,7 +15,7 @@ describe('global effects panel', () => {
     p.update(30e6);
     expect(p.el.querySelector<HTMLElement>('.gl-body')!.hidden).toBe(false);
     const ranges = [...p.el.querySelectorAll('.gl-r')].map((r) => r.textContent);
-    expect(ranges).toHaveLength(3);
+    expect(ranges).toHaveLength(4);
     ranges.forEach((r) => expect(r).toMatch(/^range .+ to .+$/));
     p.update(1000);
     expect(p.el.querySelector<HTMLElement>('.gl-body')!.hidden).toBe(true);

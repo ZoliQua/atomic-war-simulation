@@ -102,3 +102,15 @@ describe.each(SCENARIOS.map((s) => [s.id, s] as const))('scenario %s', (_id, s) 
     expect(s.events.some((e) => e.kind === 'defcon')).toBe(true);
   });
 });
+
+describe('Cuba, October 1962: forces of the time', () => {
+  it('fires at most eight R-12s from Cuba, each within the R-12 range of ~2,080 km', async () => {
+    const { cuba1962 } = await import('../../src/scenarios/cuba-1962');
+    const { expandScenario } = await import('../../src/sim/expand');
+    const { haversineKm } = await import('../../src/sim/geo');
+    const fromCuba = expandScenario(cuba1962).warheads.filter((w) => w.actor === 'ussr' && w.yieldKt === 1000 && w.from[1] < 24 && w.from[0] > -85 && w.from[0] < -79);
+    expect(fromCuba.length).toBeGreaterThan(0);
+    expect(fromCuba.length).toBeLessThanOrEqual(8);
+    for (const w of fromCuba) expect(haversineKm(w.from, w.to)).toBeLessThanOrEqual(2080);
+  });
+});

@@ -21,7 +21,7 @@ export interface GlobalPanel {
   readonly el: HTMLElement;
   readonly map: GlobalMapState;
   /** People in burned areas so far; null while casualties are still being computed, or to hide (hidden=true). */
-  update(burnedPop: number | null, hidden?: boolean): void;
+  update(burnedPop: number | null, hidden?: boolean, populationYear?: number): void;
   /** Sets the map state (from a shared link) and reports it like a user change. */
   setMap(state: GlobalMapState): void;
   relabel(): void;
@@ -34,15 +34,17 @@ const oneDecimal = (v: number): string => fmtNumber(Math.round(v * 10) / 10);
 const fmtTg = (v: number): string => t('global.tg', { n: v < 10 ? oneDecimal(v) : fmtNumber(Math.round(v)) });
 const fmtDeg = (v: number): string => t('global.deg', { n: oneDecimal(v) });
 const fmtPeople = (v: number): string => fmtCompact(Math.round(v));
+export const fmtPct = (v: number): string => t('global.pct', { n: `${v < 0 ? '−' : v > 0 ? '+' : ''}${fmtNumber(Math.round(Math.abs(v)))}` });
 
 export function createGlobalPanel(opts: GlobalPanelOptions): GlobalPanel {
   const map: GlobalMapState = { on: false, estimate: 'central', years: 2 };
   let burned: number | null = null;
+  let popYear: number | undefined;
 
   const heading = h('h2', 'pn-heading');
   const intro = h('p', 'gl-intro');
   const status = h('p', 'gl-status');
-  const rows = (['soot', 'cooling', 'famine'] as const).map((key) => ({
+  const rows = (['soot', 'cooling', 'calories', 'famine'] as const).map((key) => ({
     key,
     label: h('span', 'gl-k'),
     value: h('span', 'gl-v'),
@@ -112,7 +114,7 @@ export function createGlobalPanel(opts: GlobalPanelOptions): GlobalPanel {
   let shown = '';
   function paint(): void {
     const ready = burned !== null;
-    const g = globalEffects(burned ?? 0);
+    const g = globalEffects(burned ?? 0, popYear);
     const measurable = ready && g.measurable;
     status.hidden = measurable;
     status.textContent = ready ? t('global.none') : t('global.pending');
@@ -124,7 +126,8 @@ export function createGlobalPanel(opts: GlobalPanelOptions): GlobalPanel {
     };
     set(rows[0]!, g.soot, fmtTg);
     set(rows[1]!, g.cooling, fmtDeg);
-    set(rows[2]!, g.famine, fmtPeople);
+    set(rows[2]!, g.calories, fmtPct);
+    set(rows[3]!, g.famine, fmtPeople);
     setAttr(mapBtn, 'aria-pressed', map.on ? 'true' : 'false');
     controls.hidden = !map.on;
     estBtns.forEach((b, i) => setAttr(b, 'aria-pressed', ESTIMATES[i] === map.estimate ? 'true' : 'false'));
@@ -156,14 +159,15 @@ export function createGlobalPanel(opts: GlobalPanelOptions): GlobalPanel {
   return {
     el,
     map,
-    update(next, hidden = false) {
+    update(next, hidden = false, populationYear?: number) {
       el.hidden = hidden;
       if (hidden) return;
       // Repaint only when the rounded input changes (it changes once per detonation at most).
-      const key = next === null ? 'pending' : String(Math.round(next / 1000));
+      const key = next === null ? 'pending' : `${Math.round(next / 1000)}|${populationYear ?? ''}`;
       if (key === shown) return;
       shown = key;
       burned = next;
+      popYear = populationYear;
       paint();
     },
     setMap(state) {

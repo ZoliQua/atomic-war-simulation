@@ -9,7 +9,9 @@ import {
   COOLING_FACTOR_LOW,
   COOLING_PEAK_UNTIL_YEARS,
   COOLING_RISE_YEARS,
+  CALORIES_YEAR2,
   FAMINE_AT_RISK,
+  FAMINE_STUDY_POP,
   PATTERN_LAND_BASE,
   PATTERN_LAND_NORTH,
   PATTERN_LAND_SOUTH,
@@ -22,6 +24,7 @@ import {
   SOOT_KG_PER_BURNED_PERSON,
   SOOT_MEASURABLE_TG,
 } from './params';
+import { worldPop } from './period';
 
 export interface Range {
   low: number;
@@ -53,9 +56,8 @@ export function coolingAt(soot: number, years: number): number {
   return peakCooling(soot) * coolingShape(years);
 }
 
-/** People at risk of starvation in year 2 for S Tg of soot. */
-export function famineAtRisk(soot: number): number {
-  const pts = FAMINE_AT_RISK;
+/** Linear interpolation in a [soot, value] table, held above its last point. */
+function interp(pts: readonly (readonly [number, number])[], soot: number): number {
   const s = Math.max(0, soot);
   for (let i = 1; i < pts.length; i++) {
     const [s1, p1] = pts[i]!;
@@ -67,6 +69,17 @@ export function famineAtRisk(soot: number): number {
   return pts[pts.length - 1]![1];
 }
 
+/**
+ * People at risk of starvation in year 2 for S Tg of soot, scaled from the study's population (2010) to the world
+ * of `populationYear` (the grid's year when undefined).
+ */
+export function famineAtRisk(soot: number, populationYear?: number): number {
+  return (interp(FAMINE_AT_RISK, soot) * worldPop(populationYear)) / FAMINE_STUDY_POP;
+}
+
+/** Change in the world's food calories in year 2, % (negative), for S Tg of soot. */
+export const caloriesYear2 = (soot: number): number => interp(CALORIES_YEAR2, soot);
+
 export interface GlobalEffects {
   /** Stratospheric soot, Tg. */
   soot: Range;
@@ -74,11 +87,13 @@ export interface GlobalEffects {
   cooling: Range;
   /** People at risk of starvation in year 2. */
   famine: Range;
+  /** Change in the world's food calories in year 2, % (negative; low is the smaller loss). */
+  calories: Range;
   /** False when the central soot is too small for a marked global effect in the studies. */
   measurable: boolean;
 }
 
-export function globalEffects(burnedPop: number): GlobalEffects {
+export function globalEffects(burnedPop: number, populationYear?: number): GlobalEffects {
   const c = sootTg(burnedPop);
   const soot = { low: c * SOOT_FACTOR_LOW, central: c, high: c * SOOT_FACTOR_HIGH };
   return {
@@ -88,7 +103,8 @@ export function globalEffects(burnedPop: number): GlobalEffects {
       central: peakCooling(soot.central),
       high: peakCooling(soot.high) * COOLING_FACTOR_HIGH,
     },
-    famine: { low: famineAtRisk(soot.low), central: famineAtRisk(soot.central), high: famineAtRisk(soot.high) },
+    famine: { low: famineAtRisk(soot.low, populationYear), central: famineAtRisk(soot.central, populationYear), high: famineAtRisk(soot.high, populationYear) },
+    calories: { low: caloriesYear2(soot.low), central: caloriesYear2(soot.central), high: caloriesYear2(soot.high) },
     measurable: c >= SOOT_MEASURABLE_TG,
   };
 }

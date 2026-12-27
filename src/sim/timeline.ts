@@ -1,6 +1,7 @@
 import { fmtYield, tAll, type LocalizedText } from '../i18n';
 import { positionAt } from './flight';
 import { FALLOUT_HORIZON_H } from './params';
+import type { CountryTotals } from './health';
 import type { CasualtyResult, DetonationImpact, ExpandedScenario, LogEntry, SimState, Stats, Warhead } from './types';
 
 const RECENT_SEC = 60;
@@ -159,6 +160,29 @@ export function falloutLaterAt(x: ExpandedScenario, c: CasualtyResult | null, t:
   if (!c) return 0;
   const p = getPre(x, c);
   return p.later[upperBound(p.detT, t)]!;
+}
+
+/**
+ * Casualties and damage-zone population by country of ground zero, from the detonations up to `t` (fallout accrued
+ * by then); empty without casualties. Loops over the detonations: call it when the inputs change, not every frame.
+ */
+export function countryTotalsAt(x: ExpandedScenario, c: CasualtyResult | null, t: number): CountryTotals[] {
+  if (!c) return [];
+  const p = getPre(x, c);
+  const k = upperBound(p.detT, t);
+  const by = new Map<string | null, CountryTotals>();
+  for (let i = 0; i < k; i++) {
+    const imp = c.impacts[i]!;
+    const iso = imp.iso ?? null;
+    let row = by.get(iso);
+    if (!row) by.set(iso, (row = { iso, deaths: 0, injured: 0, severePop: 0, moderatePop: 0 }));
+    const now = impactAt(imp, t - x.warheads[i]!.detT);
+    row.deaths += now.deaths;
+    row.injured += now.injured;
+    row.severePop += imp.severePop;
+    row.moderatePop += imp.moderatePop;
+  }
+  return [...by.values()];
 }
 
 export function computeState(x: ExpandedScenario, c: CasualtyResult | null, t: number): SimState {

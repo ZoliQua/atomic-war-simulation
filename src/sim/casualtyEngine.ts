@@ -3,7 +3,8 @@ import { applyProb, isAffected, promptProbabilities, type CellProb } from './cas
 import { fireRadiusKm, radiusForFluence, radiusForPsi } from './effects';
 import { arrivalHours, bandAt, plumeLengthKm, windBearingDeg } from './fallout';
 import { destination, haversineKm, type LngLat } from './geo';
-import { AFFECTED_FLUENCE_CAL_CM2, AFFECTED_PSI, FALLOUT_BAND_PROB, FALLOUT_HORIZON_H, FALLOUT_LATER_DEATH, FALLOUT_SHELTERED_BAND, FALLOUT_UPWIND_OFFSET, FALLOUT_WIDTH_RATIO } from './params';
+import { AFFECTED_FLUENCE_CAL_CM2, AFFECTED_PSI, DAMAGE_MODERATE_PSI, DAMAGE_SEVERE_PSI, FALLOUT_BAND_PROB, FALLOUT_HORIZON_H, FALLOUT_LATER_DEATH, FALLOUT_SHELTERED_BAND, FALLOUT_UPWIND_OFFSET, FALLOUT_WIDTH_RATIO } from './params';
+import { popScale } from './period';
 import type { CasualtyResult, DetonationImpact, ExpandedScenario } from './types';
 
 const HOURS = FALLOUT_HORIZON_H + 1;
@@ -19,6 +20,7 @@ interface Block {
   aff: Uint8Array; // 1 once the cell has counted toward some detonation's `affected`
   fire: Uint8Array; // 1 once the cell has counted toward some detonation's `firePop`
   later: Float32Array; // highest days-3–14 fallout death share applied to the cell so far
+  dmg: Uint8Array; // building damage class counted so far: 0 none, 1 moderate, 2 severe
 }
 
 /** Geographic box; longitudes may extend past ±180 (unwrapped around the centre). */
@@ -41,7 +43,7 @@ class CellStore {
     const b = Math.floor(row / BLOCK) * BLOCKS_PER_SIDE + Math.floor(col / BLOCK);
     let blk = blocks[b];
     if (!blk) {
-      blk = { u: new Float32Array(BLOCK * BLOCK).fill(1), i: new Float32Array(BLOCK * BLOCK), aff: new Uint8Array(BLOCK * BLOCK), fire: new Uint8Array(BLOCK * BLOCK), later: new Float32Array(BLOCK * BLOCK) };
+      blk = { u: new Float32Array(BLOCK * BLOCK).fill(1), i: new Float32Array(BLOCK * BLOCK), aff: new Uint8Array(BLOCK * BLOCK), fire: new Uint8Array(BLOCK * BLOCK), later: new Float32Array(BLOCK * BLOCK), dmg: new Uint8Array(BLOCK * BLOCK) };
       blocks[b] = blk;
     }
     return blk;
@@ -120,14 +122,23 @@ function plumeBox(gz: LngLat, yieldKt: number, bearing: number): { box: Box; rea
  * negative when the detonation kills more previously injured people than it newly injures. Summing all deltas
  * gives the exact totals.
  */
+export interface CasualtyOptions {
+  /** Country (ISO alpha-3) of a ground zero, null at sea; stored on each impact and used for the period scale. */
+  countryOf?: (at: LngLat) => string | null;
+}
+
 export async function computeCasualties(
   x: ExpandedScenario,
   provider: PopTileProvider,
   onProgress?: (f: number) => void,
   tileCache: Map<string, PopTile | null> = new Map(),
+  opts: CasualtyOptions = {},
 ): Promise<CasualtyResult> {
   const ws = x.warheads;
   const n = ws.length;
+  const isos = ws.map((w) => opts.countryOf?.(w.to) ?? null);
+  // People in the scenario's year (see period.ts): one factor per detonation, from its ground zero's country.
+  const scales = isos.map((iso) => popScale(iso, x.scenario.populationYear));
   const store = new CellStore();
   const tiles = tileCache; // decoded tiles; a caller may keep it across runs
   const getTile = async (key: string): Promise<PopTile | null> => {
@@ -144,6 +155,9 @@ export async function computeCasualties(
     injured: 0,
     affected: 0,
     firePop: 0,
+    severePop: 0,
+    moderatePop: 0,
+    iso: isos[k] ?? null,
     falloutLaterDeaths: 0,
     falloutDeathsByHour: series.subarray(2 * k * HOURS, (2 * k + 1) * HOURS),
     falloutInjuredByHour: series.subarray((2 * k + 1) * HOURS, (2 * k + 2) * HOURS),
@@ -183,7 +197,10 @@ export async function computeCasualties(
     const w = ws[k]!;
     const imp = impacts[k]!;
     const gz = w.to;
+    const scale = scales[k]!;
     const rFire = fireRadiusKm(w.yieldKt);
+    const rSevere = radiusForPsi(DAMAGE_SEVERE_PSI, w.yieldKt, w.burst);
+    const rModerate = radiusForPsi(DAMAGE_MODERATE_PSI, w.yieldKt, w.burst);
     const r = Math.max(radiusForPsi(AFFECTED_PSI, w.yieldKt, w.burst), radiusForFluence(AFFECTED_FLUENCE_CAL_CM2, w.yieldKt, w.burst), rFire);
     if (r > 0) {
       const box = circleBox(gz, r);
@@ -193,10 +210,11 @@ export async function computeCasualties(
         forEachRowSpan(tile, box, (row, colLo, colHi) => {
           for (let col = colLo; col <= colHi; col++) {
             const idx = row * TILE_CELLS + col;
-            const pop = tile.data[idx]!;
-            if (pop === 0) continue;
+            const raw = tile.data[idx]!;
+            if (raw === 0) continue;
             const d = haversineKm(cellCenter(tile, idx), gz);
             if (d > r) continue;
+            const pop = raw * scale;
             const blk = store.block(key, row, col);
             const j = inBlock(row, col);
             apply(blk, j, pop, promptProbabilities(d, w.yieldKt, w.burst));
@@ -205,6 +223,15 @@ export async function computeCasualties(
             if (!blk.fire[j] && d <= rFire) {
               blk.fire[j] = 1;
               imp.firePop += pop;
+            }
+            // Building damage: each cell counts once, in the worst class any detonation gave it.
+            const cls = d <= rSevere ? 2 : d <= rModerate ? 1 : 0;
+            const prev = blk.dmg[j]!;
+            if (cls > prev) {
+              if (prev === 1) imp.moderatePop -= pop;
+              if (cls === 2) imp.severePop += pop;
+              else imp.moderatePop += pop;
+              blk.dmg[j] = cls;
             }
             if (!blk.aff[j] && isAffected(d, w.yieldKt, w.burst)) {
               blk.aff[j] = 1;
@@ -223,6 +250,7 @@ export async function computeCasualties(
     const w = ws[k]!;
     const imp = impacts[k]!;
     const gz = w.to;
+    const scale = scales[k]!;
     const bearing = windBearingDeg(gz[1], x.scenario.windOverrideDeg);
     const { box, reachKm } = plumeBox(gz, w.yieldKt, bearing);
     const byHourDead = new Float64Array(HOURS); // hourly deltas, accumulated in double precision
@@ -233,8 +261,9 @@ export async function computeCasualties(
       forEachRowSpan(tile, box, (row, colLo, colHi) => {
         for (let col = colLo; col <= colHi; col++) {
           const idx = row * TILE_CELLS + col;
-          const pop = tile.data[idx]!;
-          if (pop === 0) continue;
+          const people = tile.data[idx]!;
+          if (people === 0) continue;
+          const pop = people * scale;
           const c = cellCenter(tile, idx);
           const raw = bandAt(c, gz, w.yieldKt, bearing);
           const band = raw !== null && sheltered ? FALLOUT_SHELTERED_BAND[raw] : raw;
