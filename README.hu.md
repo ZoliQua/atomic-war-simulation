@@ -119,7 +119,7 @@ npm run data   # letölti és előfeldolgozza a Natural Earth- és a GHSL-népes
 npm run dev
 ```
 
-Az `npm run data` kb. 480 MB-ot tölt le, és kb. 65 MB gzip-elt, 5°-os népességcsempét ír a `public/data/` mappába (gitignore-olt). A rendszer `unzip` programját igényli. További parancsok: `npm test` (Vitest), `npm run build` (típusellenőrzés és éles build).
+Az `npm run data` kb. 480 MB-ot tölt le, és kb. 65 MB gzip-elt, 5°-os népességcsempét ír a `public/data/` mappába (gitignore-olt). A rendszer `unzip` programját igényli. További parancsok: `npm test` (Vitest), `npm run build` (típusellenőrzés és éles build), `npm run e2e` (Playwright végponttól végpontig tartó tesztek Chromiumban; egyszer kell `npx playwright install chromium`; kis helyettesítő adatokkal futnak, így `npm run data` nélkül is). A GitHub Actions minden `main`-re történő feltöltésnél és pull requestnél lefuttatja az egységteszteket, a buildet és a végponttól végpontig tartó teszteket.
 
 Az alkalmazás teljesen a böngészőben fut: backend nélkül, és futás közben a saját forrásán kívülre nem küld kérést. A betűtípusok be vannak építve.
 
